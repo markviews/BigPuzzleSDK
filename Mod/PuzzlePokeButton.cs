@@ -26,6 +26,16 @@ namespace BigPuzzleSDK {
         private bool clickable = true;   // always starts clickable; creators set the starting state from On Puzzle Stop
         internal float autoEnableSeconds;   // 0 = stay off after a press; otherwise re-arm after this many seconds
 
+        // Remember that the button was pressed when the lobby is restarted. Only applies with Auto Enable Seconds 0 (and not linked to a screen)
+        private bool savesOnReload = false;
+        private bool wasPressed;          // pressed and not re-armed since (saved)
+        private float restoreAt = -1f;    // when to put a saved press back (after the button has started)
+        private bool restoreDone;
+        internal static readonly List<PuzzlePokeButton> all = new List<PuzzlePokeButton>();
+        internal bool Saves => savesOnReload && autoEnableSeconds <= 0f && pressedHook == null;
+        internal bool Settled => restoreDone;
+        internal bool WasPressed => wasPressed;
+
         private float reEnableAt;         // when the pending automatic re-arm happens; 0 = none
 
         // Filled in by the loader from the UnityEvent wired up in the Inspector
@@ -165,13 +175,14 @@ namespace BigPuzzleSDK {
             } catch (Exception) { }
         }
 
-        private void Start() { AssignTickets(true); }
-        private void OnDestroy() { byTarget.Remove(targetId); }
+        private void Start() { AssignTickets(true); all.Add(this); restoreAt = Time.time + 1.5f; }
+        private void OnDestroy() { byTarget.Remove(targetId); all.Remove(this); }
 
         // The first frame puts the button in its starting state; after that it follows SetClickable
         private void Update() {
             WatchPress();
             Heal();
+            RestoreSaved();
             if (reEnableAt > 0f && Time.time >= reEnableAt) {
                 reEnableAt = 0f;
                 clickable = true;
@@ -184,6 +195,20 @@ namespace BigPuzzleSDK {
             // The game's own prime / unprime switches light the button up or dim it and make it
             // pressable or not, exactly as on the vanilla challenge
             Fire(clickable ? primeSwitch : unprimeSwitch);
+        }
+
+        // Host: a press saved with the game is put back: the button comes up already pressed in, and On Pressed fires for it
+        private void RestoreSaved() {
+            if (restoreDone || restoreAt < 0f || Time.time < restoreAt || !applied) return;
+            restoreDone = true;
+            if (!PuzzleSDK.IsHost || !Saves) return;
+            bool? saved = PuzzleSave.SavedPokeButton(this);
+            if (saved != true) return;
+            wasPressed = true;
+            clickable = false;
+            forceApply = true;
+            reEnableAt = 0f;
+            if (onPressed != null) onPressed.Invoke();
         }
 
         private void Fire(PeckSwitch sw) {
@@ -245,6 +270,7 @@ namespace BigPuzzleSDK {
             if (onPressed != null) onPressed.Invoke();
             if (pressedHook != null) pressedHook();
             if (autoEnableSeconds > 0f) reEnableAt = Time.time + autoEnableSeconds;
+            else wasPressed = true;
         }
 
         // ---- Callable from code or from an Inspector event ----
@@ -255,6 +281,7 @@ namespace BigPuzzleSDK {
             clickable = value;
             forceApply = true;
             reEnableAt = 0f;   // an explicit call replaces any pending automatic re-arm
+            if (value) wasPressed = false;   // re-armed: no longer a saved press
         }
     }
 

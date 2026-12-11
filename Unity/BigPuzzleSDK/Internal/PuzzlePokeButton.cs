@@ -15,6 +15,9 @@ public class PuzzlePokeButton : PuzzleButtonBase {
     [Min(0f)]
     [SerializeField] private float autoEnableSeconds;
 
+    [Tooltip("Saved with the game, like a switch: a button that was pressed comes back pressed in after a reload, and On Pressed fires for it again. Turning this on locks Auto Enable Seconds at 0 (and it does nothing if the button is linked to a screen). Re-arming it with SetClickable(true) forgets the press. Use it to open doors for good.")]
+    [SerializeField] private bool savesOnReload = false;
+
     [SerializeField] private UnityEvent onPressed;
 
     // Read-only for scripts

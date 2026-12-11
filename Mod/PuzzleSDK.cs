@@ -154,6 +154,7 @@ public class PuzzleSDK : MonoBehaviour {
         SetLiveSignals(true);
         // Each display and answer speaker takes a different tile from the puzzle (the host deals; it reaches everyone)
         PuzzlePile.Deal(transform);
+        PuzzleCounter.PuzzleStarted(transform);   // counters pick their numbers and blink
         if (onPuzzleStart != null) onPuzzleStart.Invoke();
     }
 
@@ -170,6 +171,7 @@ public class PuzzleSDK : MonoBehaviour {
         running = false;
         SetLiveSignals(false);
         PuzzlePile.Clear(transform);   // displays go blank, answer speakers go quiet
+        PuzzleCounter.PuzzleStopped(transform);   // counters stop blinking
         if (onPuzzleStop != null) onPuzzleStop.Invoke();
     }
 

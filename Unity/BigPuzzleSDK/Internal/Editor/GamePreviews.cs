@@ -25,11 +25,11 @@ public static class GamePreviews {
         "PuzzleButton", "PuzzleSwitch", "PuzzleBox", "PuzzleDoor", "PuzzleGourdPlinth", "PuzzleGourdVice",
         "PuzzleLiveSignal", "PuzzlePegBoard", "PuzzlePegTile", "PuzzleStartSwitch", "PuzzleValidator",
         "PuzzleDisplay", "PuzzlePokeButton", "PuzzleProgressBar", "PuzzleSimPressSwitch", "PuzzleLight", "PuzzleTimer", "PuzzleConfetti",
-        "PuzzleGlass", "PuzzlePillow", "PuzzleTelescope",
+        "PuzzleGlass", "PuzzlePillow", "PuzzleTelescope", "PuzzleMine", "PuzzleCounter",
         // Batch scan (low-priority components)
         "PuzzleVanillaItem", "PuzzleCountInput", "PuzzleCountValidator", "PuzzleIntercom", "PuzzleIntercomSpeaker", "PuzzleListeningChair", "PuzzleDirectionalMic",
         "PuzzleSoundPeg", "PuzzleSoundPegAnswer", "PuzzleNoItemsGate", "PuzzleCirclePeg",
-        "PuzzleCirclePegBoard", "PuzzleTimerSpawner", "PuzzleTimerGoal",
+        "PuzzleCirclePegBoard", "PuzzleTimerSpawner", "PuzzleTimerGoal", "PuzzleGourdParcelGoal",
         "PuzzleFireworkLauncher", "PuzzleButtonNHold", "PuzzleHook", "PuzzleSign", "PuzzleKeyDispenser", "PuzzleKeyCutter", "PuzzleKeyGoal", "PuzzlePlayerPicker", "PuzzleVanillaObject", "PuzzleRadioStation", "PuzzlePaintSwatch",
     };
 
@@ -247,6 +247,10 @@ public static class GamePreviews {
             }
             return "PuzzleVanillaItem " + itemName;
         }
+        if (type == "PuzzleFireworkLauncher") {   // Launcher Type: the flare gun or the straight-up firework launcher
+            SerializedProperty lt = new SerializedObject(c).FindProperty("launcherType");
+            return lt != null && lt.propertyType == SerializedPropertyType.Enum && lt.enumValueIndex == 1 ? "PuzzleFireworkLauncher Firework" : type;
+        }
         if (type == "PuzzleTimerSpawner") {   // Style: Obby dispenser or Cannon
             SerializedProperty st = new SerializedObject(c).FindProperty("style");
             return st != null && st.propertyType == SerializedPropertyType.Enum && st.enumValueIndex == 1 ? "PuzzleTimerSpawner Cannon" : type;
@@ -291,6 +295,24 @@ public static class GamePreviews {
             tint = ItemTint(c, label);
             key += "|" + ColorUtility.ToHtmlStringRGB(tint);
             if (label.EndsWith("CannonBall") && BigWalkGameModels.GetTexture("Cannonball_BaseColor") != null) key += "|skin";   // rebuilt once the skin has loaded
+        }
+        if (c.GetType().Name == "PuzzleVanillaItem" && label.EndsWith("GourdParcel")) {   // the gourd inside: the puzzle's Gourd Color (PuzzleSDK)
+            tint = PuzzleGourdColor(c);
+            key += "|" + ColorUtility.ToHtmlStringRGB(tint);
+        }
+        if (c.GetType().Name == "PuzzleCounter") {   // the case and pole: the chosen Color
+            SerializedProperty cc = new SerializedObject(c).FindProperty("color");
+            tint = cc != null && cc.propertyType == SerializedPropertyType.Color ? new Color(cc.colorValue.r, cc.colorValue.g, cc.colorValue.b, 1f) : CounterOwn;
+            SerializedProperty sc = new SerializedObject(c).FindProperty("stripeColor");
+            counterStripe = sc != null && sc.propertyType == SerializedPropertyType.Color ? new Color(sc.colorValue.r, sc.colorValue.g, sc.colorValue.b, 1f) : CounterBandOwn;
+            key += "|" + ColorUtility.ToHtmlStringRGB(tint) + "|" + ColorUtility.ToHtmlStringRGB(counterStripe);
+        }
+        if (c.GetType().Name == "PuzzleFireworkLauncher" && label.EndsWith("Firework")) {   // the launcher's body: the chosen Color (white = the game's own red)
+            SerializedProperty lc = new SerializedObject(c).FindProperty("color");
+            Color chosen = lc != null && lc.propertyType == SerializedPropertyType.Color ? lc.colorValue : Color.white;
+            bool own = Mathf.Abs(chosen.r - 1f) < 0.002f && Mathf.Abs(chosen.g - 1f) < 0.002f && Mathf.Abs(chosen.b - 1f) < 0.002f;
+            tint = own ? LauncherOwn : new Color(chosen.r, chosen.g, chosen.b, 1f);
+            key += "|" + ColorUtility.ToHtmlStringRGB(tint);
         }
         if (c.GetType().Name == "PuzzleKeyDispenser" || c.GetType().Name == "PuzzleKeyCutter") {   // the stone's and the cutter's base colour
             SerializedProperty bc = new SerializedObject(c).FindProperty("baseColor");
@@ -342,6 +364,22 @@ public static class GamePreviews {
     }
 
     // The red tower's stone and cutters (the Concrete shader's _RColor)
+    // The game's own colours: the Counter's blue and the firework launcher's red (its Color left white)
+    internal static readonly Color CounterOwn = new Color(0.196f, 0.345f, 0.769f, 1f);
+    internal static readonly Color LauncherOwn = new Color(0.69f, 0.271f, 0.227f, 1f);
+    internal static readonly Color CounterBandOwn = new Color(0.376f, 0.212f, 0.114f, 1f);   // the game's brown stripe round the Counter's pole
+    private static Color counterStripe = CounterBandOwn;
+
+    // The puzzle's Gourd Color (on its PuzzleSDK); the SDK's teal if there is none
+    internal static Color PuzzleGourdColor(MonoBehaviour c) {
+        foreach (MonoBehaviour m in c.transform.root.GetComponentsInChildren<MonoBehaviour>(true)) {
+            if (m == null || m.GetType().Name != "PuzzleSDK") continue;
+            SerializedProperty gc = new SerializedObject(m).FindProperty("gourdColor");
+            if (gc != null && gc.propertyType == SerializedPropertyType.Color) return new Color(gc.colorValue.r, gc.colorValue.g, gc.colorValue.b, 1f);
+        }
+        return new Color(0.15f, 0.75f, 0.7f, 1f);
+    }
+
     private static Color keyTint = Color.white;
     private static readonly Color RadioOwn = new Color(0.365f, 0.275f, 0.204f, 1f);   // the game's radio wood
     internal static readonly Color KeyBaseOwn = new Color(0.765f, 0.286f, 0.255f, 1f);
@@ -444,6 +482,15 @@ public static class GamePreviews {
                 mats[s] = kind == Kind.PegTileFace ? TileMaterial(tileImage) : kind == Kind.Tinted ? TintMaterial(tint) : kind == Kind.KeyTinted ? TintMaterial(keyTint)
                     : kind == Kind.CorpseHead ? CorpseMaterial(corpseColors[0]) : kind == Kind.CorpseTorso ? CorpseMaterial(corpseColors[1]) : kind == Kind.CorpseLegs ? CorpseMaterial(corpseColors[2]) : MaterialFor(kind);
             }
+            string ownerType = owner.GetType().Name;
+            if (ownerType == "PuzzleCounter" && part.mesh == "PulseFlasher_case" && mats.Length > 0) mats[0] = TintMaterial(tint);
+            if (ownerType == "PuzzleCounter" && part.mesh == "PulseFlasher_pole" && mats.Length > 0) {
+                bool bodyOwn = Mathf.Abs(tint.r - CounterOwn.r) < 0.004f && Mathf.Abs(tint.g - CounterOwn.g) < 0.004f && Mathf.Abs(tint.b - CounterOwn.b) < 0.004f;
+                mats[0] = TintMaterial(bodyOwn ? tint : new Color(tint.r * 0.6f, tint.g * 0.6f, tint.b * 0.6f, 1f));   // the pole is a darker shade of the box (as in game)
+                if (mats.Length > 1) mats[1] = TintMaterial(counterStripe);
+            }
+            if (ownerType == "PuzzleFireworkLauncher" && part.mesh == "fireworkslauncherModel" && mats.Length > 0) mats[0] = TintMaterial(tint);
+            if (ownerType == "PuzzleVanillaItem" && key.StartsWith("PuzzleVanillaItem GourdParcel") && part.mesh == "gourd" && mats.Length > 0) mats[0] = TintMaterial(tint);
             if (owner.GetType().Name == "PuzzleGourdPlinth" && mats.Length >= 3)
                 mats[0] = TintMaterial(new Color(0.92f, 0.91f, 0.88f, 1f));
             if (owner.GetType().Name == "PuzzleVanillaObject") {   // the creator's own materials replace the game's, slot by slot
@@ -514,7 +561,7 @@ public static class GamePreviews {
     // The creator's meshes the Glass changes in-game (the active ones: the editor shows no others)
     internal static List<MeshFilter> GlassMeshes(PuzzleGlass glass) {
         var list = new List<MeshFilter>();
-        foreach (MeshFilter mf in glass.GetComponentsInChildren<MeshFilter>(false))
+        foreach (MeshFilter mf in glass.GetComponents<MeshFilter>())
             if (mf.sharedMesh != null && mf.GetComponent<Renderer>() != null) list.Add(mf);
         return list;
     }

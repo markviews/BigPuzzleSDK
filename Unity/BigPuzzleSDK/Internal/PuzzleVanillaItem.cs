@@ -6,7 +6,7 @@ using UnityEngine;
 namespace BigPuzzleSDK {
 
 // Which of the game's items. Must stay identical, in the same order, to the mod's enum.
-public enum PuzzleVanillaItemType { Blindfold, FoldingChair, Torch, FmRadio, WalkieTalkie, Binoculars, XrayGoggles, Clock, Laser, Megaphone, Kettle, CannonBall, PermoSign, SpareSign, GourdHolder, Belt, Backpack, Gps, FoldingMap, Compass, FlareGun, CowbellBig, CowbellMedium, CowbellSmall, Paintbrush, Football, Buoy, BuoyRed, Laptop, NightVisionGoggles, Barrel, Corpse }
+public enum PuzzleVanillaItemType { Blindfold, FoldingChair, Torch, FmRadio, WalkieTalkie, Binoculars, XrayGoggles, Clock, Laser, Megaphone, Kettle, CannonBall, PermoSign, SpareSign, GourdHolder, Belt, Backpack, Gps, FoldingMap, Compass, FlareGun, CowbellBig, CowbellMedium, CowbellSmall, Paintbrush, Football, Buoy, BuoyRed, Laptop, NightVisionGoggles, Barrel, Corpse, CueCard, GourdParcel }
 
 // One of the game's own items, copied as it is. Players pick it up and use it like the original.
 [PuzzleInfo("One of the game's own items, copied as it is: players pick it up, carry and use it like the original.\nChoose which item with Item. It has no events or functions of its own.")]
@@ -18,7 +18,7 @@ public class PuzzleVanillaItem : MonoBehaviour {
     [Tooltip("Buoy and Buoy Red only: include the pedestal the buoy light sits on. Unticked, you get just the buoy, a loose item where this object is.")]
     [SerializeField] private bool includeBase = true;
 
-    [Tooltip("Spare Sign and Permo Sign only. Spare Sign: the text until a player writes something (what a player writes is saved with the game and comes back next time). Permo Sign: its fixed text. Leave empty for a blank sign.")]
+    [Tooltip("Spare Sign, Permo Sign and Cue Card only. Cue Card: its fixed text. Spare Sign: the text until a player writes something (what a player writes is saved with the game and comes back next time). Permo Sign: its fixed text. Leave empty for a blank sign.")]
     [TextArea(2, 6)]
     [SerializeField] private string defaultText = "";
 

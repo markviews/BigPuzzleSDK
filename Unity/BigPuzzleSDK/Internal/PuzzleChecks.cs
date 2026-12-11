@@ -56,6 +56,33 @@ internal static class PuzzleChecks {
 
         if (c is PuzzleTerrainHole && c.GetComponents<Collider>().Length == 0)
             list.Add("No collider, so it cuts nothing. Add a Box (or other) Collider sized to the hole.");
+        if (c is PuzzleGourdParcelGoal && ParcelCount(c.transform.root.GetComponentsInChildren<PuzzleVanillaItem>(true)) == 0)
+            list.Add("There is no Gourd Parcel in this puzzle, so nothing fits in this cradle.");
+        if (c is PuzzleMine && c.GetComponentInChildren<PuzzlePokeButton>(true) == null)
+            list.Add("No Poke Button under this Mine, so nothing opens it unless your own code calls Open().");
+        if (c is PuzzleCounter counter) {
+            var so = new SerializedObject(counter);
+            SerializedProperty cmin = so.FindProperty("min"), cmax = so.FindProperty("max");
+            if (cmin != null && cmax != null && cmin.intValue > cmax.intValue) list.Add("Min is above Max, so Max is used for both.");
+        }
+        if (c is PuzzleCountValidator validator) {
+            var so = new SerializedObject(validator);
+            SerializedProperty total = so.FindProperty("useCounterTotal");
+            if (total != null && total.boolValue) {
+                PuzzleCounter[] counters = c.transform.root.GetComponentsInChildren<PuzzleCounter>(true);
+                if (counters.Length == 0) list.Add("Use Counter Total is on but there are no Counters in this puzzle, so the answer is never set.");
+                else {
+                    int sumMax = 0;
+                    foreach (PuzzleCounter k in counters) { var kso = new SerializedObject(k); SerializedProperty m = kso.FindProperty("max"); if (m != null) sumMax += Mathf.Max(0, m.intValue); }
+                    if (sumMax > 99) list.Add("The Counters' Max values add up to " + sumMax + ", which is more than the 99 this screen can show.");
+                }
+            }
+        }
+        if (c is PuzzleMine && c.GetComponentInParent<PuzzleMineField>(true) == null)
+            list.Add("This Mine isn't inside a Mine Field, so nothing picks whether it is a mine for you and it never counts toward a win. Put it inside one, or call SetMine() yourself.");
+        if (c is PuzzleMineField && c.GetComponentsInChildren<PuzzleMine>(true).Length == 0)
+            list.Add("No Mines under this Mine Field, so it picks no mines. Put the Mines inside it (as children, at any depth).");
+
         if (c is PuzzleGourdPlinth plinth) {
             var gso = new SerializedObject(plinth);
             SerializedProperty gsize = gso.FindProperty("size"), gcolor = gso.FindProperty("baseColor");
@@ -76,8 +103,8 @@ internal static class PuzzleChecks {
         }
         if (c is PuzzleSoundProof && c.GetComponentsInChildren<Collider>(true).Length == 0)
             list.Add("No collider on this object or its children, so it blocks nothing. Add colliders that cover the walls.");
-        if (c is PuzzleGlass && c.GetComponentsInChildren<Collider>(true).Length == 0)
-            list.Add("No collider, so players walk straight through. Add a Box Collider.");
+        if (c is PuzzleGlass && c.GetComponents<Collider>().Length == 0)
+            list.Add("No collider on this object, so players walk straight through. Add a Box Collider to it.");
         if (c is PuzzleGlass) {
             var glassSo = new SerializedObject(c);
             SerializedProperty width = glassSo.FindProperty("frameWidth");
@@ -202,10 +229,14 @@ internal static class PuzzleChecks {
                 int vices = ShownIn<PuzzleGourdVice>(sdk, n);
                 int pillows = ShownIn<PuzzlePillow>(sdk, n);
                 int boxes = ShownIn<PuzzleBox>(sdk, n);
+                int parcels = ParcelsShownIn(sdk, n);
                 var problems = new List<string>();
-                if (vices == 0 && boxes == 0) problems.Add("Puzzle Type is Puzzle, so it needs a PuzzleGourdVice or a PuzzleBox to hold its gourd.");
+                if (vices == 0 && boxes == 0 && parcels == 0) problems.Add("Puzzle Type is Puzzle, so it needs a PuzzleGourdVice, a PuzzleBox or a Gourd Parcel (a Vanilla Item) to hold its gourd.");
                 else if (vices > 0 && boxes > 0) problems.Add("This puzzle has both a PuzzleGourdVice and a PuzzleBox. A puzzle only has one gourd, so only the vice's gourd is used and the box stays empty. Remove one of them.");
+                else if (vices > 0 && parcels > 0) problems.Add("This puzzle has both a PuzzleGourdVice and a Gourd Parcel. A puzzle only has one gourd, so only the vice's gourd is used and the parcel stays empty.");
+                else if (boxes > 0 && parcels > 0) problems.Add("This puzzle has both a PuzzleBox and a Gourd Parcel. A puzzle only has one gourd, so only the box holds it and the parcel stays empty.");
                 else if (vices > 1) problems.Add($"This puzzle has {vices} PuzzleGourdVices, but a puzzle only has one gourd. Keep one.");
+                else if (parcels > 1) problems.Add($"This puzzle has {parcels} Gourd Parcels, but a puzzle only has one gourd, so only the first parcel holds it and the others are empty.");
                 if (pillows != 1) problems.Add($"Puzzle Type is Puzzle, so it needs exactly one PuzzlePillow (it has {pillows}).");
                 foreach (string problem in problems) {
                     if (!sizesOf.TryGetValue(problem, out List<int> sizes)) sizesOf[problem] = sizes = new List<int>();
@@ -225,6 +256,29 @@ internal static class PuzzleChecks {
     }
 
     // How many T of the puzzle a lobby of n players keeps: no PuzzleHider on them or above them hides that size
+    // Vanilla Items set to Gourd Parcel
+    private static int ParcelCount(PuzzleVanillaItem[] items) {
+        int count = 0;
+        foreach (PuzzleVanillaItem item in items) {
+            SerializedProperty type = new SerializedObject(item).FindProperty("itemType");
+            if (type != null && type.enumValueIndex >= 0 && type.enumValueIndex < type.enumNames.Length && type.enumNames[type.enumValueIndex] == "GourdParcel") count++;
+        }
+        return count;
+    }
+
+    private static int ParcelsShownIn(PuzzleSDK sdk, int n) {
+        int count = 0;
+        foreach (PuzzleVanillaItem item in sdk.GetComponentsInChildren<PuzzleVanillaItem>(true)) {
+            SerializedProperty type = new SerializedObject(item).FindProperty("itemType");
+            if (type == null || type.enumValueIndex < 0 || type.enumValueIndex >= type.enumNames.Length || type.enumNames[type.enumValueIndex] != "GourdParcel") continue;
+            bool shown = true;
+            foreach (PuzzleHider h in item.GetComponentsInParent<PuzzleHider>(true))
+                if (!Bool(new SerializedObject(h), "show" + n)) shown = false;
+            if (shown) count++;
+        }
+        return count;
+    }
+
     private static int ShownIn<T>(PuzzleSDK sdk, int n) where T : Component {
         int count = 0;
         foreach (T c in sdk.GetComponentsInChildren<T>(true)) {
@@ -526,8 +580,10 @@ internal static class PuzzleChecks {
         var list = new List<string>();
         if (c == null) return list;
         const string issue = " Submit an issue on GitHub if you want this changed.";
-        if (c is PuzzleFireworkLauncher)
-            list.Add("Known bug: incorrect particles spawn.");
+        if (c is PuzzleFireworkLauncher fireworkNotice) {
+            SerializedProperty launcherKind = new SerializedObject(fireworkNotice).FindProperty("launcherType");
+            if (launcherKind == null || launcherKind.enumValueIndex == 0) list.Add("Known bug: incorrect particles spawn. (The Firework type is a different launcher.)");
+        }
         if (c is PuzzleSoundPeg)
             list.Add("Not accepted by vanilla peg boards.");
         if (c is PuzzleVanillaItem) {
@@ -584,12 +640,16 @@ internal class PuzzleComponentEditor : Editor {
 
         serializedObject.Update();
         SerializedProperty it = serializedObject.GetIterator();
+        // Saves On Reload needs Auto Enable Seconds at 0, so turning it on locks Auto Enable Seconds at 0. A button linked to a screen can't save (the screen re-arms it).
+        bool saves = !linked && serializedObject.FindProperty("savesOnReload").boolValue;
         for (bool enter = true; it.NextVisible(enter); enter = false) {
-            bool locked = it.propertyPath == "m_Script" || (linked && it.propertyPath == "autoEnableSeconds");
-            if (linked && it.propertyPath == "autoEnableSeconds") it.floatValue = 0f;
+            bool locked = it.propertyPath == "m_Script" || ((linked || saves) && it.propertyPath == "autoEnableSeconds") || (linked && it.propertyPath == "savesOnReload");
+            if ((linked || saves) && it.propertyPath == "autoEnableSeconds") it.floatValue = 0f;
+            if (linked && it.propertyPath == "savesOnReload") it.boolValue = false;
             using (new EditorGUI.DisabledScope(locked)) EditorGUILayout.PropertyField(it, true);
         }
         serializedObject.ApplyModifiedProperties();
+        if (saves) EditorGUILayout.HelpBox("Auto enable seconds must be 0 (disabled) if saves on reload is enabled", MessageType.Info);
         foreach (string n in notes) EditorGUILayout.HelpBox(n, MessageType.Info);
         PuzzleChecks.DrawHelpBoxes((Component)target);
     }
@@ -600,6 +660,9 @@ internal class PuzzleComponentEditor : Editor {
 [CustomEditor(typeof(PuzzleBox))] internal class PuzzleBoxEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleGourdPlinth))] internal class PuzzleGourdPlinthEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleGourdVice))] internal class PuzzleGourdViceEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleMine))] internal class PuzzleMineEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleCounter))] internal class PuzzleCounterEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleMineField))] internal class PuzzleMineFieldEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleConfetti))] internal class PuzzleConfettiEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzlePillow))] internal class PuzzlePillowEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleTelescope))] internal class PuzzleTelescopeEditor : PuzzleComponentEditor { }
@@ -931,7 +994,7 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
         EditorGUILayout.PropertyField(type);
         // Default Text only means something for the two signs
         string kind = type.enumValueIndex >= 0 && type.enumValueIndex < type.enumNames.Length ? type.enumNames[type.enumValueIndex] : "";
-        if (kind == "SpareSign" || kind == "PermoSign") EditorGUILayout.PropertyField(serializedObject.FindProperty("defaultText"));
+        if (kind == "SpareSign" || kind == "PermoSign" || kind == "CueCard") EditorGUILayout.PropertyField(serializedObject.FindProperty("defaultText"));
         if (kind == "Kettle" || kind == "WalkieTalkie" || kind == "Backpack" || kind == "Belt" || kind == "FlareGun" || kind == "FoldingChair") EditorGUILayout.PropertyField(serializedObject.FindProperty("itemColor"));
         if (kind == "FlareGun") EditorGUILayout.PropertyField(serializedObject.FindProperty("flareColor"));
         if (kind == "Buoy" || kind == "BuoyRed") EditorGUILayout.PropertyField(serializedObject.FindProperty("includeBase"));
@@ -1039,6 +1102,7 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
 [CustomEditor(typeof(PuzzlePlayerPicker))] internal class PuzzlePlayerPickerEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleTimerSpawner))] internal class PuzzleTimerSpawnerEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleTimerGoal))] internal class PuzzleTimerGoalEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleGourdParcelGoal))] internal class PuzzleGourdParcelGoalEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleFireworkLauncher))] internal class PuzzleFireworkLauncherEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleCirclePeg))] internal class PuzzleCirclePegEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleCirclePegBoard))] internal class PuzzleCirclePegBoardEditor : PuzzleComponentEditor { }

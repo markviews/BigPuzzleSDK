@@ -222,6 +222,26 @@ internal static class PuzzleSave {
             else Plugin.log.LogWarning($"[Save] could not put back the gourd of '{sdk.transform.root.name}' ({where ?? "in its box"})");
         }
 
+        // The same for a gourd in a parcel (it goes in the parcel when the puzzle starts, so only a taken one is moved).
+        // A won puzzle's parcel loads open (opening it is the win), whether or not its gourd was taken.
+        foreach (PuzzleSDK sdk in LoadedPuzzles()) {
+            if (!entries.TryGetValue(sdk.packId, out SavedPuzzle parcelSaved) || parcelSaved == null) continue;
+            PuzzleVanillaItem parcel = PuzzleVanillaItem.ParcelHolderOf(sdk.transform.root);
+            if (parcelSaved.won && parcel != null) parcel.ParcelOpen();
+            if (parcel == null || parcel.ParcelGourd == null || string.IsNullOrEmpty(parcelSaved.gourd)) continue;
+            string where = GourdOf(parcelSaved);
+            bool ok;
+            if (where == Tower && nextSlot < slots.Count) ok = parcel.ParcelPlaceGourdIn(slots[nextSlot++]);
+            else if (where == Tower || where == Held) ok = parcel.ParcelPlaceGourdAt(SpawnSpot());
+            else {
+                PuzzlePillow pillow = PillowOf(sdk);
+                ok = parcel.ParcelPlaceGourdAt(pillow != null ? pillow.transform.position + Vector3.up * 0.5f : SpawnSpot());
+                if (pillow != null) pillow.Show();
+            }
+            if (ok) placed++;
+            else Plugin.log.LogWarning($"[Save] could not put back the gourd of '{sdk.transform.root.name}' ({where})");
+        }
+
         int itemsBack = PlaceHeldItems();
         int keysBack = PlaceKeys();
         if (keysBack > 0) Plugin.log.LogInfo($"[Save] {keysBack} key(s) let go of the stone");
@@ -337,6 +357,7 @@ internal static class PuzzleSave {
     // Where a Switch is under its puzzle root, by name and sibling number: "Room#0/Lights#2/Switch#1"
     private static string SwitchKey(PuzzleSwitch s) { return SwitchKey(s.transform); }
     private static string StartSwitchKey(PuzzleStartSwitch s) { return "start " + SwitchKey(s.transform); }
+    private static string PokeKey(PuzzlePokeButton b) { return "poke " + SwitchKey(b.transform); }
 
     private static string SwitchKey(Transform t) {
         string path = t.name + "#" + t.GetSiblingIndex();
@@ -351,6 +372,9 @@ internal static class PuzzleSave {
 
     // The same for a Start Switch that saves on reload
     internal static bool? SavedStartSwitch(PuzzleStartSwitch s) { return SavedPosition(s.transform, StartSwitchKey(s)); }
+
+    // The same for a Poke Button that saves on reload: true = it had been pressed (and not re-armed)
+    internal static bool? SavedPokeButton(PuzzlePokeButton b) { return SavedPosition(b.transform, PokeKey(b)); }
 
     private static bool? SavedPosition(Transform t, string key) {
         if (!NetworkServer.active || !applied || entries == null) return null;
@@ -417,6 +441,8 @@ internal static class PuzzleSave {
             // A gourd in a box: only saved once someone has held it (no entry = still in the box)
             PuzzleBox box = PuzzleBox.HolderOf(sdk.transform.root);
             if (box != null && box.GourdTaken) saved.gourd = WhereIs(box.Gourd);
+            PuzzleVanillaItem parcel = PuzzleVanillaItem.ParcelHolderOf(sdk.transform.root);
+            if (parcel != null && parcel.ParcelGourdTaken) saved.gourd = WhereIs(parcel.ParcelGourd);
             int root = sdk.transform.root.GetInstanceID();
             foreach (ISavedHeld item in SavedHeldItems()) {
                 if (item.Owner.transform.root.GetInstanceID() != root) continue;
@@ -446,6 +472,13 @@ internal static class PuzzleSave {
                 if (sw == null || !sw.SavesOnReload || sw.transform.root.GetInstanceID() != root) continue;
                 string key = StartSwitchKey(sw), value = sw.IsOn ? "on" : "off";
                 if (!sw.Settled) { if (before == null || !before.TryGetValue(key, out value)) continue; }
+                if (saved.switches == null) saved.switches = new Dictionary<string, string>();
+                saved.switches[key] = value;
+            }
+            foreach (PuzzlePokeButton button in PuzzlePokeButton.all.ToArray()) {
+                if (button == null || !button.Saves || button.transform.root.GetInstanceID() != root) continue;
+                string key = PokeKey(button), value = button.WasPressed ? "on" : "off";
+                if (!button.Settled) { if (before == null || !before.TryGetValue(key, out value)) continue; }
                 if (saved.switches == null) saved.switches = new Dictionary<string, string>();
                 saved.switches[key] = value;
             }

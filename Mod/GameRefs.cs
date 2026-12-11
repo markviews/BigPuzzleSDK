@@ -241,6 +241,15 @@ namespace BigPuzzleSDK {
             public const string PreferredPath = "GourdValet/gourdValetPillowModel";
         }
 
+        // ---- Mine ----
+        internal static class Mine {
+            public const string ExactPath = "LandmarksPlayerCountAny/MemoryBombs/Positioner/Mines/Mine";
+            public const string TemplateName = "Mine";   // the vanilla object that gets copied
+            public const string PreferredPath = "MemoryBombs/Positioner/Mines/";
+            // The game's own poke button (the SDK's PuzzlePokeButton child takes its place) and the relays that drive it
+            public static readonly string[] DisabledChildren = { "BasicPokeButton", "ArmedRelays" };
+        }
+
         // ---- PokeButton ----
         internal static class PokeButton {
             public const string ExactPath = "LandmarksPlayerCount4/Contents/TallButtonChallenge/Positioner/PlayerCountAdjustment/BasicPokeButton";
@@ -392,6 +401,10 @@ namespace BigPuzzleSDK {
                 ["PuzzleVanillaItem PermoSign"] = new[] {
                     "LandmarksPlayerCountAny/CoordinatesSimPress/Positioner/WallhookWithPermoSign/WallHook/WallHookHome/PermoSignProp",
                     "LandmarksPlayerCountAny/CoordinatesHolding/PositionerStart/WallhookWithPermoSign/WallHook/WallHookHome/PermoSignProp" },
+                ["PuzzleVanillaItem CueCard"] = new[] {
+                    "LandmarksNonChallenge/SecretZone/Positioner/Signs/CueCard",
+                    "LandmarksPlayerCount4/Contents/SecondGoodbye/Positioner/GoodbyePrinter/CueCard (1)",
+                    "LandmarksPlayerCount2/Contents/SecondGoodbye PlayerCount2/Positioner/GoodbyePrinter/CueCard (3)" },
                 ["PuzzleVanillaItem SpareSign"] = new[] {
                     "LandmarksPlayerCountAny/CoordinatesSimPress/Positioner/SpareSignProp" },
                 ["PuzzleVanillaItem GourdHolder"] = new[] {
@@ -433,6 +446,7 @@ namespace BigPuzzleSDK {
                     "LandmarksNonChallenge/SecretZone/Positioner/Barrels/Barrel" },
                 ["PuzzleVanillaItem Corpse"] = new[] {
                     "LandmarksNonChallenge/SecretZone/Positioner/Corpse" },
+                ["PuzzleCounter"] = new[] { "LandmarksPlayerCountAny/PerspectiveCounting/Positioner/Pulsers/PulseFlasher (7)" },
                 ["PuzzleCountInput"] = new[] { "LandmarksPlayerCountAny/PerspectiveCounting/Positioner/InputPlatform/countingpivot/CountingMachine" },
                 ["PuzzleCountValidator"] = new[] { "LandmarksPlayerCountAny/PerspectiveCounting/Positioner/InputPlatform/validatorpivot/CountingValidatorDisplay" },
                 ["PuzzleIntercom"] = new[] { "LandmarksPlayerCount4/Contents/RingRoomChallenge/Positioner/RingRoomChamber/PlayerCountToggledContents/FixedRadio(sending)" },
@@ -462,7 +476,19 @@ namespace BigPuzzleSDK {
                     "LandmarksPlayerCount4/Contents/Obby/Positioner/ObbyBuilding/5/BasicReceptical",
                     "LandmarksPlayerCount3/Contents/Obby 3Player/Positioner/ObbyBuilding/5/BasicReceptical/PlacementCastable/pomodoro_holder",
                     "LandmarksPlayerCount2/Contents/Obby 2Player/Positioner/ObbyBuilding/5/BasicReceptical/PlacementCastable/pomodoro_holder" },
+                ["PuzzleVanillaItem GourdParcel"] = new[] { "LandmarksPlayerCountAny/KickUpPits/Positioner/Outer/level0/GourdParcelFull/GourdParcel" },
+                ["PuzzleGourdParcelGoal"] = new[] { "LandmarksPlayerCountAny/KickUpPits/Positioner/ParcelOpener/ParcelOpener" },
                 ["PuzzleFireworkLauncher"] = new[] { "LandmarksPlayerCountAny/FlareRun/Positioner Rocket/FixedFlare" },
+                ["PuzzleFireworkLauncher Firework"] = new[] {
+                    "LandmarksNonChallenge/Lookouts/Lookout_RedCone/RoofStuff/FireworkLauncher",
+                    "LandmarksNonChallenge/Lookouts/Lookout_YellowZigzag/RoofStuff/FireworkLauncher",
+                    "LandmarksNonChallenge/Lookouts/Lookout_GreenHourglass/RoofStuff/FireworkLauncher",
+                    "LandmarksNonChallenge/Lookouts/Lookout_BlueTube/RoofStuff/FireworkLauncher",
+                    "LandmarksNonChallenge/SpawnCourtyardandHubPlatform/Positioner/Hub/FireworkLauncher",
+                    "LandmarksNonChallenge/SouthPeak/Positioner/Fireworks/FireworkLauncher",
+                    "LandmarksNonChallenge/PeakMarker/Positioner/Fireworks/FireworkLauncher",
+                    "LandmarksNonChallenge/FireworksPlatform_Intro/Positioner/FireworkLauncher (1)",
+                    "LandmarksNonChallenge/SecretZone/Positioner/FireworkLauncher" },
                 ["PuzzleItem"] = new[] { "LandmarksNonChallenge/SpawnCourtyardandHubPlatform/Positioner/TeachingArea/Positioner/ObjectsTeaching/PickUp/bellshelf/CowBellLargeProp" },
                 ["PuzzleCirclePeg"] = new[] { "LandmarksPlayerCountAny/EggHunt/Positioner/Eggs/PegTileHook_Round_red/PegSlot/PegSlotHome/PegTileRoundProp" },
                 ["PuzzleCirclePegBoard"] = new[] { "LandmarksPlayerCountAny/EggHunt/Positioner/Building/PegBoard_EggHunt" },

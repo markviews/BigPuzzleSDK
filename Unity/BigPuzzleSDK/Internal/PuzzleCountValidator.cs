@@ -15,6 +15,9 @@ public class PuzzleCountValidator : MonoBehaviour {
     [Tooltip("The counter it checks. Left empty, the puzzle's only Count Input is used.")]
     [SerializeField] private PuzzleCountInput input;
 
+    [Tooltip("The answer is the total of every Counter in the puzzle (their blinks added up). It follows them when they pick new numbers. SetAnswer() still works and replaces it until a Counter changes again.")]
+    [SerializeField] private bool useCounterTotal = false;
+
     [Tooltip("Check() found a wrong number.")]
     [SerializeField] private UnityEvent onIncorrect;
 

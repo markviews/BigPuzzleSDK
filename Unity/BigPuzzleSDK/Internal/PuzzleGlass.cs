@@ -12,7 +12,7 @@ public enum PuzzleGlassSound { Muffles, Thick, Soundproof }
 // scaled cube makes a pane). In-game it gets the game's glass material and becomes a solid
 // glass wall that muffles (or fully blocks) voices, like the game's own windows.
 // The material set here doesn't matter: it's replaced in-game, and the editor shows a preview.
-// Also works on a parent: every renderer and collider in its children becomes glass too.
+// Only the mesh and colliders on this same object become glass, not its children: put the script on each mesh.
 [PuzzleInfo("Turns this mesh into the game's glass. Any shape or size.")]
 [AddComponentMenu("")]   // hidden from Add Component: comes from the prefab
 public class PuzzleGlass : MonoBehaviour {
@@ -48,10 +48,10 @@ internal class PuzzleGlassEditor : UnityEditor.Editor {
         PuzzleChecks.DrawInfo((Component)target);
         DrawDefaultInspector();
         var glass = (PuzzleGlass)target;
-        if (glass.GetComponentsInChildren<Renderer>(true).Length == 0)
-            UnityEditor.EditorGUILayout.HelpBox("No renderer on this object or its children, so there's no glass to see. Use a Cube (or any mesh).", UnityEditor.MessageType.Warning);
+        if (glass.GetComponents<Renderer>().Length == 0)
+            UnityEditor.EditorGUILayout.HelpBox("No renderer on this object, so there's no glass to see. Put the script on the mesh itself (a Cube or any mesh); children are not turned into glass.", UnityEditor.MessageType.Warning);
         PuzzleChecks.DrawHelpBoxes(glass);
-        Collider[] colliders = glass.GetComponentsInChildren<Collider>(true);
+        Collider[] colliders = glass.GetComponents<Collider>();
         if (colliders.Length > 0) {
             int triggers = 0;
             foreach (Collider c in colliders) if (c.isTrigger) triggers++;

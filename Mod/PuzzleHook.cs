@@ -49,7 +49,7 @@ public class PuzzleHook : PuzzleVanillaCopy {
 
     // The entry for an item type (the enum is one bit per PuzzleVanillaItemType, in order)
     private static PuzzleHookAccepts FlagOf(PuzzleVanillaItemType type) {
-        return (PuzzleHookAccepts)(1 << (int)type);
+        return (int)type >= 32 ? PuzzleHookAccepts.None : (PuzzleHookAccepts)(1 << (int)type);   // (items past the 32nd, like the Cue Card and Gourd Parcel, are not on the Hook's list)
     }
 
     // Called from SetupCopy, before the template is chosen: what the hook takes decides which hook it is

@@ -70,6 +70,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         get {
             PuzzleNoItemsGate gate = this as PuzzleNoItemsGate;
             if (this is PuzzleTimerSpawner spawnerTemplate && spawnerTemplate.style == PuzzleTimerSpawnerStyle.Cannon) return "PuzzleTimerSpawner Cannon";
+            if (this is PuzzleFireworkLauncher fireworkTemplate && fireworkTemplate.IsFirework) return "PuzzleFireworkLauncher Firework";
             if (this is PuzzleKeyDispenser holderTemplate && holderTemplate.holderType == PuzzleKeyHolder.Screw) return "PuzzleKeyDispenser " + holderTemplate.holderType;
             if (this is PuzzleKeyGoal goalTemplate && goalTemplate.TakesBigKey) return goalTemplate.goalType == PuzzleKeyGoalType.Wall ? "PuzzleKeyGoal Big Wall" : "PuzzleKeyGoal Big";
             if (this is PuzzleHook hookTemplate) return "PuzzleHook " + (hookTemplate.UsesPackHanger ? "PackHanger" : "WallHook");
@@ -175,6 +176,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleHook hookCopy) hookCopy.SetupHook(copy);
         if (this is PuzzleSign signCopy) signCopy.SetupSign(copy);
         if (this is PuzzleCountValidator screen) screen.SetupScreen(copy);
+        if (this is PuzzleCounter blinker) blinker.SetupCounter(copy);
         PuzzleCirclePeg peg = this as PuzzleCirclePeg;
         if (peg != null) peg.ApplyColor(copy);
         PuzzleFireworkLauncher launcher = this as PuzzleFireworkLauncher;
@@ -191,6 +193,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleKeyDispenser keyDispenser) keyDispenser.SetupKeyDispenser(copy);
         if (this is PuzzleKeyCutter keyCutter) keyCutter.SetupKeyCutter(copy);
         if (this is PuzzleKeyGoal keyGoal) keyGoal.SetupKeyGoal(copy);
+        if (this is PuzzleGourdParcelGoal parcelGoalCopy) parcelGoalCopy.RemoveBatchedScenery(copy);
         if (this is PuzzleSilentZone silentZone) silentZone.SetupZone(copy);
         if (this is PuzzleRadioStation radio) { radio.RemoveFurniture(copy); radio.ApplyColor(copy); radio.RegisterDisplay(copy); }
 
@@ -366,6 +369,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleSoundPegAnswer answer) answer.StartSound();
         if (this is PuzzleCountInput counter) counter.StartCounter();
         if (this is PuzzleCountValidator screen) screen.StartScreen();
+        if (this is PuzzleCounter blinkerStart) blinkerStart.StartCounter();
         if (this is PuzzleKeyCutter cutterRepaint) cutterRepaint.RepaintCutter();
 
         // Props: out of the puzzle and into the world (the spawn message places them). The host
@@ -433,6 +437,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (goal != null) goal.Watch();
         if (this is PuzzleCirclePegBoard board) board.Watch();
         if (this is PuzzleCountValidator screen) screen.Watch();
+        if (this is PuzzleCounter blinkerWatch) blinkerWatch.Watch();
         if (this is PuzzleCountInput countInput) countInput.Watch();
         if (this is PuzzleButtonNHold nhold) nhold.Watch();
         if (this is PuzzleItem item) item.Watch();
@@ -440,10 +445,11 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleTimerSpawner cannonWatch) cannonWatch.WatchCannon();
         if (this is PuzzleListeningChair chairWatch) chairWatch.WatchHeadphones();
         if (this is PuzzleNoItemsGate gateWatch) { gateWatch.WatchLock(); gateWatch.WatchPoses(); }
-        if (this is PuzzleVanillaItem vanillaItemWatch) { vanillaItemWatch.Watch(); vanillaItemWatch.ApplyPending(); vanillaItemWatch.ApplyLight(); vanillaItemWatch.WatchFlare(); vanillaItemWatch.WatchTorch(); vanillaItemWatch.WatchColor(); vanillaItemWatch.WatchCorpse(); }
+        if (this is PuzzleVanillaItem vanillaItemWatch) { vanillaItemWatch.Watch(); vanillaItemWatch.ApplyPending(); vanillaItemWatch.ApplyLight(); vanillaItemWatch.WatchFlare(); vanillaItemWatch.WatchTorch(); vanillaItemWatch.WatchColor(); vanillaItemWatch.WatchCorpse(); vanillaItemWatch.WatchParcel(); }
         if (this is PuzzleFireworkLauncher launcherWatch) launcherWatch.WatchFired();
         if (this is PuzzleKeyDispenser keyDispenserWatch) keyDispenserWatch.Watch();
         if (this is PuzzleKeyGoal keyGoalWatch) keyGoalWatch.Watch();
+        if (this is PuzzleGourdParcelGoal parcelGoalWatch) parcelGoalWatch.Watch();
         FlareSweep.Tick();
 
         // Other players: a prop woke because the host's spawn message arrived
@@ -521,10 +527,10 @@ public class PuzzleVanillaCopy : MonoBehaviour {
 
 // ---- The components (each only names its template, in TemplatePaths above) ----
 // Which game item a Vanilla Item is. The order must match the Unity-side enum.
-public enum PuzzleVanillaItemType { Blindfold, FoldingChair, Torch, FmRadio, WalkieTalkie, Binoculars, XrayGoggles, Clock, Laser, Megaphone, Kettle, CannonBall, PermoSign, SpareSign, GourdHolder, Belt, Backpack, Gps, FoldingMap, Compass, FlareGun, CowbellBig, CowbellMedium, CowbellSmall, Paintbrush, Football, Buoy, BuoyRed, Laptop, NightVisionGoggles, Barrel, Corpse }
+public enum PuzzleVanillaItemType { Blindfold, FoldingChair, Torch, FmRadio, WalkieTalkie, Binoculars, XrayGoggles, Clock, Laser, Megaphone, Kettle, CannonBall, PermoSign, SpareSign, GourdHolder, Belt, Backpack, Gps, FoldingMap, Compass, FlareGun, CowbellBig, CowbellMedium, CowbellSmall, Paintbrush, Football, Buoy, BuoyRed, Laptop, NightVisionGoggles, Barrel, Corpse, CueCard, GourdParcel }
 // Any of the game's items, copied as it is; the creator picks which. Held items can be saved like
 // Grabbable Items (see PuzzleSave); the Spare Sign also has a default text and saves what players write.
-public class PuzzleVanillaItem : PuzzleVanillaCopy, ISavedHeld {
+public partial class PuzzleVanillaItem : PuzzleVanillaCopy, ISavedHeld {
     public PuzzleVanillaItem(IntPtr ptr) : base(ptr) { }
     // Set in the Inspector (filled in by the loader); the names must match the Unity-side fields
     internal PuzzleVanillaItemType itemType;
@@ -839,6 +845,8 @@ public class PuzzleVanillaItem : PuzzleVanillaCopy, ISavedHeld {
     internal void SetupItem(GameObject copy) {
         if (itemType == PuzzleVanillaItemType.Torch) { ResetTorch(copy); return; }
         if (itemType == PuzzleVanillaItemType.PermoSign) { SetupPermoSign(copy); return; }
+        if (itemType == PuzzleVanillaItemType.CueCard) { SetupCueCard(copy); return; }
+        if (itemType == PuzzleVanillaItemType.GourdParcel) { SetupParcel(copy); return; }
         if (itemType == PuzzleVanillaItemType.Kettle || itemType == PuzzleVanillaItemType.WalkieTalkie
             || itemType == PuzzleVanillaItemType.Backpack || itemType == PuzzleVanillaItemType.Belt || itemType == PuzzleVanillaItemType.FlareGun || itemType == PuzzleVanillaItemType.FoldingChair) {
             ApplyItemColor(copy);
@@ -1117,6 +1125,24 @@ public class PuzzleVanillaItem : PuzzleVanillaCopy, ISavedHeld {
         }
     }
 
+    // The Cue Card is fixed text too, but the game looks its words up by a key (the Second Goodbye's podium lines): switch it to
+    // show the default text as it is (the same on every PC, nothing to sync or save).
+    private void SetupCueCard(GameObject copy) {
+        try {
+            Component lc = copy.GetComponentInChildren(Il2CppType.Of<LocalizedText>(), true);
+            LocalizedText label = lc != null ? lc.TryCast<LocalizedText>() : null;
+            if (label == null) { Plugin.log.LogWarning($"[PuzzleVanillaItem] '{name}': the card's text wasn't found, so Default Text does nothing."); return; }
+            string text = defaultText ?? "";
+            label.displayType = LocalizedText.DisplayType.RawValue;
+            label.key = "";
+            label.rawValue = text;
+            try { label.Refresh(); } catch (Exception) { }
+            try { if (label.textElement != null) label.textElement.text = text; } catch (Exception) { }
+        } catch (Exception ex) {
+            Plugin.log.LogWarning($"[PuzzleVanillaItem] '{name}': could not set the card's text: {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
+        }
+    }
+
     // Save: the text a player wrote (false while it still shows the default)
     internal bool TryGetWrittenText(out string text) {
         text = null;
@@ -1244,6 +1270,8 @@ public class PuzzleCountValidator : PuzzleVanillaCopy {
     // Set in the Inspector (filled in by the loader); the names must match the Unity-side fields
     private PuzzleCountInput input;   // the counter it checks
     private int answer = -1;          // the number Check() wants; -1 = not set by a script yet, so it is never right
+    private bool useCounterTotal;     // the answer follows the total of every Counter in the puzzle
+    private int lastTotal = -1;
 
     // Filled in by the loader from the UnityEvents wired up in the Inspector
     private PuzzleEvent onIncorrect;
@@ -1336,6 +1364,11 @@ public class PuzzleCountValidator : PuzzleVanillaCopy {
     // Called from Update every frame, on every PC
     internal void Watch() {
         if (PuzzleSDK.IsHost) SyncPower();
+        if (PuzzleSDK.IsHost && useCounterTotal && PuzzleCounter.TotalFor(transform, out int total) && total != lastTotal) {
+            lastTotal = total;
+            answer = total;   // the same as SetAnswer(total); a later SetAnswer() overrides it until the total changes again
+            if (result != Off_) SetResult(None);
+        }
         if (refreshAt1 > 0f && Time.time >= refreshAt1) { refreshAt1 = -1f; shownResult = -1; shownNumber = -1; }
         else if (refreshAt2 > 0f && Time.time >= refreshAt2) { refreshAt2 = -1f; shownResult = -1; shownNumber = -1; }
         if (PuzzleSDK.IsHost) {
@@ -2477,8 +2510,14 @@ public class PuzzleTimerGoal : PuzzleVanillaCopy {
 // The Flare Run flare launcher. Its flare is drawn by one particle system the game shares between
 // all of its flares ('FlareParticleSystem', outside the launcher). For a custom colour the copy
 // gets its own copy of that particle system, recoloured, so the game's flares keep theirs.
+public enum PuzzleFireworkLauncherType { FlareGun, Firework }
 public class PuzzleFireworkLauncher : PuzzleVanillaCopy {
     public PuzzleFireworkLauncher(IntPtr ptr) : base(ptr) { }
+
+    // Set in the Inspector (filled in by the loader): the Flare Run's angled flare gun (default, so older puzzles don't change),
+    // or the game's stationary firework launcher that shoots straight up
+    internal PuzzleFireworkLauncherType launcherType = PuzzleFireworkLauncherType.FlareGun;
+    internal bool IsFirework => launcherType == PuzzleFireworkLauncherType.Firework;
 
     // Set in the Inspector (filled in by the loader); the name must match the Unity-side field.
     // White = the game's own colours.
@@ -2520,6 +2559,12 @@ public class PuzzleFireworkLauncher : PuzzleVanillaCopy {
                 if (r != null) r.enabled = false;   // anything left over
             }
         }
+        // The firework launcher's cool-down timer is not a networked one
+        foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<PeckEffectTimer>(), true)) {
+            PeckEffectTimer plainTimer = c != null ? c.TryCast<PeckEffectTimer>() : null;
+            if (plainTimer == null) continue;
+            try { plainTimer.timerActive = false; plainTimer.endTime = 0; } catch (Exception) { }
+        }
         // A timer that was running in the original is copied as running, and then never starts again
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<PeckEffectTimerNetworked>(), true)) {
             PeckEffectTimerNetworked timer = c != null ? c.TryCast<PeckEffectTimerNetworked>() : null;
@@ -2559,10 +2604,43 @@ public class PuzzleFireworkLauncher : PuzzleVanillaCopy {
         }
     }
 
+    // The launcher's body colour is a PropertyBlockHelper setting (_TintColor) on its model; the helper's block
+    // overrides the material, so the helper is what gets changed.
+    private void PaintBody(GameObject copy) {
+        int set = 0;
+        foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<PropertyBlockHelper>(), true)) {
+            PropertyBlockHelper h = c != null ? c.TryCast<PropertyBlockHelper>() : null;
+            if (h == null || h.targetRenderer == null || h.targetRenderer.name != "fireworkslauncherModel" || h.targetSubmesh != 0) continue;
+            try {
+                var cols = h.colorSettings;
+                bool changed = false;
+                for (int i = 0; cols != null && i < cols.Count; i++) {
+                    ColorSetting cs = cols[i];
+                    string prop = cs.propertyName;
+                    if (prop != "_TintColor" && prop != "_Color" && prop != "_RColor") continue;
+                    cs.color = new Color(color.r, color.g, color.b, cs.color.a);
+                    cols[i] = cs; changed = true; set++;
+                }
+                if (changed) h.Refresh();
+            } catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleFireworkLauncher] '{name}' could not colour its body: {ex.GetType().Name}: {ex.Message}"); }
+        }
+        if (set == 0) Plugin.log.LogWarning($"[PuzzleFireworkLauncher] '{name}': the launcher's body colour setting wasn't found, so Color doesn't change its body.");
+    }
+
     // Called while the copy is still asleep
     internal void ApplyColor(GameObject copy) {
         if (Approximately(color, Color.white)) return;
         var log = Plugin.log;
+        if (IsFirework) {
+            // The firework launcher has its own particle system inside it (nothing shared with the game), so it is recoloured in place
+            PaintBody(copy);
+            Transform own = null;
+            foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<Transform>(), true))
+                if (c != null && c.name == "FlareParticleSystem") { own = c.transform; break; }
+            if (own == null) { log.LogWarning($"[PuzzleFireworkLauncher] '{name}': the launcher's particle system wasn't found, so Color does nothing."); return; }
+            Recolour(own.gameObject, color);
+            return;
+        }
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<PeckEffectParticleNetworked>(), true)) {
             PeckEffectParticleNetworked effect = c != null ? c.TryCast<PeckEffectParticleNetworked>() : null;
             if (effect == null) continue;

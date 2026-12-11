@@ -2594,6 +2594,7 @@ namespace BigPuzzleSDK {
                     Setup<PuzzleBox>(ctx, (x, i) => x.SetupBox(i));
                     Setup<PuzzleGourdPlinth>(ctx, (x, i) => x.SetupPlinth(i));
                     Setup<PuzzleGourdVice>(ctx, (x, i) => x.SetupVice(i));
+                    Setup<PuzzleMine>(ctx, (x, i) => x.SetupMine(i));
                     Setup<PuzzleConfetti>(ctx, (x, i) => x.SetupConfetti());
                     Setup<PuzzlePillow>(ctx, (x, i) => x.SetupPillow());
                     Setup<PuzzleStartSwitch>(ctx, (x, i) => x.SetupSwitch(i));

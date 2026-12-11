@@ -19,7 +19,7 @@ public class PuzzleGlass : MonoBehaviour {
 
     private const int GlassLayer = 17;
     private const int WorldLayer = 10;   // where the exporter puts the creator's own objects
-    private const float MetresPerGrainTile = 11f;   // the one-way mirror's grain repeats once per this many metres, like vanilla's
+    private const float MetresPerGrainTile = 30.04f;
 
     // Set in the Inspector; the names must match the Unity-side fields
     internal PuzzleGlassStyle style;
@@ -62,7 +62,7 @@ public class PuzzleGlass : MonoBehaviour {
             Material look = GameMaterials.Find(lookName);
             if (look == null) log.LogWarning($"[PuzzleGlass] the game's '{lookName}' material wasn't found; '{name}' keeps its own material.");
             int renderers = 0;
-            foreach (Renderer r in GetComponentsInChildren<Renderer>(true)) {
+            foreach (Renderer r in GetComponents<Renderer>()) {   // only this object's own mesh (not its children)
                 if (look != null) {
                     int slots = Math.Max(1, r.sharedMaterials.Length);
                     var mats = new Material[slots];
@@ -82,7 +82,7 @@ public class PuzzleGlass : MonoBehaviour {
             PhysicsMaterial physics = PuzzleSoundProof.FindMaterial(soundName);
             if (physics == null) log.LogWarning($"[PuzzleGlass] the game's '{soundName}' material wasn't found; '{name}' won't affect voices.");
             int colliders = 0;
-            foreach (Collider c in GetComponentsInChildren<Collider>(true)) {
+            foreach (Collider c in GetComponents<Collider>()) {
                 if (c.isTrigger) {
                     log.LogWarning($"[PuzzleGlass] '{c.name}' is a trigger; glass is solid, so it was made solid.");
                     c.isTrigger = false;
@@ -173,23 +173,18 @@ public class PuzzleGlass : MonoBehaviour {
         go.transform.localRotation = Quaternion.LookRotation(-normal, up);   // a quad shows its face to -forward
         // x of the quad is 'up' crossed with forward, which is the pane's other big side; y is 'up'
         go.transform.localScale = new Vector3(size[c], size[a], 1f);
-        go.AddComponent<MeshFilter>().sharedMesh = QuadMesh();
+        go.AddComponent<MeshFilter>().sharedMesh = QuadMesh(world[c], world[a]);
         var renderer = go.AddComponent<MeshRenderer>();
 
         var mat = new Material(source) { name = GameRefs.Glass.OneWayMaterialName + " (PuzzleGlass)" };
-        var tiling = new Vector2(Mathf.Max(0.01f, world[c] / MetresPerGrainTile), Mathf.Max(0.01f, world[a] / MetresPerGrainTile));
-        // every texture slot, empty ones included: the shader takes its base UV scale from one of them (_AlbedoMap), not only from the slots that hold a texture
-        foreach (string property in mat.GetTexturePropertyNames()) mat.SetTextureScale(property, tiling);
-        foreach (string property in new[] { "_BaseMap", "_MainTex" }) mat.SetTextureScale(property, tiling);
         renderer.sharedMaterial = mat;
     }
 
-    private static Mesh quad;
-    private static Mesh QuadMesh() {
-        if (quad != null) return quad;
-        quad = new Mesh { name = "PuzzleGlass one way quad" };
+    private static Mesh QuadMesh(float across, float up) {
+        var quad = new Mesh { name = "PuzzleGlass one way quad" };
+        float du = up / MetresPerGrainTile, dv = across / MetresPerGrainTile;
         quad.vertices = new[] { new Vector3(-0.5f, -0.5f, 0f), new Vector3(0.5f, -0.5f, 0f), new Vector3(-0.5f, 0.5f, 0f), new Vector3(0.5f, 0.5f, 0f) };
-        quad.uv = new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
+        quad.uv = new[] { new Vector2(du, dv), new Vector2(du, 0f), new Vector2(0f, dv), new Vector2(0f, 0f) };
         quad.triangles = new[] { 0, 2, 1, 2, 3, 1 };
         quad.RecalculateNormals();
         quad.RecalculateBounds();
