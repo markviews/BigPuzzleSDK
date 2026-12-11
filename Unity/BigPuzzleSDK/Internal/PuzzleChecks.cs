@@ -64,6 +64,11 @@ internal static class PuzzleChecks {
             var so = new SerializedObject(counter);
             SerializedProperty cmin = so.FindProperty("min"), cmax = so.FindProperty("max");
             if (cmin != null && cmax != null && cmin.intValue > cmax.intValue) list.Add("Min is above Max, so Max is used for both.");
+            SerializedProperty csec = so.FindProperty("countSeconds");
+            if (cmax != null && csec != null) {
+                int fits = (Mathf.RoundToInt(Mathf.Clamp(csec.floatValue, 5f, 120f) / 0.5f) - 1) / 3 + 1;
+                if (cmax.intValue > fits) list.Add("Max is " + cmax.intValue + " but only " + fits + " blinks fit in " + csec.floatValue.ToString("0.#") + " seconds (they are at least 1.5 s apart), so it is cut to " + fits + ". Raise Count Seconds or lower Max.");
+            }
         }
         if (c is PuzzleCountValidator validator) {
             var so = new SerializedObject(validator);

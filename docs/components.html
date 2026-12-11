@@ -1606,11 +1606,15 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <tbody>
 <tr>
 <td>Min</td>
-<td>The fewest blinks it can pick. 0 to 99.</td>
+<td>The fewest blinks it can pick.</td>
 </tr>
 <tr>
 <td>Max</td>
-<td>The most blinks it can pick, up to 99. A warning shows above 10: that takes a very long time to watch.</td>
+<td>The most blinks it can pick. Blinks are at least 1.5 seconds apart, so a Max that does not fit in Count Seconds is cut to what fits (20 in 30 seconds) and a warning shows.</td>
+</tr>
+<tr>
+<td>Count Seconds</td>
+<td>How long the whole count lasts, 5 to 120, after a 3 second wait at the start. The blinks land at random moments in it, like the game's own counters, and the light goes off when it ends. Default 30, the same as the game. Counters that start together go dark together only if they use the same number.</td>
 </tr>
 <tr>
 <td>Run On Puzzle Start</td>

@@ -106,15 +106,10 @@ public class PuzzleVanillaObject : PuzzleVanillaCopy {
             foreach (Component c in template.GetComponentsInChildren(Il2CppType.Of<Collider>(), true)) {
                 Collider src = c != null ? c.TryCast<Collider>() : null;
                 if (src == null || src.gameObject == template) continue;
-                var child = new GameObject(src.gameObject.name);
-                child.transform.SetParent(host.transform, false);
-                Transform rel = src.transform;
-                child.transform.position = rel.position - template.transform.position + host.transform.position;
-                child.transform.rotation = rel.rotation;
-                child.layer = src.gameObject.layer;
-                if (CopyCollider(src, child)) any = true; else UnityEngine.Object.Destroy(child);
+                if (AddColliderChild(src, template, host)) any = true;
             }
             if (!any) any = CopyNeighbourCollider(template, host);
+            if (!any) any = CopySiblingColliders(template, host);
             AddSeats();
             if (objectKind == "FixedRadio_antenna") AddRadioLight(template);
             if (custom) GameMaterials.ApplyTo(host);   // a Game Material the creator picked becomes the game's own, now that there is a mesh to paint
@@ -149,6 +144,86 @@ public class PuzzleVanillaObject : PuzzleVanillaCopy {
         } catch (Exception ex) {
             Plugin.log.LogWarning($"[PuzzleVanillaObject] '{name}': could not add the antenna's light: {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
         }
+    }
+
+    // A collider that sits on another object of the game's (under the model, or next to it) goes on a child of this object, placed
+    // where it is relative to the model: in the model's own frame, so it stays put however this object is turned or sized.
+    private static bool AddColliderChild(Collider src, GameObject template, GameObject host) {
+        var child = new GameObject(src.gameObject.name);
+        child.transform.SetParent(host.transform, false);
+        Transform t = template.transform, s = src.transform;
+        child.transform.localPosition = t.InverseTransformPoint(s.position);
+        child.transform.localRotation = Quaternion.Inverse(t.rotation) * s.rotation;
+        Vector3 ls = s.lossyScale, lt = t.lossyScale;
+        child.transform.localScale = new Vector3(Mathf.Approximately(lt.x, 0f) ? ls.x : ls.x / lt.x, Mathf.Approximately(lt.y, 0f) ? ls.y : ls.y / lt.y, Mathf.Approximately(lt.z, 0f) ? ls.z : ls.z / lt.z);
+        child.layer = src.gameObject.layer;
+        if (CopyCollider(src, child)) return true;
+        UnityEngine.Object.Destroy(child);
+        return false;
+    }
+
+    // A collision object is named for it ("collider", "colliders", "collision", "_meshcol"...)
+    private static bool LooksLikeCollision(string objectName) {
+        string n = objectName.ToLowerInvariant();
+        return n.Contains("collider") || n.Contains("collision") || n.Contains("meshcol");
+    }
+
+    // True when the collider belongs to a model of its own: it, or an object above it up to the group's level, has a mesh
+    private static bool HasMeshOwner(Transform t, Transform stopAt) {
+        for (Transform up = t; up != null; up = up.parent) {
+            MeshFilter mf = up.GetComponent<MeshFilter>();
+            if (mf != null && mf.sharedMesh != null) return true;
+            if (up == stopAt) break;
+        }
+        return false;
+    }
+
+    // Where a collider is, and how far it reaches, worked out from its shape and transform alone (its "bounds" are empty while the
+    // game has its object switched off, which it does to far-away scenery).
+    private static void Reach(Collider col, out Vector3 center, out float reach) {
+        Transform t = col.transform;
+        Vector3 ls = t.lossyScale;
+        float big = Mathf.Max(Mathf.Abs(ls.x), Mathf.Max(Mathf.Abs(ls.y), Mathf.Abs(ls.z)));
+        center = t.position; reach = 0.5f;
+        BoxCollider box = col.TryCast<BoxCollider>();
+        if (box != null) { center = t.TransformPoint(box.center); reach = Vector3.Scale(box.size, new Vector3(Mathf.Abs(ls.x), Mathf.Abs(ls.y), Mathf.Abs(ls.z))).magnitude * 0.5f; return; }
+        SphereCollider sphere = col.TryCast<SphereCollider>();
+        if (sphere != null) { center = t.TransformPoint(sphere.center); reach = sphere.radius * big; return; }
+        CapsuleCollider capsule = col.TryCast<CapsuleCollider>();
+        if (capsule != null) { center = t.TransformPoint(capsule.center); reach = Mathf.Max(capsule.height * 0.5f, capsule.radius) * big; return; }
+        MeshCollider mesh = col.TryCast<MeshCollider>();
+        if (mesh != null && mesh.sharedMesh != null) {
+            Bounds mb = mesh.sharedMesh.bounds;
+            center = t.TransformPoint(mb.center);
+            reach = Vector3.Scale(mb.size, new Vector3(Mathf.Abs(ls.x), Mathf.Abs(ls.y), Mathf.Abs(ls.z))).magnitude * 0.5f;
+        }
+    }
+
+    // The game often keeps an object's collision on its own object next to the model rather than on it (a rock's "collider"
+    // beside its meshes, under the same group). With none on the model, look up its groups (a few levels, as far as the one that
+    // holds the model's level-of-detail group) for colliders that belong to other objects without a mesh of their own.
+    private static bool CopySiblingColliders(GameObject template, GameObject host) {
+        MeshFilter mf = template.GetComponent<MeshFilter>();
+        if (mf == null || mf.sharedMesh == null) return false;
+        Bounds mb = mf.sharedMesh.bounds;   // the model's own box (in its frame), grown a little and turned into a world box that holds it at any turn
+        Vector3 ls0 = template.transform.lossyScale;
+        float reach = Vector3.Scale(mb.size, new Vector3(Mathf.Abs(ls0.x), Mathf.Abs(ls0.y), Mathf.Abs(ls0.z))).magnitude * 0.5f + 0.25f;
+        Vector3 nearCenter = template.transform.TransformPoint(mb.center);
+        Transform level = template.transform.parent;
+        for (int depth = 0; depth < 3 && level != null; depth++, level = level.parent) {
+            bool any = false;
+            foreach (Component c in level.GetComponentsInChildren(Il2CppType.Of<Collider>(), true)) {
+                Collider src = c != null ? c.TryCast<Collider>() : null;
+                if (src == null || !src.enabled || src.isTrigger || src.transform.IsChildOf(template.transform)) continue;
+                if (!LooksLikeCollision(src.name) || HasMeshOwner(src.transform, level)) continue;   // another model's own collider, or just some other collider in the group
+                Reach(src, out Vector3 center, out float colliderReach);
+                if (Vector3.Distance(center, nearCenter) > reach + colliderReach) continue;   // belongs to something else in the group
+                if (AddColliderChild(src, template, host)) any = true;
+            }
+            if (any) return true;
+            if (level.GetComponent(Il2CppType.Of<LODGroup>()) != null) break;   // the model's group ends here
+        }
+        return false;
     }
 
     private static bool CopyCollider(Collider src, GameObject dst) {
