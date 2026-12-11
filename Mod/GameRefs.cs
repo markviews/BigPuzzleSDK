@@ -449,7 +449,10 @@ namespace BigPuzzleSDK {
                 ["PuzzleCounter"] = new[] { "LandmarksPlayerCountAny/PerspectiveCounting/Positioner/Pulsers/PulseFlasher (7)" },
                 ["PuzzleCountInput"] = new[] { "LandmarksPlayerCountAny/PerspectiveCounting/Positioner/InputPlatform/countingpivot/CountingMachine" },
                 ["PuzzleCountValidator"] = new[] { "LandmarksPlayerCountAny/PerspectiveCounting/Positioner/InputPlatform/validatorpivot/CountingValidatorDisplay" },
-                ["PuzzleIntercom"] = new[] { "LandmarksPlayerCount4/Contents/RingRoomChallenge/Positioner/RingRoomChamber/PlayerCountToggledContents/FixedRadio(sending)" },
+                ["PuzzleIntercom"] = new[] {
+                    "LandmarksPlayerCount4/Contents/RingRoomChallenge/Positioner/RingRoomChamber/PlayerCountToggledContents/FixedRadio(sending)",
+                    "LandmarksPlayerCount3/Contents/RingRoomChallenge 3 Player/Positioner/RingRoomChamber (3)/PlayerCountToggledContents/FixedRadio(sending)",
+                    "LandmarksPlayerCount2/Contents/RingRoomChallenge 2 Player/Positioner/RingRoomChamber/PlayerCountToggledContents/FixedRadio(sending)" },
                 ["PuzzleIntercomSpeaker"] = new[] { "LandmarksPlayerCountAny/SingerAndSelecter/Positioner/Intercoms/Intercom(listening) (2)" },
                 ["PuzzleListeningChair"] = new[] { "LandmarksNonChallenge/SecretZone/Positioner/Listening/ListeningChair" },
                 ["PuzzlePaintSwatch"] = new[] { "LandmarksNonChallenge/Salon_Secret/Positioner/RewardSwatches/SalonSwatch", "LandmarksNonChallenge/SecretZone/Positioner/RewardSwatches/SalonSwatch" },
