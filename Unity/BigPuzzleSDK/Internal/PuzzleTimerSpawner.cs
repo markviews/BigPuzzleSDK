@@ -2,6 +2,7 @@
 #pragma warning disable 0414
 
 using UnityEngine;
+using UnityEngine.Events;
 
 namespace BigPuzzleSDK {
 
@@ -23,6 +24,9 @@ public class PuzzleTimerSpawner : MonoBehaviour {
     [Tooltip("Seconds the timer ball lasts. When it runs out the ball goes back into the dispenser, so this is also the wait before a new one can be taken. The game's is 10.")]
     [Min(0.5f)]
     [SerializeField] private float time = 10f;
+
+    [Tooltip("A player took the timer ball (or the cannon fired it). Handy for starting a Timer Display at the same moment.")]
+    [SerializeField] private UnityEvent onTimerTaken;
 }
 
 }

@@ -27,7 +27,7 @@ using static PropertyBlockHelper;
 namespace BigPuzzleSDK {
     [BepInPlugin("markviews.BigPuzzleSDK", "Big Puzzle SDK", Version)]
     public class Plugin : BasePlugin {
-        internal const string Version = "0.1.12";
+        internal const string Version = "0.1.13";
 
         internal static ManualLogSource log;
 
@@ -343,7 +343,8 @@ namespace BigPuzzleSDK {
             public MethodInfo method;
             public object[] args;
             public string description;
-            public bool dynamicInt;   // takes the number the event is invoked with (a "Dynamic int" function)
+            public bool dynamicInt;   // takes the value the event is invoked with (a "Dynamic" function)
+            public Type paramType;    // what that value is turned into: int, float, bool or string
         }
 
         private readonly List<Call> calls = new List<Call>();
@@ -351,7 +352,25 @@ namespace BigPuzzleSDK {
         public int Count { get { return calls.Count; } }
 
         public void Add(object target, MethodInfo method, object[] args, string description, bool dynamicInt = false) {
-            calls.Add(new Call { target = target, method = method, args = args, description = description, dynamicInt = dynamicInt });
+            Type paramType = null;
+            if (dynamicInt) { ParameterInfo[] ps = method.GetParameters(); if (ps.Length == 1) paramType = ps[0].ParameterType; }
+            calls.Add(new Call { target = target, method = method, args = args, description = description, dynamicInt = dynamicInt, paramType = paramType });
+        }
+
+        // An event that carries a float, bool or string (the value reaches the other players through a SyncedEvent, which
+        // runs this on every PC)
+        internal void RunTyped(object value) { RunCalls(1, 0, value); }
+
+        private static object Dyn(Call call, int number, object value) {
+            object v = value ?? number;
+            Type want = call.paramType ?? typeof(int);
+            try {
+                if (want == typeof(string)) return v is float f ? f.ToString("R", CultureInfo.InvariantCulture) : Convert.ToString(v, CultureInfo.InvariantCulture);
+                if (want == typeof(bool)) return v is bool ? v : (object)(Convert.ToDouble(v, CultureInfo.InvariantCulture) != 0.0);
+                return Convert.ChangeType(v is bool bv ? (bv ? 1 : 0) : v, want, CultureInfo.InvariantCulture);
+            } catch (Exception) {
+                return want.IsValueType ? Activator.CreateInstance(want) : null;
+            }
         }
 
         // Events run for everyone. The host decides when an event happens: it runs the calls,
@@ -408,12 +427,12 @@ namespace BigPuzzleSDK {
         }
 
         // A call to an object that a PuzzleHider switched off for this lobby size doesn't run: nothing under it was set up
-        private void RunCalls(int times, int number = 0) {
+        private void RunCalls(int times, int number = 0, object value = null) {
             for (int run = 0; run < times; run++) {
                 foreach (Call call in calls) {
                     if (call.target is Component c && PuzzleHider.IsHidden(c.transform)) continue;
                     try {
-                        call.method.Invoke(call.target, call.dynamicInt ? new object[] { number } : call.args);
+                        call.method.Invoke(call.target, call.dynamicInt ? new object[] { Dyn(call, number, value) } : call.args);
                     } catch (Exception ex) {
                         Exception inner = ex.InnerException ?? ex;
                         Plugin.log.LogWarning($"[PuzzleEvent] {call.description} failed: {inner.GetType().Name}: {inner.Message}");
@@ -2898,9 +2917,11 @@ namespace BigPuzzleSDK {
         private static object ConvertField(PuzzleFieldData field, Type targetType, BuildContext ctx) {
             // A UnityEvent from the Inspector becomes the mod's PuzzleEvent
             if (field.kind == "event") {
-                if (!targetType.IsAssignableFrom(typeof(PuzzleEvent)))
-                    throw new NotSupportedException($"an event can only be stored in a PuzzleEvent field, not {targetType.Name}");
-                return BuildEvent(field, ctx);
+                if (targetType.IsAssignableFrom(typeof(PuzzleEvent))) return BuildEvent(field, ctx);
+                // A creator's own script with a normal UnityEvent / UnityEvent<int> field: hand it a real one that runs the same entries
+                object real = BuildUnityEvent(field, targetType, ctx);
+                if (real != null) return real;
+                throw new NotSupportedException($"an event can only be stored in a PuzzleEvent, UnityEvent, UnityEvent<int>, UnityEvent<float>, UnityEvent<bool> or UnityEvent<string> field, not {targetType.Name}");
             }
 
             if (!field.isArray) return ConvertValue(field.kind, field.value, targetType, ctx);
@@ -2987,9 +3008,40 @@ namespace BigPuzzleSDK {
         // Events
         // ------------------------------------------------------------------
 
+        // For a creator's script field of type UnityEvent or UnityEvent<int>: a real event whose one listener runs the Inspector's entries through a
+        // PuzzleEvent, so it behaves like the SDK's own events (the host runs it and everyone else runs the same calls when the host's bump arrives)
+        private static object BuildUnityEvent(PuzzleFieldData field, Type targetType, BuildContext ctx) {
+            bool plain = targetType == typeof(UnityEngine.Events.UnityEvent);
+            bool withInt = targetType == typeof(UnityEngine.Events.UnityEvent<int>);
+            if (targetType == typeof(UnityEngine.Events.UnityEvent<float>)) return BuildTypedEvent<float>(field, ctx);
+            if (targetType == typeof(UnityEngine.Events.UnityEvent<bool>)) return BuildTypedEvent<bool>(field, ctx);
+            if (targetType == typeof(UnityEngine.Events.UnityEvent<string>)) return BuildTypedEvent<string>(field, ctx);
+            if (!plain && !withInt) return null;
+            PuzzleEvent puzzleEvent = BuildEvent(field, ctx);
+            if (plain) {
+                var ue = new UnityEngine.Events.UnityEvent();
+                if (puzzleEvent.Count > 0) ue.AddListener(DelegateSupport.ConvertDelegate<UnityEngine.Events.UnityAction>(new Action(() => puzzleEvent.Invoke())));
+                return ue;
+            }
+            var ui = new UnityEngine.Events.UnityEvent<int>();
+            if (puzzleEvent.Count > 0) ui.AddListener(DelegateSupport.ConvertDelegate<UnityEngine.Events.UnityAction<int>>(new Action<int>(n => puzzleEvent.Invoke(n))));
+            return ui;
+        }
+
+        // UnityEvent<float>, <bool> and <string>: the host's value reaches every PC through a SyncedEvent, which then runs the entries
+        private static object BuildTypedEvent<T>(PuzzleFieldData field, BuildContext ctx) {
+            PuzzleEvent puzzleEvent = BuildEvent(field, ctx, false);
+            var real = new UnityEngine.Events.UnityEvent<T>();
+            if (puzzleEvent.Count == 0) return real;
+            var sync = new SyncedEvent<T>("event " + field.name);
+            sync.Fired += value => puzzleEvent.RunTyped(value);
+            real.AddListener(DelegateSupport.ConvertDelegate<UnityEngine.Events.UnityAction<T>>(new Action<T>(value => { if (PuzzleSDK.IsHost) sync.Fire(value); })));
+            return real;
+        }
+
         // Turns the exported entries of a UnityEvent into a PuzzleEvent. Each entry is one JSON
         // string: which object, which function, and at most one argument.
-        private static PuzzleEvent BuildEvent(PuzzleFieldData field, BuildContext ctx) {
+        private static PuzzleEvent BuildEvent(PuzzleFieldData field, BuildContext ctx, bool attachChannel = true) {
             var result = new PuzzleEvent();
             if (field.items == null) return result;
 
@@ -3018,7 +3070,7 @@ namespace BigPuzzleSDK {
                 result.Add(target, method, args, $"{target.GetType().Name}.{call.method}", call.argKind == "dynamic");
             }
             // Something is wired to it: give it its counter, so it runs for everyone
-            if (result.Count > 0) result.AttachChannel(ctx.root, field.name);
+            if (attachChannel && result.Count > 0) result.AttachChannel(ctx.root, field.name);
             return result;
         }
 
@@ -3026,7 +3078,7 @@ namespace BigPuzzleSDK {
             switch (argKind) {
                 case "none": return "no argument";
                 case "ref": return "an object";
-                case "dynamic": return "one int (the event's number)";
+                case "dynamic": return "one int, float, bool or string (the event's value)";
                 default: return "one " + argKind;
             }
         }
@@ -3055,7 +3107,9 @@ namespace BigPuzzleSDK {
                 }
 
                 if (call.argKind == "dynamic") {
-                    if (parameters.Length != 1 || parameters[0].ParameterType != typeof(int)) continue;
+                    if (parameters.Length != 1) continue;
+                    Type dp = parameters[0].ParameterType;
+                    if (dp != typeof(int) && dp != typeof(float) && dp != typeof(bool) && dp != typeof(string)) continue;
                     method = candidate;
                     args = new object[] { 0 };
                     return true;

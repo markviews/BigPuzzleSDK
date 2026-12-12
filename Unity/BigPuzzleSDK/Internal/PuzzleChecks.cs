@@ -1105,7 +1105,22 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
     }
 }
 [CustomEditor(typeof(PuzzlePlayerPicker))] internal class PuzzlePlayerPickerEditor : PuzzleComponentEditor { }
-[CustomEditor(typeof(PuzzleTimerSpawner))] internal class PuzzleTimerSpawnerEditor : PuzzleComponentEditor { }
+// Throw Strength only matters for the Cannon, so it is hidden while Style is Obby
+[CustomEditor(typeof(PuzzleTimerSpawner))] internal class PuzzleTimerSpawnerEditor : PuzzleComponentEditor {
+    public override void OnInspectorGUI() {
+        PuzzleChecks.DrawInfo((Component)target);
+        serializedObject.Update();
+        SerializedProperty style = serializedObject.FindProperty("style");
+        bool obby = style != null && style.propertyType == SerializedPropertyType.Enum && style.enumValueIndex == 0;
+        SerializedProperty it = serializedObject.GetIterator();
+        for (bool enter = true; it.NextVisible(enter); enter = false) {
+            if (obby && it.propertyPath == "throwStrength") continue;
+            using (new EditorGUI.DisabledScope(it.propertyPath == "m_Script")) EditorGUILayout.PropertyField(it, true);
+        }
+        serializedObject.ApplyModifiedProperties();
+        PuzzleChecks.DrawHelpBoxes((Component)target);
+    }
+}
 [CustomEditor(typeof(PuzzleTimerGoal))] internal class PuzzleTimerGoalEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleGourdParcelGoal))] internal class PuzzleGourdParcelGoalEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleFireworkLauncher))] internal class PuzzleFireworkLauncherEditor : PuzzleComponentEditor { }

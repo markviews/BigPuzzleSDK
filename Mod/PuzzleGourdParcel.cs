@@ -205,6 +205,11 @@ public class PuzzleGourdParcelGoal : PuzzleVanillaCopy {
     // The game's plinth under the cradle is part of the Kick Up Pits' combined scenery mesh, whose points sit at the original's
     // place in the world: a copy of it draws the wrong bits of the scenery in the wrong place. The copy is left without it.
     internal void RemoveBatchedScenery(GameObject copy) {
+        // The plinth is gone, so its collision goes too (it is a big slab under and behind the cradle, which would be solid with nothing to see)
+        var ghosts = new List<Component>();
+        foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<Collider>(), true))
+            if (c != null && c.name.StartsWith("KUP_cradleplinth")) ghosts.Add(c);
+        foreach (Component c in ghosts) UnityEngine.Object.DestroyImmediate(c);
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<MeshRenderer>(), true)) {
             MeshRenderer renderer = c != null ? c.TryCast<MeshRenderer>() : null;
             if (renderer == null) continue;

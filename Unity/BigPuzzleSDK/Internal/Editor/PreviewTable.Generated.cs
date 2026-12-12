@@ -403,8 +403,8 @@ internal static partial class PreviewTable {
             new Part("GourdParcel_Top", 990, new V3(0.000007f, 0.200001f, -0.250008f), new Q(-0.706983f, 0f, -0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // Kernal/GourdParcel/GourdParcel_Top
         }),
         new Template("PuzzleGourdParcelGoal", new V3(1f, 1f, 1f), new Part[] {
-            new Part("GourdParcel_Cradle", 800, new V3(-0f, 1f, -0.5f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // GourdParcel/GourdParcel_Cradle
-            new Part("GourdParcel_LockOpener", 732, new V3(0f, 0.849999f, -0.209992f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // GourdParcel/GourdParcel_LockOpener
+            new Part("GourdParcel_Cradle", 800, new V3(-0f, 0.3f, -0.015f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // GourdParcel/GourdParcel_Cradle
+            new Part("GourdParcel_LockOpener", 732, new V3(0f, 0.149999f, 0.275008f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // GourdParcel/GourdParcel_LockOpener
         }),
         new Template("PuzzleNoItemsGate", new V3(1f, 1f, 1f), new Part[] {
             new Part("turnstile_bar_LOD0", 801, new V3(-1f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // door_turnstile/turnstile_bar/turnstile_bar_LOD0

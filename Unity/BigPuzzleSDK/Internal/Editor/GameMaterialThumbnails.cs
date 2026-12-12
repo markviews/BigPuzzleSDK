@@ -36,7 +36,9 @@ internal static class GameMaterialThumbnails {
     private static bool IsOurs(Material m) { return m != null && m.shader != null && m.shader.name == ShaderName; }
 
     private static string HashOf(string path, Material m) {
-        return AssetDatabase.GetAssetDependencyHash(path) + "|" + m.GetFloat("_GameMaterial") + "|" + m.GetColor("_Color");
+        string hash = AssetDatabase.GetAssetDependencyHash(path).ToString();
+        if (!IsOurs(m) || !m.HasProperty("_GameMaterial") || !m.HasProperty("_Color")) return hash;
+        return hash + "|" + m.GetFloat("_GameMaterial") + "|" + m.GetColor("_Color");
     }
 
     private static void OnItem(string guid, Rect rect) {

@@ -477,8 +477,8 @@ namespace BigPuzzleSDK {
                 ["PuzzleTimerSpawner Cannon"] = new[] { "LandmarksNonChallenge/SecretZone/Positioner/BasicCannon/PomodoroDispenser" },
                 ["PuzzleTimerGoal"] = new[] {
                     "LandmarksPlayerCount4/Contents/Obby/Positioner/ObbyBuilding/5/BasicReceptical",
-                    "LandmarksPlayerCount3/Contents/Obby 3Player/Positioner/ObbyBuilding/5/BasicReceptical/PlacementCastable/pomodoro_holder",
-                    "LandmarksPlayerCount2/Contents/Obby 2Player/Positioner/ObbyBuilding/5/BasicReceptical/PlacementCastable/pomodoro_holder" },
+                    "LandmarksPlayerCount3/Contents/Obby 3Player/Positioner/ObbyBuilding/5/BasicReceptical",
+                    "LandmarksPlayerCount2/Contents/Obby 2Player/Positioner/ObbyBuilding/5/BasicReceptical" },
                 ["PuzzleVanillaItem GourdParcel"] = new[] { "LandmarksPlayerCountAny/KickUpPits/Positioner/Outer/level0/GourdParcelFull/GourdParcel" },
                 ["PuzzleGourdParcelGoal"] = new[] { "LandmarksPlayerCountAny/KickUpPits/Positioner/ParcelOpener/ParcelOpener" },
                 ["PuzzleFireworkLauncher"] = new[] { "LandmarksPlayerCountAny/FlareRun/Positioner Rocket/FixedFlare" },

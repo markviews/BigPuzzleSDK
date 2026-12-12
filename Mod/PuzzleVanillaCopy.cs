@@ -145,11 +145,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         copy.name = "Vanilla" + Kind.Replace("Puzzle", "");
         copy.transform.localPosition = Vector3.zero;
         copy.transform.localRotation = Quaternion.identity;
-        // The 2 and 3 player lobbies' goal is the holder inside the receptacle, which sits turned and low
-        if (this is PuzzleTimerGoal && template.name == "pomodoro_holder") {
-            copy.transform.localPosition = new Vector3(0f, 0.65f, 0f);
-            copy.transform.localRotation = Quaternion.Euler(270f, 0f, 0f);
-        }
+        if (this is PuzzleGourdParcelGoal) copy.transform.localPosition = new Vector3(0f, -0.7f, 0.485f);
         Vector3 parentScale = transform.lossyScale;   // always the game's own size
         copy.transform.localScale = new Vector3(
             Mathf.Approximately(parentScale.x, 0f) ? templateScale.x : templateScale.x / parentScale.x,
@@ -442,7 +438,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleButtonNHold nhold) nhold.Watch();
         if (this is PuzzleItem item) item.Watch();
         if (this is PuzzleHook hookWatch) hookWatch.Watch();
-        if (this is PuzzleTimerSpawner cannonWatch) cannonWatch.WatchCannon();
+        if (this is PuzzleTimerSpawner cannonWatch) { cannonWatch.WatchCannon(); cannonWatch.WatchTaken(); }
         if (this is PuzzleListeningChair chairWatch) chairWatch.WatchHeadphones();
         if (this is PuzzleNoItemsGate gateWatch) { gateWatch.WatchLock(); gateWatch.WatchPoses(); }
         if (this is PuzzleVanillaItem vanillaItemWatch) { vanillaItemWatch.Watch(); vanillaItemWatch.ApplyPending(); vanillaItemWatch.ApplyLight(); vanillaItemWatch.WatchFlare(); vanillaItemWatch.WatchTorch(); vanillaItemWatch.WatchColor(); vanillaItemWatch.WatchCorpse(); vanillaItemWatch.WatchParcel(); }
@@ -2456,6 +2452,26 @@ public class PuzzleTimerSpawner : PuzzleVanillaCopy {
             body.linearVelocity = direction * Mathf.Max(0f, throwStrength) + Vector3.up * CannonLift;
             body.angularVelocity = Vector3.zero;
         }
+    }
+
+    // Filled in by the loader from the UnityEvent wired up in the Inspector. Fires (host decides, runs for everyone)
+    // when the ball leaves the dispenser: a player takes it (Obby) or the cannon fires it (Cannon)
+    private PuzzleEvent onTimerTaken;
+    private bool ballHome;
+    private float nextTakenCheck;
+
+    internal void WatchTaken() {
+        if (Time.time < nextTakenCheck) return;
+        nextTakenCheck = Time.time + 0.1f;
+        bool now = false;
+        try {
+            foreach (PropHome home in Homes)
+                if (home != null && home.pinnedProp != null) { now = true; break; }
+        } catch (Exception) { return; }
+        if (now == ballHome) return;
+        bool taken = ballHome && !now;
+        ballHome = now;
+        if (taken && onTimerTaken != null && PuzzleSDK.IsHost) onTimerTaken.Invoke();
     }
 
     private const float GameTime = 10f;   // the Obby's timer ball
