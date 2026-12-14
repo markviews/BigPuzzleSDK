@@ -6,18 +6,24 @@ using UnityEngine;
 
 namespace BigPuzzleSDK {
 
+// Which vanilla box a PuzzleBox becomes. The order must match the Unity-side enum.
+public enum PuzzleBoxType { Glass, Camo }
+
 // Runtime (mod) version of the SDK's PuzzleBox: copies a vanilla openable glass box into place
 // and opens or closes it: Open() stays open until Close(); HoldToOpen() from a hold button's
 // onPressed stays open only while that button is held, like PuzzleGourdPlinth. The game's own lid animation and sounds are used.
 public class PuzzleBox : MonoBehaviour {
     public PuzzleBox(IntPtr ptr) : base(ptr) { }
 
+    // Set in the Inspector (filled in by the loader). The name must match the Unity-side field.
+    private PuzzleBoxType boxType;
+
     // Where the vanilla template sits (found from the game; see Templates in Plugin.cs)
-    private const string ExactPath = GameRefs.Box.ExactPath;
+    private string ExactPath => boxType == PuzzleBoxType.Camo ? GameRefs.Box.CamoExactPath : GameRefs.Box.ExactPath;
 
     private const string CopyName = "VanillaBox";
     private const string TemplateName = GameRefs.Box.TemplateName;
-    private const string PreferredPath = GameRefs.Box.PreferredPath;
+    private string PreferredPath => boxType == PuzzleBoxType.Camo ? GameRefs.Box.CamoPreferredPath : GameRefs.Box.PreferredPath;
 
     // Parts of the vanilla box that belong to the game's own puzzle and are switched off in the
     // copy: the switch players use to open it directly, and the slot that holds a real gourd.
@@ -43,6 +49,7 @@ public class PuzzleBox : MonoBehaviour {
     private readonly List<TrackedPeckState> states = new List<TrackedPeckState>();
     private List<ushort> ticketIds = new List<ushort>();   // this copy's network ids (see Tickets in Plugin.cs)
     private bool applied, appliedOpen;
+    private bool startedOpen;       // the vanilla box was open when it was copied
     private global::PuzzleButton heldBy;   // the hold button that opened it; closes when let go
 
     // Called by the loader while the puzzle is still inactive
@@ -70,6 +77,16 @@ public class PuzzleBox : MonoBehaviour {
 
         Vector3 templateScale = template.transform.lossyScale;
 
+        // A save where the vanilla box was already opened gives a box that looks open: the copy is made open, but its lid state starts at
+        // closed, so nothing would ever close it (and the gourd put inside falls straight out). Note it, and close the lid when it wakes.
+        try {
+            Component tl = template.GetComponentInChildren(Il2CppType.Of<LobbyDoor>(), true);
+            Component ts = tl != null ? tl.gameObject.GetComponent(Il2CppType.Of<TrackedPeckState>()) : null;
+            TrackedPeckState tst = ts != null ? ts.TryCast<TrackedPeckState>() : null;
+            bool inverse = tl != null && tl.TryCast<LobbyDoor>().peckAndDoorStatesAreInverse;
+            startedOpen = tst != null && PeckValue.TryRead(tst, out int lidNow) && ((lidNow == 1) != inverse);
+        } catch (Exception) { }
+
         GameObject copy = Templates.Clone(template, transform);
         copy.name = CopyName;
         copy.transform.localPosition = Vector3.zero;
@@ -82,6 +99,11 @@ public class PuzzleBox : MonoBehaviour {
             Mathf.Approximately(parentScale.x, 0f) ? templateScale.x : templateScale.x / parentScale.x,
             Mathf.Approximately(parentScale.y, 0f) ? templateScale.y : templateScale.y / parentScale.y,
             Mathf.Approximately(parentScale.z, 0f) ? templateScale.z : templateScale.z / parentScale.z);
+
+        if (startedOpen) {   // an open box has its interior light on; the closed copy must not
+            Transform interior = FindDeep(copy.transform, "Light");
+            if (interior != null) interior.gameObject.SetActive(false);
+        }
 
         // Where the vanilla box keeps its gourd (that part is switched off just below, but still has a place)
         gourdHome = FindDeep(copy.transform, "BoxGourdHome");
@@ -208,7 +230,10 @@ public class PuzzleBox : MonoBehaviour {
         bool first = !applied;
         applied = true;
         appliedOpen = open;
-        if (first && !open) return;
+        if (first && !open) {
+            if (startedOpen) { try { door.TestPeck0(); } catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleBox] '{name}' could not close the copied lid: {ex.Message}"); } }
+            return;
+        }
 
         Apply(open);
     }
@@ -271,6 +296,8 @@ public class PuzzleBox : MonoBehaviour {
     private ulong gourdNetId;
     private bool holdsGourd;     // this box is the puzzle's gourd holder
     private bool gourdTaken;     // host: someone has held the gourd (once true, always true)
+    private bool holdGourd; private Vector3 holdPos; private Quaternion holdRot;
+    private float watchFrom; private Vector3 watchPos; private bool watchLogged;
     private bool gourdPlaced;    // host: the gourd has been spawned (in the box or from a save)
 
     internal bool HoldsGourd => holdsGourd;
@@ -300,6 +327,10 @@ public class PuzzleBox : MonoBehaviour {
             log.LogWarning($"[PuzzleBox] '{name}': no gourd is loaded to copy, so the box holds no gourd.");
             return;
         }
+        try {
+            Rigidbody sb = source.GetComponent<Rigidbody>();
+            log.LogInfo($"[PuzzleBox] '{name}': the gourd is copied from '{Templates.FullPath(source.transform)}' (kinematic: {(sb != null ? sb.isKinematic.ToString() : "no body")}, in scene: {source.scene.IsValid()})");
+        } catch (Exception) { }
         GameObject gourd = UnityEngine.Object.Instantiate((UnityEngine.Object)source, transform).Cast<GameObject>();
         gourd.name = "PuzzleGourd";
         gourd.SetActive(false);
@@ -324,6 +355,26 @@ public class PuzzleBox : MonoBehaviour {
             return;
         }
 
+        // A gourd shut in the box is held still and put back if anything shoves it: it appears inside the box's colliders for a moment
+        // and the game's own handling of a newly spawned prop makes it loose, so it was pushed out through the glass. Held until the
+        // box has been opened (or the gourd has been picked up), after that it is left to the game.
+        if (holdGourd && realGourd.activeSelf) {
+            if (gourdTaken || IsOpen) holdGourd = false;
+            else {
+                try {
+                    Rigidbody body = realGourd.GetComponent<Rigidbody>();
+                    if (body != null) {
+                        // Velocity can only be set on a body that still moves (Unity warns for a kinematic one, every frame): stop it, then hold it
+                        if (!body.isKinematic) { body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; body.isKinematic = true; }
+                    }
+                    if ((realGourd.transform.position - holdPos).sqrMagnitude > 0.0001f) { realGourd.transform.position = holdPos; realGourd.transform.rotation = holdRot; }
+                } catch (Exception) { }
+            }
+        }
+        if (watchFrom > 0f && !watchLogged && Time.time - watchFrom > 8f) {
+            watchLogged = true;
+            Plugin.log.LogInfo($"[PuzzleBox] '{name}': 8 s after being placed the gourd is {(realGourd.transform.position - watchPos).magnitude:F2} m from where it was put");
+        }
         // Host: held once means taken for good
         if (!gourdTaken && realGourd.activeSelf && PuzzleSave.WhereIs(realGourd) != PuzzleSave.Lost) gourdTaken = true;
     }
@@ -379,7 +430,13 @@ public class PuzzleBox : MonoBehaviour {
             if (free) PuzzleGourdVice.FreeGourd(gourd);
             gourd.transform.position = position;
             gourd.transform.rotation = rotation;
+            if (!free) {   // resting in the box: held still until someone takes it (a copy of a loose gourd would fall about and pop out)
+                try { Rigidbody body = gourd.GetComponent<Rigidbody>(); if (body != null) { if (!body.isKinematic) { body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; } body.isKinematic = true; } } catch (Exception) { }
+            }
             gourdPlaced = true;
+            watchFrom = Time.time; watchPos = gourd.transform.position;
+            holdGourd = !free; holdPos = position; holdRot = rotation;   // kept in place while the box is shut (see UpdateGourd)
+            Plugin.log.LogInfo($"[PuzzleBox] '{name}': gourd placed at {gourd.transform.position} (free: {free}, kinematic: {(gourd.GetComponent<Rigidbody>() != null && gourd.GetComponent<Rigidbody>().isKinematic)})");
             return true;
         } catch (Exception ex) {
             Plugin.log.LogWarning($"[PuzzleBox] '{name}' could not wake its gourd: {ex.GetType().Name}: {ex.Message}");

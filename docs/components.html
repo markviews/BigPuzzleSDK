@@ -160,6 +160,20 @@
 <div class="table-wrap"><table>
 <thead>
 <tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Box Type</td>
+<td>What the box looks like: <code>Glass</code> is the plain glass box, <code>Camo</code> is the camouflaged one from Musical Holiday. Only the look: it opens and holds the gourd the same way.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
 <th>Value</th>
 <th>What it is</th>
 </tr>
@@ -2267,7 +2281,39 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <figure class="shot" data-path="images/components/gourd-parcel-goal.png"><img src="images/components/gourd-parcel-goal.png" alt="Gourd Parcel Goal" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/gourd-parcel-goal.png</code></figcaption></figure>
 <p>The cradle for a Gourd Parcel (a <a href="#vanilla-item">Vanilla Item</a> type: the game's gourd trapped in a box). Put a parcel in it and the parcel opens, releasing its gourd.</p>
 <p>Opening the parcel wins the puzzle, like a Gourd Vice: hook into the puzzle's <code>On Win</code>. In a <code>Puzzle</code> with no Gourd Vice and no Box, the first Gourd Parcel also holds the puzzle's gourd, which can't be taken until the parcel is open. The gourd is saved as held, in the tower, or lost, and a gourd that was lost comes back at the pillow, like any other puzzle gourd. A puzzle needs a Gourd Vice, a Box or a Gourd Parcel; if it has more than one, the vice is used first, then the box, and the parcel is empty.</p>
-<p>The win is saved with the puzzle: after a reload the parcel is open again and the gourd is released. The goal has no events, values or functions of its own.</p>
+<p>The win is saved with the puzzle. The parcel always loads shut, even in a puzzle that was won: it opens only when it is put in the cradle.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Win On Insert</td>
+<td>On by default. On: a parcel put in the cradle opens and wins the puzzle, and the game's lock opener shows. Off: the lock opener is hidden, and a parcel put in is not opened and does not win the puzzle: use On Insert for your own reaction.</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Event</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On Insert</td>
+<td>A parcel was put in the cradle.</td>
+</tr>
+<tr>
+<td>On Remove</td>
+<td>The parcel was taken out of the cradle.</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="hook">Hook</h3>
 <p><code>PuzzleHook</code></p>
 <p>One of the game's hooks that players can hang items on. It can start empty, or with an item already hanging on it. Hook Type picks whether it looks like the game's wall hook or its backpack hanger.</p>
@@ -2727,6 +2773,10 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <td>On Timer Placed</td>
 <td>A timer ball went in.</td>
 </tr>
+<tr>
+<td>On Timer Expired</td>
+<td>A timer ball that was in the holder ran out and exploded. Players can't take a ball out of it, so this is the only way a ball leaves.</td>
+</tr>
 </tbody>
 </table></div>
 <h3 id="timer-spawner">Timer Spawner</h3>
@@ -2756,6 +2806,10 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <tr>
 <td>On Timer Taken</td>
 <td>Runs when a player takes the timer ball (Cannon: when it is fired). The host decides and it runs for everyone, so you can start a Timer Display at the same moment.</td>
+</tr>
+<tr>
+<td>On Timer Respawned</td>
+<td>A new timer ball is back at the dispenser, after the last one ran out (in the holder or anywhere else). It doesn't fire for the first ball when the puzzle starts.</td>
 </tr>
 </tbody>
 </table></div>

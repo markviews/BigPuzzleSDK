@@ -175,6 +175,14 @@ public static class GamePreviews {
             int hi = ht != null && ht.propertyType == SerializedPropertyType.Enum ? ht.enumValueIndex : 0;
             return hi == 1 ? "PuzzleHook PackHanger" : hi == 2 ? "PuzzleHook Invisible" : "PuzzleHook WallHook";
         }
+        if (type == "PuzzleGourdParcelGoal") {   // Win On Insert off: no lock opener
+            SerializedProperty wi = new SerializedObject(c).FindProperty("winOnInsert");
+            return wi != null && wi.propertyType == SerializedPropertyType.Boolean && !wi.boolValue ? "PuzzleGourdParcelGoal NoLockOpener" : type;
+        }
+        if (type == "PuzzleBox") {   // Box Type: the glass box, or the camouflaged one
+            SerializedProperty bt = new SerializedObject(c).FindProperty("boxType");
+            return bt != null && bt.propertyType == SerializedPropertyType.Enum && bt.enumValueIndex == 1 ? "PuzzleBox Camo" : type;
+        }
         if (type == "PuzzleGourdPlinth") {   // Size: the single plinth, or the 4, 5 or 6 slot tower
             SerializedProperty gs = new SerializedObject(c).FindProperty("size");
             int gi = gs != null && gs.propertyType == SerializedPropertyType.Enum ? gs.enumValueIndex : 0;
@@ -423,6 +431,9 @@ public static class GamePreviews {
     internal static Material SwatchMaterial(Color color) { return TintMaterial(color); }
 
     private static readonly Dictionary<Color, Material> tintMaterials = new Dictionary<Color, Material>();
+    // Stands in for the game's camouflage texture (the game's own texture isn't part of the SDK)
+    private static readonly Color CamoColor = new Color(0.33f, 0.40f, 0.26f);
+
     private static Material TintMaterial(Color tint) {
         MaterialFor(Kind.VertexColor);
         if (tintMaterials.TryGetValue(tint, out Material known) && known != null) return known;
@@ -482,6 +493,7 @@ public static class GamePreviews {
                 mats[s] = kind == Kind.PegTileFace ? TileMaterial(tileImage) : kind == Kind.Tinted ? TintMaterial(tint) : kind == Kind.KeyTinted ? TintMaterial(keyTint)
                     : kind == Kind.CorpseHead ? CorpseMaterial(corpseColors[0]) : kind == Kind.CorpseTorso ? CorpseMaterial(corpseColors[1]) : kind == Kind.CorpseLegs ? CorpseMaterial(corpseColors[2]) : MaterialFor(kind);
             }
+            if (key.EndsWith(" Camo")) for (int s = 0; s < mats.Length; s++) mats[s] = TintMaterial(CamoColor);   // the camo box has no glass: every part is the camouflage
             string ownerType = owner.GetType().Name;
             if (ownerType == "PuzzleCounter" && part.mesh == "PulseFlasher_case" && mats.Length > 0) mats[0] = TintMaterial(tint);
             if (ownerType == "PuzzleCounter" && part.mesh == "PulseFlasher_pole" && mats.Length > 0) {

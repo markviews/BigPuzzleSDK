@@ -227,7 +227,6 @@ internal static class PuzzleSave {
         foreach (PuzzleSDK sdk in LoadedPuzzles()) {
             if (!entries.TryGetValue(sdk.packId, out SavedPuzzle parcelSaved) || parcelSaved == null) continue;
             PuzzleVanillaItem parcel = PuzzleVanillaItem.ParcelHolderOf(sdk.transform.root);
-            if (parcelSaved.won && parcel != null) parcel.ParcelOpen();
             if (parcel == null || parcel.ParcelGourd == null || string.IsNullOrEmpty(parcelSaved.gourd)) continue;
             string where = GourdOf(parcelSaved);
             bool ok;
@@ -443,6 +442,7 @@ internal static class PuzzleSave {
             if (box != null && box.GourdTaken) saved.gourd = WhereIs(box.Gourd);
             PuzzleVanillaItem parcel = PuzzleVanillaItem.ParcelHolderOf(sdk.transform.root);
             if (parcel != null && parcel.ParcelGourdTaken) saved.gourd = WhereIs(parcel.ParcelGourd);
+            if (sdk.IsWon && (box != null || parcel != null) && string.IsNullOrEmpty(saved.gourd)) saved.gourd = Lost;
             int root = sdk.transform.root.GetInstanceID();
             foreach (ISavedHeld item in SavedHeldItems()) {
                 if (item.Owner.transform.root.GetInstanceID() != root) continue;

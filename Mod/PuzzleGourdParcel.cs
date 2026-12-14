@@ -17,6 +17,7 @@ public partial class PuzzleVanillaItem {
     private bool parcelHolds;               // this parcel is the puzzle's gourd holder
     private bool parcelGourdTaken;          // host: someone has held the gourd (once true, always true)
     private float parcelNextCheck;
+    private bool gourdBorrowed, gourdPinTried;   // the gourd came from the valet, so it still has to be pinned in the parcel's holder
 
     internal GameObject ParcelGourd => parcelGourd;
     internal bool ParcelGourdTaken => parcelGourdTaken;
@@ -75,6 +76,25 @@ public partial class PuzzleVanillaItem {
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<Prop>(), true)) {
             if (c != null && c.gameObject.name == "GourdProp") { gourd = c.gameObject; break; }
         }
+        // The vanilla parcel is empty once its gourd has been taken (the save has Kick Up Pits' gourd, or someone opened it): the
+        // puzzle's parcel then gets a copy of one of the game's spare gourds
+        if (gourd == null && ShouldHoldGourd()) {
+            GameObject source = PuzzleGourdVice.FindAnyGourd();
+            Transform gourdHome = null;
+            foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<Transform>(), true))
+                if (c != null && c.name == "GourdHome") { gourdHome = c.TryCast<Transform>(); break; }
+            if (source != null && gourdHome != null) {
+                gourd = UnityEngine.Object.Instantiate((UnityEngine.Object)source, gourdHome).Cast<GameObject>();
+                PuzzleGourdVice.ResetIdentity(gourd);
+                PuzzleGourdVice.DetachFromVanillaHome(gourd);
+                gourd.SetActive(true);
+                gourd.transform.localPosition = Vector3.zero;
+                gourd.transform.localRotation = Quaternion.identity;
+                gourdBorrowed = true;
+                parcelSpot = gourdHome;   // the holder moves with the parcel (the parcel's body is carried about outside this object)
+                Plugin.log.LogInfo($"[PuzzleVanillaItem] '{name}': the vanilla parcel was empty, so its gourd is a copy of a spare gourd.");
+            }
+        }
         if (gourd == null) { Plugin.log.LogWarning($"[PuzzleVanillaItem] '{name}': the parcel's gourd wasn't found."); return; }
 
         if (!ShouldHoldGourd()) {
@@ -128,9 +148,61 @@ public partial class PuzzleVanillaItem {
         }
     }
 
+    // A gourd borrowed from the valet isn't pinned in the parcel's holder like the parcel's own gourd, so on its own it would roll out of
+    // the closed parcel (and the parcel can be carried about). Host: it is kept at the holder every frame until the parcel opens.
+    private Transform parcelSpot;
+    private readonly List<Collider> heldOff = new List<Collider>();   // the gourd's colliders, off while it is shut in the parcel
+    private void HoldBorrowedGourd() {
+        if (!gourdBorrowed || !PuzzleSDK.IsHost || !NetworkServer.active || parcelGourd == null || !parcelGourd.activeInHierarchy || parcelSpot == null) return;
+        try {
+            if (parcelGourdTaken) { ReleaseBorrowed(true); return; }
+            bool shut = !ParcelIsOpen;
+            Rigidbody body = parcelGourd.GetComponent<Rigidbody>();
+            if (shut) {
+                // Shut in: no body at all. Its colliders sit inside the parcel's own, and a body that is put back into a carried, falling parcel
+                // every frame shoves it, which sent the parcel flying. So the colliders are off and it is only carried along.
+                if (heldOff.Count == 0) {
+                    foreach (Component c in parcelGourd.GetComponentsInChildren(Il2CppType.Of<Collider>(), true)) {
+                        Collider col = c != null ? c.TryCast<Collider>() : null;
+                        if (col != null && col.enabled) { col.enabled = false; heldOff.Add(col); }
+                    }
+                }
+            } else {
+                // Open: it can be seen and grabbed (colliders back), but it stays where it lies in the parcel, as the parcel's own gourd does
+                // (pinned), until someone takes it. It must not drop out the moment the parcel opens.
+                if (heldOff.Count > 0) { foreach (Collider col in heldOff) if (col != null) col.enabled = true; heldOff.Clear(); }
+                // Someone has picked it up (asked of the game, not guessed from where it is: the holder jumps about when the parcel is put in
+                // its goal or knocked about)
+                if (PuzzleSave.WhereIs(parcelGourd) != PuzzleSave.Lost) { parcelGourdTaken = true; ReleaseBorrowed(true); return; }
+            }
+            if (body != null) {
+                // Velocity can only be set on a body that still moves (Unity warns for a kinematic one, every frame): stop it, then hold it
+                if (!body.isKinematic) { body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; body.isKinematic = true; }
+            }
+            parcelGourd.transform.SetPositionAndRotation(parcelSpot.position, parcelSpot.rotation);
+            heldAt = parcelGourd.transform.position;
+        } catch (Exception) { }
+    }
+    private Vector3 heldAt;
+
+    // The gourd is a normal gourd again (taken out, or pulled away from its holder)
+    private void ReleaseBorrowed(bool keepBody) {
+        Plugin.log.LogInfo($"[PuzzleVanillaItem] '{name}': the borrowed gourd is let go (taken: {parcelGourdTaken}, open: {ParcelIsOpen}, gourd at {parcelGourd.transform.position}, put at {heldAt}, holder at {(parcelSpot != null ? parcelSpot.position.ToString() : "?")}, t={Time.time:F1})");
+        if (heldOff.Count > 0) { foreach (Collider col in heldOff) if (col != null) col.enabled = true; heldOff.Clear(); }
+        if (!keepBody) {
+            Rigidbody body = parcelGourd.GetComponent<Rigidbody>();
+            if (body != null && body.isKinematic && !gourdFreed) { body.isKinematic = false; body.WakeUp(); }
+        }
+        gourdFreed = true;
+        gourdBorrowed = false;
+    }
+    private bool gourdFreed;
+
     // Called from Update a few times a second
     internal void WatchParcel() {
-        if (itemType != PuzzleVanillaItemType.GourdParcel || Time.time < parcelNextCheck) return;
+        if (itemType != PuzzleVanillaItemType.GourdParcel) return;
+        HoldBorrowedGourd();
+        if (Time.time < parcelNextCheck) return;
         parcelNextCheck = Time.time + 0.2f;
         try {
             // Host: held once means taken for good
@@ -149,6 +221,16 @@ public partial class PuzzleVanillaItem {
             if (!PeckValue.TryRead(parcelState, out int now) || now != 1) parcelState.SetState(1);
         } catch (Exception ex) {
             Plugin.log.LogWarning($"[PuzzleVanillaItem] '{name}' could not open the parcel: {ex.GetType().Name}: {ex.Message}");
+        }
+    }
+
+    // Host only: shuts the parcel again (a goal that doesn't open parcels: the game's own cradle opens them on its own)
+    internal void ParcelShut() {
+        if (!PuzzleSDK.IsHost || parcelState == null) return;
+        try {
+            if (PeckValue.TryRead(parcelState, out int now) && now == 1) parcelState.SetState(0);
+        } catch (Exception ex) {
+            Plugin.log.LogWarning($"[PuzzleVanillaItem] '{name}' could not shut the parcel: {ex.GetType().Name}: {ex.Message}");
         }
     }
 
@@ -186,7 +268,6 @@ public partial class PuzzleVanillaItem {
     // The gourd leaves the parcel for good: open, and out of its holder
     private bool ParcelTakeOut() {
         if (!NetworkServer.active || parcelGourd == null || !parcelGourd.activeSelf) return false;
-        ParcelOpen();
         try { parcelGourd.GetComponent<Prop>().ServerSetUnpinned(); } catch (Exception) { }
         return true;
     }
@@ -201,10 +282,31 @@ public class PuzzleGourdParcelGoal : PuzzleVanillaCopy {
     private bool hasParcel;
     private PuzzleVanillaItem placed;       // the parcel in the cradle
     private float nextCheck;
+    private bool lockOpenerSet;
+
+    // Set from the pack by name
+    private bool winOnInsert = true;        // a parcel put in opens and wins the puzzle (and the game's lock opener shows)
+    private PuzzleEvent onInsert;
+    private PuzzleEvent onRemove;
+
+    // Shows the game's lock opener when a parcel going in wins, hides it otherwise
+    private void ApplyLockOpener() {
+        if (lockOpenerSet) return;
+        lockOpenerSet = true;
+        foreach (Transform t in GetComponentsInChildren<Transform>(true))
+            if (t != null && t.name == "GourdParcel_LockOpener") t.gameObject.SetActive(winOnInsert);
+        // The game's cradle doesn't let the parcel be grabbed again: without the win it has to come out like from any other holder
+        if (!winOnInsert) {
+            try { foreach (PropHome home in Homes) if (home != null) home.blockGrabbing = false; }
+            catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleGourdParcelGoal] '{name}' could not allow grabbing the parcel: {ex.Message}"); }
+        }
+    }
 
     // The game's plinth under the cradle is part of the Kick Up Pits' combined scenery mesh, whose points sit at the original's
     // place in the world: a copy of it draws the wrong bits of the scenery in the wrong place. The copy is left without it.
     internal void RemoveBatchedScenery(GameObject copy) {
+        foreach (Transform t in copy.GetComponentsInChildren<Transform>(true))
+            if (t != null && t.name == "GourdParcel_LockOpener") t.gameObject.SetActive(winOnInsert);
         // The plinth is gone, so its collision goes too (it is a big slab under and behind the cradle, which would be solid with nothing to see)
         var ghosts = new List<Component>();
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<Collider>(), true))
@@ -225,16 +327,26 @@ public class PuzzleGourdParcelGoal : PuzzleVanillaCopy {
     internal void Watch() {
         if (Time.time < nextCheck) return;
         nextCheck = Time.time + 0.2f;
+        ApplyLockOpener();
         Prop pinned = null;
         try {
             foreach (PropHome home in Homes)
                 if (home != null && home.pinnedProp != null) { pinned = home.pinnedProp; break; }
         } catch (Exception) { }
         bool now = pinned != null;
+        // A goal that doesn't open parcels keeps the one in it shut (the game's cradle would open it)
+        if (now && !winOnInsert && PuzzleSDK.IsHost && hasParcel && placed != null) placed.ParcelShut();
         if (now == hasParcel) return;
         hasParcel = now;
         placed = now ? PuzzleVanillaItem.ParcelOfProp(pinned) : null;
-        if (placed == null || !PuzzleSDK.IsHost) return;
+        if (!PuzzleSDK.IsHost) return;
+        if (!now) {
+            if (onRemove != null) onRemove.Invoke();
+            return;
+        }
+        if (onInsert != null) onInsert.Invoke();
+        if (placed == null) return;
+        if (!winOnInsert) { placed.ParcelShut(); return; }
         // The game's own cradle may open the parcel before this check runs, so whether it is open says nothing:
         // a parcel going in wins the puzzle. Win does nothing if the puzzle was won already (a reload restores that first).
         if (!placed.ParcelIsOpen) placed.ParcelOpen();

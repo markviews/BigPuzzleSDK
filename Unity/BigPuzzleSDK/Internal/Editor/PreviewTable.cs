@@ -51,6 +51,14 @@ internal static partial class PreviewTable {
         if (label.StartsWith("PuzzleVanillaObject ")) { foreach (Template t in ObjectTemplates) if (t.label == label) return t; return null; }
         if (label.StartsWith("PuzzlePaintSwatch Tile")) return FindSwatch(label);
         if (label == "PuzzleBuoyLight Red") return RedBuoy();
+        if (label.EndsWith(" Camo")) return Find(label.Substring(0, label.Length - " Camo".Length));   // same model, camouflage material (see GamePreviews.Build)
+        if (label.EndsWith(" NoLockOpener")) {   // the Gourd Parcel Goal with Win On Insert off: the game hides its red lock opener
+            Template full = Find(label.Substring(0, label.Length - " NoLockOpener".Length));
+            if (full == null) return null;
+            var kept = new System.Collections.Generic.List<Part>();
+            foreach (Part part in full.parts) if (part.mesh != "GourdParcel_LockOpener") kept.Add(part);
+            return new Template(label, full.worldScale, kept.ToArray());
+        }
         if (label.EndsWith(" NoBase")) return WithoutBase(Find(label.Substring(0, label.Length - " NoBase".Length)));
         return null;
     }

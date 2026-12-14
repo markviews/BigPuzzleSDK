@@ -25,6 +25,8 @@ namespace BigPuzzleSDK {
         // ---- Box ----
         internal static class Box {
             public const string ExactPath = "LandmarksPlayerCountAny/CoordinatesHolding/PositionerStart/GourdBox/OpenableBox";
+            public const string CamoExactPath = "LandmarksPlayerCountAny/MusicalHoliday/PositionerDestination/GourdBox/OpenableBox";
+            public const string CamoPreferredPath = "MusicalHoliday";
             public const string TemplateName = "OpenableBox";  // the vanilla object that gets copied
             public const string PreferredPath = "GourdBox";
             public static readonly string[] DisabledChildren = { "BoxOpenSwitch", "BoxGourdHome", "ButtonPanel" };
@@ -106,6 +108,12 @@ namespace BigPuzzleSDK {
             public const string PinnedSwitchName = "GourdViceOnGourdPinned";  // closes the vice on a gourd
             public const string LaunchSwitchName = "GourdViceLaunchSwitch";   // fires when the vice has opened
             public static readonly string[] RemovedComponents = { "PeckEffectGourdMap", "PeckEffectSavableHome" };
+        }
+
+        // ---- Gourd ----
+        internal static class Gourd {
+            // The game's stock of spare gourds in its secret zone: always there, whatever puzzles have been won. Every gourd the mod needs is a copy of one
+            public const string SparePath = "LandmarksNonChallenge/SecretZone/Positioner/SpareGourds/";
         }
 
         // ---- Item ----

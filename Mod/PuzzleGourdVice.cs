@@ -153,16 +153,13 @@ namespace BigPuzzleSDK {
 
         // Any gourd to copy: a loaded gourd asset first (always complete), else one in the world
         internal static GameObject FindAnyGourd() {
-            GameObject inWorld = null;
             foreach (UnityEngine.Object obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<RewardGourd>())) {
                 RewardGourd gourd = obj.TryCast<RewardGourd>();
                 if (gourd == null) continue;
                 GameObject go = gourd.gameObject;
-                if (Templates.FullPath(go.transform).Contains("PuzzleLoadHolder") || go.name == "PuzzleGourd" || ModGourd.IsModded(go)) continue;   // ours (this or another puzzle's)
-                if (!go.scene.IsValid()) return go;   // an asset, not a gourd someone may be holding
-                if (inWorld == null) inWorld = go;
+                if (go.scene.IsValid() && Templates.FullPath(go.transform).StartsWith(GameRefs.Gourd.SparePath, StringComparison.Ordinal)) return go;
             }
-            return inWorld;
+            return null;
         }
 
         // Turns a networked gourd inside the copy into a display-only gourd (shown until launch) plus

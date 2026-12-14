@@ -2457,7 +2457,8 @@ public class PuzzleTimerSpawner : PuzzleVanillaCopy {
     // Filled in by the loader from the UnityEvent wired up in the Inspector. Fires (host decides, runs for everyone)
     // when the ball leaves the dispenser: a player takes it (Obby) or the cannon fires it (Cannon)
     private PuzzleEvent onTimerTaken;
-    private bool ballHome;
+    private PuzzleEvent onTimerRespawned;   // a ball is back in the dispenser after one was gone (not the first one at the start)
+    private bool ballHome, ballSeen;
     private float nextTakenCheck;
 
     internal void WatchTaken() {
@@ -2468,10 +2469,12 @@ public class PuzzleTimerSpawner : PuzzleVanillaCopy {
             foreach (PropHome home in Homes)
                 if (home != null && home.pinnedProp != null) { now = true; break; }
         } catch (Exception) { return; }
+        if (!ballSeen) { ballSeen = true; ballHome = now; return; }   // the ball that is there at the start doesn't count
         if (now == ballHome) return;
         bool taken = ballHome && !now;
         ballHome = now;
         if (taken && onTimerTaken != null && PuzzleSDK.IsHost) onTimerTaken.Invoke();
+        if (!taken && onTimerRespawned != null && PuzzleSDK.IsHost) onTimerRespawned.Invoke();
     }
 
     private const float GameTime = 10f;   // the Obby's timer ball
@@ -2505,6 +2508,7 @@ public class PuzzleTimerGoal : PuzzleVanillaCopy {
 
     // Filled in by the loader from the UnityEvent wired up in the Inspector
     private PuzzleEvent onTimerPlaced;
+    private PuzzleEvent onTimerExpired;   // a placed ball can't be taken out, so it only leaves by running out
 
     private bool hasTimer;
     private float nextCheck;
@@ -2521,6 +2525,7 @@ public class PuzzleTimerGoal : PuzzleVanillaCopy {
         if (now == hasTimer) return;
         hasTimer = now;
         if (now && onTimerPlaced != null && PuzzleSDK.IsHost) onTimerPlaced.Invoke();
+        if (!now && onTimerExpired != null && PuzzleSDK.IsHost) onTimerExpired.Invoke();
     }
 }
 // The Flare Run flare launcher. Its flare is drawn by one particle system the game shares between

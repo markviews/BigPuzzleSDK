@@ -27,6 +27,9 @@ public class PuzzleTimerSpawner : MonoBehaviour {
 
     [Tooltip("A player took the timer ball (or the cannon fired it). Handy for starting a Timer Display at the same moment.")]
     [SerializeField] private UnityEvent onTimerTaken;
+
+    [Tooltip("A new timer ball is back at the dispenser (after the last one ran out, wherever it was). Doesn't fire for the first ball when the puzzle starts.")]
+    [SerializeField] private UnityEvent onTimerRespawned;
 }
 
 }
