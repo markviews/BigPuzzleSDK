@@ -497,6 +497,10 @@ public partial class PuzzleExporterWindow : EditorWindow
             copy = Instantiate(rootObject);
             copy.name = rootObject.name;
             StripCustomScripts(copy);
+            int proBuilderObjects = StripProBuilder(copy);
+            if (proBuilderObjects > 0) Debug.Log("[PuzzleExporter] Stripped ProBuilder components from " + proBuilderObjects + " object(s) in the export (the game doesn't have ProBuilder, so they wouldn't draw or collide). Your scene is unchanged.");
+            int swappedShaders = SwapUnsupportedShaders(copy);
+            if (swappedShaders > 0) Debug.Log("[PuzzleExporter] Swapped " + swappedShaders + " material(s) whose shader the game doesn't have for a lit material with the same texture and colour. Your materials are unchanged.");
             BigPuzzleSDK.GameAssets.GamePreviews.StripFrom(copy);
             var fromMap = new List<string>();
             foreach (MeshFilter filter in copy.GetComponentsInChildren<MeshFilter>(true))
@@ -591,6 +595,154 @@ public partial class PuzzleExporterWindow : EditorWindow
         MonoScript script = MonoScript.FromMonoBehaviour(mb);
         if (script == null) return false;
         return AssetDatabase.GetAssetPath(script).StartsWith("Assets/");
+    }
+
+    // ProBuilder's components (ProBuilderMesh, Entity, shapes and so on) are scripts the game doesn't have, and objects that keep them
+    // don't draw or collide in game. This is what ProBuilder's own "Strip All ProBuilder Scripts" does, on the export's copy only: the
+    // meshes, materials and colliders stay as plain Unity ones. Found by assembly name so the SDK doesn't need ProBuilder installed.
+    private static int StripProBuilder(GameObject copy)
+    {
+        var found = new List<Component>();
+        foreach (Component c in copy.GetComponentsInChildren<Component>(true))
+        {
+            if (c != null && c.GetType().Assembly.GetName().Name.StartsWith("Unity.ProBuilder")) found.Add(c);
+        }
+        if (found.Count == 0) return 0;
+
+        var objects = new HashSet<GameObject>();
+        // The shape / entity components first (they need the mesh component), then the mesh component itself, keeping its mesh
+        foreach (Component c in found)
+        {
+            if (c == null || c.GetType().Name == "ProBuilderMesh") continue;
+            objects.Add(c.gameObject);
+            Object.DestroyImmediate(c);
+        }
+        foreach (Component c in found)
+        {
+            if (c == null || c.GetType().Name != "ProBuilderMesh") continue;
+            objects.Add(c.gameObject);
+            PropertyInfo keep = c.GetType().GetProperty("preserveMeshAssetOnDestroy");   // otherwise destroying it destroys the mesh
+            if (keep != null && keep.CanWrite) keep.SetValue(c, true);
+            Object.DestroyImmediate(c);
+        }
+
+        // ProBuilder's meshes live in the scene, not as assets: give each a plain copy so it is saved with the prefab
+        foreach (GameObject go in objects)
+        {
+            if (go == null) continue;
+            MeshFilter filter = go.GetComponent<MeshFilter>();
+            Mesh mesh = filter != null ? filter.sharedMesh : null;
+            if (mesh == null || AssetDatabase.Contains(mesh)) continue;
+            Mesh plain = Object.Instantiate(mesh);
+            plain.name = mesh.name;
+            plain.hideFlags = HideFlags.None;
+            // A mesh that is not an asset is not saved with the prefab (it would come out empty in game), so it becomes one in the export's
+            // temporary folder (deleted again after the export)
+            if (!AssetDatabase.IsValidFolder(TempFolder)) AssetDatabase.CreateFolder("Assets", TempFolderName);
+            AssetDatabase.CreateAsset(plain, AssetDatabase.GenerateUniqueAssetPath(TempFolder + "/ProBuilder " + go.GetInstanceID() + ".asset"));
+            filter.sharedMesh = plain;
+            MeshCollider collider = go.GetComponent<MeshCollider>();
+            if (collider != null && collider.sharedMesh == mesh) collider.sharedMesh = plain;
+        }
+
+        return objects.Count;
+    }
+
+    // Shaders the game has (seen in a running game), so a material on one of them is left as it is. Everything else was compiled
+    // by the creator's own project (Shader Graph, an asset pack, ProBuilder), usually isn't in the game and then draws nothing.
+    private static readonly string[] GameShaderPrefixes = {
+        "BigPuzzleSDK/", "househouse/", "HouseHouse/", "Better Lit/", "Universal Render Pipeline/", "TextMeshPro/", "Legacy Shaders/Particles/", "Particles/", "Sprites/", "Hidden/", "Terrain_MicroVerse", "NoFog", "FadeVolume", "Custom/SpeechlessBell"
+    };
+
+    private static bool GameHasShader(Shader shader)
+    {
+        if (shader == null) return false;
+        string name = shader.name;
+        if (name == "Standard") return true;
+        foreach (string prefix in GameShaderPrefixes) if (name.StartsWith(prefix)) return true;
+        return false;
+    }
+
+    // Gives every material on a shader the game doesn't have a lit copy with the same main texture, tiling, colour and emission, so
+    // nothing the creator made arrives invisible. Done on the export's copy only; shared materials are copied once.
+    private static int SwapUnsupportedShaders(GameObject copy)
+    {
+        Shader lit = Shader.Find("Universal Render Pipeline/Lit");
+        if (lit == null) lit = Shader.Find("Standard");
+        if (lit == null) return 0;
+        var made = new Dictionary<Material, Material>();
+        foreach (Renderer renderer in copy.GetComponentsInChildren<Renderer>(true))
+        {
+            Material[] mats = renderer.sharedMaterials;
+            bool changed = false;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                Material source = mats[i];
+                if (source == null || GameHasShader(source.shader)) continue;
+                if (!made.TryGetValue(source, out Material replacement))
+                {
+                    replacement = LitCopyOf(source, lit);
+                    made[source] = replacement;
+                    Debug.Log("[PuzzleExporter] '" + source.name + "' uses shader '" + (source.shader != null ? source.shader.name : "none") + "', which the game doesn't have: swapped it for a lit material.");
+                }
+                if (replacement == null) continue;
+                mats[i] = replacement;
+                changed = true;
+            }
+            if (changed) renderer.sharedMaterials = mats;
+        }
+        return made.Count;
+    }
+
+    // A lit material on the given shader with the source's main texture (and its tiling), colour and emission. The shader's own
+    // property names are tried in turn, as shaders name them differently (_BaseMap, _MainTex, _BaseColorMap, _Albedo...).
+    private static Material LitCopyOf(Material source, Shader lit)
+    {
+        if (source == null || lit == null) return null;
+        var result = new Material(lit) { name = source.name };
+        Texture texture = null;
+        string textureProperty = null;
+        foreach (string property in new[] { "_BaseMap", "_MainTex", "_BaseColorMap", "_Albedo", "_AlbedoMap", "_Diffuse", "_Texture" })
+        {
+            if (!source.HasProperty(property)) continue;
+            Texture t = source.GetTexture(property);
+            if (t == null) continue;
+            texture = t; textureProperty = property; break;
+        }
+        if (texture != null)
+        {
+            Vector2 scale = source.GetTextureScale(textureProperty), offset = source.GetTextureOffset(textureProperty);
+            foreach (string property in new[] { "_BaseMap", "_MainTex" })
+            {
+                if (!result.HasProperty(property)) continue;
+                result.SetTexture(property, texture);
+                result.SetTextureScale(property, scale);
+                result.SetTextureOffset(property, offset);
+            }
+        }
+        Color color = Color.white;
+        foreach (string property in new[] { "_BaseColor", "_Color", "_TintColor", "_Tint" })
+        {
+            if (source.HasProperty(property)) { color = source.GetColor(property); break; }
+        }
+        if (result.HasProperty("_BaseColor")) result.SetColor("_BaseColor", color);
+        if (result.HasProperty("_Color")) result.SetColor("_Color", color);
+        if (source.HasProperty("_EmissionColor") && result.HasProperty("_EmissionColor"))
+        {
+            Color emission = source.GetColor("_EmissionColor");
+            if (emission.maxColorComponent > 0.001f)
+            {
+                result.SetColor("_EmissionColor", emission);
+                result.EnableKeyword("_EMISSION");
+                if (source.HasProperty("_EmissionMap") && result.HasProperty("_EmissionMap")) result.SetTexture("_EmissionMap", source.GetTexture("_EmissionMap"));
+            }
+        }
+        if (result.HasProperty("_Smoothness")) result.SetFloat("_Smoothness", 0f);
+        if (result.HasProperty("_Glossiness")) result.SetFloat("_Glossiness", 0f);
+        if (result.HasProperty("_Metallic")) result.SetFloat("_Metallic", 0f);
+        if (!AssetDatabase.IsValidFolder(TempFolder)) AssetDatabase.CreateFolder("Assets", TempFolderName);
+        AssetDatabase.CreateAsset(result, AssetDatabase.GenerateUniqueAssetPath(TempFolder + "/Lit " + source.name + ".mat"));
+        return result;
     }
 
     private static void StripCustomScripts(GameObject copy)
