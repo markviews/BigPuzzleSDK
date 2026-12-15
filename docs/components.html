@@ -1157,7 +1157,7 @@
 <h3 id="display">Display</h3>
 <p><code>PuzzleDisplay</code></p>
 <figure class="shot" data-path="images/components/display.png"><img src="images/components/display.png" alt="Display" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/display.png</code></figcaption></figure>
-<p>The game's split-flap image display. Every time the puzzle starts each of its flaps takes a different Peg Tile from the puzzle and shows that tile's picture (any image set). Every tile counts the same, so with ten triangles and one circle it will most likely show a triangle, and a picture only repeats if the puzzle really has more than one tile of it. If the puzzle has fewer tiles than flaps, the extra flaps stay blank (the editor warns about this when the puzzle has a Peg Board). It is blank before the first start and goes blank again when the puzzle stops unless <b>Clear On Stop</b> is unticked (then it takes its picture when the puzzle loads instead) (a puzzle with no Start Switch picks once at spawn). A Peg Board can use it as its answer.</p>
+<p>Displays images from tiles in the puzzle.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1168,11 +1168,19 @@
 <tbody>
 <tr>
 <td>Size</td>
-<td>How many flaps the frame has: 1, 2, 3 or 5 (the game's frames). Defaults to 1. Each flap shows its own picture, numbered from the left (flap 1 is the far left), and each takes its own tile from the puzzle. A Peg Board picks which flap each of its slots follows. For a 4-flap display, combine a 2 and a 2 (or however you like). The Static sizes (Static One, Static Four, Static Five) are the game's fixed frames: a frame with peg tiles stuck into it that can never be picked up, for a more permanent look than the split flap. They don't flip, the picture changes at once, and they work with everything else the display does. Static Four has four tiles. <b>Start Marker</b> (static sizes only, off by default) shows the little marker at the start of the frame. With Copy Display set, only the frames with as many flaps as the display it follows are offered, so a copy can show every flap: One or Static One for a One, Five or Static Five for a Five, and the same size for the others.</td>
+<td>1, 2, 3, 5, Static One, Static Four, Static Five</td>
+</tr>
+<tr>
+<td>Random On Start</td>
+<td>When on: Randomize() runs when the puzzle starts</td>
+</tr>
+<tr>
+<td>Clear On Stop</td>
+<td>When on: Clear() runs when the puzzle stops</td>
 </tr>
 <tr>
 <td>Copy Display</td>
-<td>Optional. Always shows whatever the other display shows, flap for flap, with the same flip. It takes no tile of its own, so it doesn't count towards the number of tiles needed. A loop of copies stays blank.</td>
+<td>Optional. Shows whatever the other display shows</td>
 </tr>
 </tbody>
 </table></div>
@@ -1186,27 +1194,18 @@
 <tbody>
 <tr>
 <td><code>Image</code> (int)</td>
-<td>Image shown on flap 1 (0 = blank).</td>
-</tr>
-<tr>
-<td><code>GetImage(int flap)</code></td>
-<td>Image shown on a flap (1 is the far left; 0 = blank).</td>
+<td>Image on the flap 1</td>
 </tr>
 <tr>
 <td><code>ImageSet</code> (PuzzleImageSet)</td>
-<td>The set shown.</td>
+<td>Image set on the flap 1</td>
 </tr>
 <tr>
 <td><code>FlapCount</code> (int)</td>
-<td>How many flaps it has (1, 2, 3 or 5).</td>
-</tr>
-<tr>
-<td><code>GetImageSet(int flap)</code></td>
-<td>The set shown on a flap (1 is the far left).</td>
+<td>How many flaps it has (1, 2, 3 or 5)</td>
 </tr>
 </tbody>
 </table></div>
-<p>These change what the display shows. Host only; the flap flips in the world for every player. A display with Copy Display set ignores them. The puzzle's start deals new pictures and its stop blanks them (unless Clear On Stop is unticked), replacing what you set.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -1216,24 +1215,32 @@
 </thead>
 <tbody>
 <tr>
+<td><code>GetImage(int flap)</code></td>
+<td>Image on the flap (1 is the far left)</td>
+</tr>
+<tr>
+<td><code>GetImageSet(int flap)</code></td>
+<td>Image set on the flap (1 is the far left)</td>
+</tr>
+<tr>
 <td><code>SetImage(int flap, int image)</code></td>
-<td>Flips a flap (1 is the far left) to an image of the set it shows (0 = blank).</td>
+<td>Change displayed image</td>
 </tr>
 <tr>
 <td><code>SetImage(int flap, PuzzleImageSet set, int image)</code></td>
-<td>The same, and switches the flap to another of the game's sets (not Custom).</td>
+<td>Change displayed image and set (custom not supported)</td>
 </tr>
 <tr>
 <td><code>Randomize()</code></td>
-<td>Host only. This display's flaps flip to new random pictures from the puzzle's Peg Tiles, leaving out the pictures the puzzle's other displays show now. Works whether or not the puzzle is running.</td>
+<td>Displays random tile from PegTiles in the puzzle. No duplicates</td>
 </tr>
 <tr>
 <td><code>Clear()</code></td>
-<td>Every flap goes blank.</td>
+<td>Every flap goes blank</td>
 </tr>
 <tr>
 <td><code>Clear(int flap)</code></td>
-<td>One flap goes blank.</td>
+<td>One flap goes blank</td>
 </tr>
 </tbody>
 </table></div>
@@ -1364,33 +1371,23 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <tbody>
 <tr>
 <td>Image Set</td>
-<td><code>Shapes</code>, <code>Peg</code>, <code>Emotes</code>, <code>Scribbles</code>, <code>Custom</code>.</td>
+<td><code>Shapes</code>, <code>Peg</code>, <code>Emotes</code>, <code>Scribbles</code>, <code>Custom Black and White</code>, <code>Custom Color</code></td>
 </tr>
 <tr>
 <td>Image</td>
-<td>Picture number in the set. Scribbles has 36 pictures; the other sets have 9 each.</td>
-</tr>
-<tr>
-<td>Custom Sheet</td>
-<td>For Custom: one square texture, 4 x 4 grid, top-left cell blank, then images 1 to 8.</td>
+<td>Picture number in the set. Custom sets start at 0; Vanilla sets start at 1 due to compatibility with old SDK versions</td>
 </tr>
 <tr>
 <td>Invisible Ink View</td>
-<td>Only shows through a telescope with Invisible Ink View on; otherwise blank.</td>
+<td>Only shows through Invisible Ink View telescope</td>
 </tr>
-</tbody>
-</table></div>
-<div class="table-wrap"><table>
-<thead>
 <tr>
-<th>Value</th>
-<th>What it is</th>
+<td>Grid Size</td>
+<td>How many cells the custom sheet has across and down</td>
 </tr>
-</thead>
-<tbody>
 <tr>
-<td><code>ImageSet</code> (PuzzlePegSet) / <code>Image</code> (int)</td>
-<td>The set and picture number.</td>
+<td>Custom Sheet</td>
+<td>The texture for the custom image set</td>
 </tr>
 </tbody>
 </table></div>

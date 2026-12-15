@@ -98,11 +98,12 @@ internal static partial class PreviewTable {
     private static readonly int[] SheetGrid = { 6, 3, 6, 1 };
 
     // Which cell a peg tile shows for an image set and image number; false = no picture (blank)
-    internal static bool CellFor(string set, int image, out TileCell cell) {
+    internal static bool CellFor(string set, int image, out TileCell cell, int grid = 4) {
         cell = default;
-        if (set == "Custom") {   // the creator's 4 x 4 sheet: top-left cell blank, then image N is cell N
-            int n = image > 0 && image < 16 ? image : 0;
-            cell = new TileCell { texture = null, columns = 4, rows = 4, x = n % 4, y = n / 4 };
+        if (set.StartsWith("Custom")) {   // the creator's sheet (grid x grid): image 0 is the top-left cell, then image N is cell N
+            grid = grid < 4 ? 4 : grid > 6 ? 6 : grid;
+            int n = image > 0 && image < grid * grid ? image : 0;
+            cell = new TileCell { texture = null, columns = grid, rows = grid, x = n % grid, y = n / grid };
             return true;
         }
         if (image <= 0) return false;

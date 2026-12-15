@@ -55,7 +55,7 @@ internal static class PuzzlePile {
         int root = puzzle.root.GetInstanceID();
         var tiles = new List<PuzzlePegTile>();
         foreach (PuzzlePegTile t in PuzzlePegTile.all)
-            if (t != null && t.transform.root.GetInstanceID() == root && t.Image >= 1) tiles.Add(t);
+            if (t != null && t.transform.root.GetInstanceID() == root && IsPicture(t.ImageSet, t.Image)) tiles.Add(t);
         List<KeyValuePair<PuzzleDisplay, int>> flaps = FlapsOf(root, only);
         Shuffle(tiles);
         for (int i = 0; i < flaps.Count; i++) {
@@ -73,11 +73,11 @@ internal static class PuzzlePile {
         var taken = new HashSet<long>();
         foreach (PuzzleDisplay d in PuzzleDisplay.all) {
             if (d == null || d == display || d.CopiesAnother || d.transform.root.GetInstanceID() != root) continue;
-            for (int i = 0; i < d.FlapCount; i++) if (d.ImageAt(i) >= 1) taken.Add(PictureKey(d.ImageSetAt(i), d.ImageAt(i)));
+            for (int i = 0; i < d.FlapCount; i++) if (IsPicture((PuzzlePegSet)(int)d.ImageSetAt(i), d.ImageAt(i))) taken.Add(PictureKey(d.ImageSetAt(i), d.ImageAt(i)));
         }
         var tiles = new List<PuzzlePegTile>();
         foreach (PuzzlePegTile t in PuzzlePegTile.all)
-            if (t != null && t.transform.root.GetInstanceID() == root && t.Image >= 1 && !taken.Contains(PictureKey((PuzzleImageSet)(int)t.ImageSet, t.Image))) tiles.Add(t);
+            if (t != null && t.transform.root.GetInstanceID() == root && IsPicture(t.ImageSet, t.Image) && !taken.Contains(PictureKey((PuzzleImageSet)(int)t.ImageSet, t.Image))) tiles.Add(t);
         Shuffle(tiles);
         for (int i = 0; i < display.FlapCount; i++) {
             if (i < tiles.Count) display.ShowTile(tiles[i], i); else display.ShowBlank(i);
@@ -85,6 +85,9 @@ internal static class PuzzlePile {
         if (display.FlapCount > tiles.Count)
             Plugin.log.LogWarning($"[PuzzlePile] '{display.name}': only {tiles.Count} unused tile(s) for {display.FlapCount} flap(s), so the rest stay blank.");
     }
+
+    // Image 0 is a blank tile, except in a Custom set, where it is the sheet's top-left cell: a picture like any other
+    private static bool IsPicture(PuzzlePegSet set, int image) { return image >= 1 || PuzzleDisplay.IsCustom((PuzzleImageSet)(int)set); }
 
     private static long PictureKey(PuzzleImageSet set, int image) { return ((long)(int)set << 32) | (uint)image; }
 

@@ -9,9 +9,9 @@ namespace BigPuzzleSDK {
 
 // Must stay identical to the Unity SDK's enum.
 // The peg tile picture sets. The numbers match PuzzleImageSet's (A = 0, B = 1, D = 3,
-// Pontiff = 6, Custom = 9), so the game's set is found by the same number and older tiles keep
+// Pontiff = 6, Custom 4x4 = 9, Custom Color = 10), so the game's set is found by the same number and older tiles keep
 // their setting.
-public enum PuzzlePegSet { Shapes = 0, Peg = 1, Emotes = 3, Scribbles = 6, Custom = 9 }
+public enum PuzzlePegSet { Shapes = 0, Peg = 1, Emotes = 3, Scribbles = 6, Custom4x4 = 9, Custom4x4Color = 10 }
 
 // Runtime (mod) version of the SDK's PuzzlePegTile: spawns a real, grabbable peg tile showing
 // the chosen picture. The picture is chosen the same way as on PuzzleDisplay.
@@ -27,6 +27,7 @@ public class PuzzlePegTile : MonoBehaviour {
     // Set in the Inspector (filled in by the loader); the names must match the Unity-side fields
     private PuzzlePegSet imageSet;
     private int image = 1;
+    private int gridSize;                   // Custom sets: 0 = 4 x 4, 1 = 5 x 5, 2 = 6 x 6
     private Texture2D customSheet;
     private bool invisibleInkView;                // picture only shows through a telescope with Invisible Ink View on
 
@@ -34,6 +35,7 @@ public class PuzzlePegTile : MonoBehaviour {
     internal PuzzlePegSet ImageSet { [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp] get { return imageSet; } }
     public int Image => image;
     internal Texture2D CustomSheet => customSheet;
+    internal int Grid => PuzzleDisplay.GridOf(gridSize);   // cells across and down of the Custom sheet
 
     private GameObject tile;               // the copy; lives outside the puzzle once spawned
     private PegTileRenderer face;
@@ -181,9 +183,9 @@ public class PuzzlePegTile : MonoBehaviour {
             PegTileDataSet data = face.pegTileDataSet;
             if (originalData == null) originalData = data;
             PegTileDataSet wanted = originalData;
-            if (imageSet == PuzzlePegSet.Custom) {
-                if (customSheet == null) log.LogWarning($"[PuzzlePegTile] '{name}' is set to Custom but has no customSheet; showing set A.");
-                else wanted = PuzzleDisplay.BuildCustomData(originalData, customSheet, name);
+            if (PuzzleDisplay.IsCustom((PuzzleImageSet)(int)imageSet)) {
+                if (customSheet == null) log.LogWarning($"[PuzzlePegTile] '{name}' is set to a Custom set but has no customSheet; showing set A.");
+                else wanted = PuzzleDisplay.BuildCustomData(originalData, customSheet, name, PuzzleDisplay.IsColour((PuzzleImageSet)(int)imageSet), true, Grid);
             }
             if (wanted != null && (data == null || data.Pointer != wanted.Pointer)) face.pegTileDataSet = wanted;
 

@@ -6,7 +6,7 @@ Shader "Hidden/BigPuzzleSDK/GamePreview" {
         _Color ("Colour", Color) = (1, 1, 1, 1)
         _VertexColor ("Use vertex colours", Float) = 1
         _MainTex ("Picture", 2D) = "white" {}
-        _UseTexture ("Picture: 0 off, 1 multiply, 2 peg tile (white = ink)", Float) = 0
+        _UseTexture ("Picture: 0 off, 1 multiply, 2 peg tile (white = ink), 3 colour sheet over the face", Float) = 0
         [HideInInspector] _SrcBlend ("", Float) = 1
         [HideInInspector] _DstBlend ("", Float) = 0
         [HideInInspector] _ZWrite ("", Float) = 1
@@ -47,11 +47,16 @@ Shader "Hidden/BigPuzzleSDK/GamePreview" {
                 float3 sun = normalize(float3(0.35, 0.8, 0.45));
                 float light = 0.45 + 0.55 * saturate(dot(n, sun)) + 0.1 * saturate(n.y);
                 float4 c = i.color;
-                if (_UseTexture > 1.5) {
-                    // Peg tile sheets are masks: the drawing is white on black, and the game prints
-                    // it as dark ink on the light tile face
+                if (_UseTexture > 2.5) {
+                    // Colour sheets: the sheet's own colours, and a see-through pixel shows the face's own colour
                     float4 t = tex2D(_MainTex, i.uv);
-                    float ink = max(t.r, max(t.g, t.b));
+                    c.rgb = lerp(c.rgb, t.rgb, t.a);
+                } else if (_UseTexture > 1.5) {
+                    // Peg tile sheets are masks: the drawing is white on black, and the game prints
+                    // it as dark ink on the light tile face. A see-through pixel is no ink (the game
+                    // scales the colour by its alpha), whatever colour is stored under it
+                    float4 t = tex2D(_MainTex, i.uv);
+                    float ink = max(t.r, max(t.g, t.b)) * t.a;
                     c.rgb *= 1.0 - ink * 0.92;
                 } else if (_UseTexture > 0.5) {
                     c *= tex2D(_MainTex, i.uv);

@@ -447,11 +447,12 @@ public static class GamePreviews {
         public string set = "A";
         public int image = 1;
         public Texture2D custom;
-        public string Key => set + "|" + image + "|" + (custom != null ? custom.GetInstanceID() : 0);
+        public int grid = 4;   // cells across and down of a Custom sheet
+        public string Key => set + "|" + image + "|" + (custom != null ? custom.GetInstanceID() : 0) + "|" + grid;
     }
 
     // The game's image set names, by PuzzleImageSet number
-    private static readonly string[] GameSetNames = { "A", "B", "C", "D", "Scout", "Circle", "Pontiff", "Camo", "LargeA", "Custom" };
+    private static readonly string[] GameSetNames = { "A", "B", "C", "D", "Scout", "Circle", "Pontiff", "Camo", "LargeA", "Custom4x4", "Custom4x4Color" };
 
     internal static TileImage TileImageOf(MonoBehaviour c) {
         var result = new TileImage();
@@ -464,6 +465,8 @@ public static class GamePreviews {
         if (image != null && image.propertyType == SerializedPropertyType.Integer) result.image = image.intValue;
         SerializedProperty custom = so.FindProperty("customSheet");
         if (custom != null && custom.propertyType == SerializedPropertyType.ObjectReference) result.custom = custom.objectReferenceValue as Texture2D;
+        SerializedProperty grid = so.FindProperty("gridSize");
+        if (grid != null && grid.propertyType == SerializedPropertyType.Enum) result.grid = 4 + Mathf.Clamp(grid.intValue, 0, 2);   // 4x4, 5x5, 6x6
         return result;
     }
 
@@ -1061,13 +1064,15 @@ public static class GamePreviews {
 
     internal static Material TileMaterial(TileImage image) {
         MaterialFor(Kind.VertexColor);   // makes sure the shared materials exist
-        if (image == null || !PreviewTable.CellFor(image.set, image.image, out TileCell cell)) return vertexColor;   // blank face
+        if (image == null || !PreviewTable.CellFor(image.set, image.image, out TileCell cell, image.grid)) return vertexColor;   // blank face
         Texture2D sheet = cell.texture == null ? image.custom : BigWalkGameModels.GetTexture(cell.texture);
         if (sheet == null) return vertexColor;
-        string key = sheet.GetInstanceID() + "|" + cell.x + "," + cell.y + "|" + cell.columns + "x" + cell.rows;
+        bool colour = image.set == "Custom4x4Color";
+        string key = sheet.GetInstanceID() + "|" + cell.x + "," + cell.y + "|" + cell.columns + "x" + cell.rows + (colour ? "|colour" : "");
         if (tileMaterials.TryGetValue(key, out Material known) && known != null) return known;
-        Material m = Make(vertexColor.shader, Color.white, true, false);   // the tile face's own light colour
-        m.SetFloat("_UseTexture", 2f);   // the sheet is a mask: printed as dark ink
+        // Custom 4x4 Color: the sheet is the whole face, in its own colours. Otherwise the sheet is a mask: printed as dark ink on the tile face's own light colour
+        Material m = Make(vertexColor.shader, Color.white, !colour, false);
+        m.SetFloat("_UseTexture", colour ? 3f : 2f);
         m.SetTexture("_MainTex", sheet);
         // The face's UVs cover 0..1; show only this cell (cells count from the top-left)
         m.SetTextureScale("_MainTex", new Vector2(1f / cell.columns, 1f / cell.rows));

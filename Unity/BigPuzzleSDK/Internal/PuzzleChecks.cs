@@ -793,7 +793,238 @@ internal class PuzzleDisplayEditor : PuzzleComponentEditor {
         PuzzleChecks.DrawHelpBoxes((Component)target);
     }
 }
-[CustomEditor(typeof(PuzzlePegTile))] internal class PuzzlePegTileEditor : PuzzleComponentEditor { }
+// The Custom sheet's picture as the game prints it: on a Peg Tile (light face) and on a Puzzle Display (dark face), side by side
+internal static class CustomSheetPreview {
+    private static readonly Color TileFace = new Color(0.90f, 0.88f, 0.85f), DisplayFace = new Color(0.05f, 0.05f, 0.06f), DisplayInk = new Color(0.93f, 0.93f, 0.90f);
+    private static readonly System.Collections.Generic.Dictionary<string, Texture2D> cache = new System.Collections.Generic.Dictionary<string, Texture2D>();
+    private const int Size = 96;
+
+    private static readonly System.Collections.Generic.Dictionary<string, int> lastFilled = new System.Collections.Generic.Dictionary<string, int>();
+
+    // The highest cell (1 to the last) that has anything in it; a cell with nothing is completely black or completely transparent. The mod
+    // finds it the same way, and a display's flap stops after it. 0 when only the top-left cell (or nothing) is filled.
+    internal static int LastFilledCell(Texture2D sheet, int grid) {
+        int cells = grid * grid;
+        if (sheet == null) return cells - 1;
+        string key = sheet.GetInstanceID() + "|" + sheet.imageContentsHash + "|" + grid;
+        if (lastFilled.TryGetValue(key, out int known)) return known;
+        int last = cells - 1;
+        RenderTexture previous = RenderTexture.active;
+        int w = Mathf.Min(sheet.width, 1020) / grid * grid, h = Mathf.Min(sheet.height, 1020) / grid * grid;
+        if (w >= grid && h >= grid) {
+            RenderTexture target = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            try {
+                Graphics.Blit(sheet, target);
+                RenderTexture.active = target;
+                var read = new Texture2D(w, h, TextureFormat.RGBA32, false);
+                read.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                Color32[] pixels = read.GetPixels32();
+                Object.DestroyImmediate(read);
+                int cw = w / grid, ch = h / grid;
+                last = 0;
+                for (int image = 1; image < cells; image++) {
+                    int x0 = (image % grid) * cw, y0 = (grid - 1 - image / grid) * ch;   // pixel rows run from the bottom; cells count from the top
+                    bool filled = false;
+                    for (int y = y0; y < y0 + ch && !filled; y++)
+                        for (int x = x0; x < x0 + cw; x++) {
+                            Color32 c = pixels[y * w + x];
+                            if (c.a != 0 && (c.r > 4 || c.g > 4 || c.b > 4)) { filled = true; break; }
+                        }
+                    if (filled) last = image;
+                }
+            } finally {
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+        lastFilled[key] = last;
+        return last;
+    }
+
+    private static readonly System.Collections.Generic.Dictionary<string, bool> transparency = new System.Collections.Generic.Dictionary<string, bool>();
+
+    // Whether any pixel of the sheet is see-through (a format without an alpha channel has none)
+    internal static bool HasTransparency(Texture2D sheet) {
+        if (sheet == null) return false;
+        string key = sheet.GetInstanceID() + "|" + sheet.imageContentsHash;
+        if (transparency.TryGetValue(key, out bool known)) return known;
+        bool found = false;
+        if (UnityEngine.Experimental.Rendering.GraphicsFormatUtility.HasAlphaChannel(sheet.graphicsFormat)) {
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture target = RenderTexture.GetTemporary(256, 256, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+            try {
+                Graphics.Blit(sheet, target);
+                RenderTexture.active = target;
+                var read = new Texture2D(256, 256, TextureFormat.RGBA32, false);
+                read.ReadPixels(new Rect(0, 0, 256, 256), 0, 0);
+                foreach (Color32 c in read.GetPixels32()) if (c.a < 250) { found = true; break; }
+                Object.DestroyImmediate(read);
+            } finally {
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+            }
+        }
+        transparency[key] = found;
+        return found;
+    }
+
+    // The sheet's size as it was authored (before the import's Max Size shrinks it)
+    private static void SourceSize(Texture2D sheet, TextureImporter importer, out int w, out int h) {
+        w = sheet.width; h = sheet.height;
+        if (importer == null) return;
+        MethodInfo m = typeof(TextureImporter).GetMethod("GetWidthAndHeight", BindingFlags.NonPublic | BindingFlags.Instance);
+        if (m == null) return;
+        var args = new object[] { 0, 0 };
+        try { m.Invoke(importer, args); } catch (System.Exception) { return; }
+        if ((int)args[0] > 0 && (int)args[1] > 0) { w = (int)args[0]; h = (int)args[1]; }
+    }
+
+    // A warning with a Fix button beside it (no button when fix is null)
+    private static void Warn(string text, System.Action fix) {
+        using (new EditorGUILayout.HorizontalScope()) {
+            EditorGUILayout.HelpBox(text, MessageType.Warning);
+            if (fix != null && GUILayout.Button("Fix", GUILayout.Width(40f), GUILayout.Height(EditorGUIUtility.singleLineHeight * 2f))) fix();
+        }
+    }
+
+    // Tips for making the sheet look good: its shape and size, and the import settings that spoil it
+    internal static void DrawWarnings(Texture2D sheet, int grid) {
+        if (sheet == null) return;
+        string path = AssetDatabase.GetAssetPath(sheet);
+        var importer = string.IsNullOrEmpty(path) ? null : AssetImporter.GetAtPath(path) as TextureImporter;
+        SourceSize(sheet, importer, out int w, out int h);
+
+        if (w != h) Warn("Custom sheet is not square. Cells will be stretched", null);
+        if (w % grid != 0 || h % grid != 0) Warn("Custom sheet pixel count is not divisible by " + grid + ". Cells will be cut off.", null);
+        int cell = Mathf.Min(w, h) / grid;
+        if (cell < 128) Warn("Low resolution. At least 128px per cell recommended (" + (128 * grid) + "x" + (128 * grid) + " for " + grid + "x" + grid + " image size)", null);
+
+        if (importer == null) return;
+        if (importer.textureType != TextureImporterType.Default)
+            Warn("Texture Type is " + importer.textureType + ". It should be Default.", () => { importer.textureType = TextureImporterType.Default; importer.SaveAndReimport(); });
+        if (importer.filterMode == FilterMode.Point)
+            Warn("Filter mode should not be set to Point.", () => { importer.filterMode = FilterMode.Bilinear; importer.SaveAndReimport(); });
+        if (importer.maxTextureSize < Mathf.Max(w, h))
+            Warn("Max Size (" + importer.maxTextureSize + ") is smaller than the image (" + w + "x" + h + "). The sheet is shrunk on import.", () => { importer.maxTextureSize = Mathf.Min(16384, Mathf.NextPowerOfTwo(Mathf.Max(w, h))); importer.SaveAndReimport(); });
+    }
+
+    internal static void Draw(Texture2D sheet, int grid, int image, bool colour) {
+        if (sheet == null) return;
+        int cells = grid * grid;
+        if (image < 0 || image >= cells) image = 0;
+        Texture2D onTile = Make(sheet, grid, image, colour, true), onDisplay = Make(sheet, grid, image, colour, false);
+        EditorGUILayout.Space(2);
+        EditorGUILayout.LabelField("Preview", EditorStyles.miniBoldLabel);
+        Rect row = GUILayoutUtility.GetRect(0f, Size + 16f);
+        float x = row.x + EditorGUIUtility.labelWidth;
+        if (onTile != null) GUI.DrawTexture(new Rect(x, row.y, Size, Size), onTile, ScaleMode.ScaleToFit, false);
+        if (onDisplay != null) GUI.DrawTexture(new Rect(x + Size + 12f, row.y, Size, Size), onDisplay, ScaleMode.ScaleToFit, false);
+        GUI.Label(new Rect(x, row.y + Size, Size, 16f), "Peg Tile", EditorStyles.miniLabel);
+        GUI.Label(new Rect(x + Size + 12f, row.y + Size, Size, 16f), "Puzzle Display", EditorStyles.miniLabel);
+    }
+
+    private static Texture2D Make(Texture2D sheet, int grid, int image, bool colour, bool onTile) {
+        string key = sheet.GetInstanceID() + "|" + sheet.imageContentsHash + "|" + grid + "|" + image + "|" + colour + "|" + onTile;
+        if (cache.TryGetValue(key, out Texture2D known) && known != null) return known;
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture target = RenderTexture.GetTemporary(grid * 128, grid * 128, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Default);
+        Texture2D result = null;
+        try {
+            Graphics.Blit(sheet, target);
+            RenderTexture.active = target;
+            int w = target.width, h = target.height, cw = w / grid, ch = h / grid;
+            var whole = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            whole.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            int x0 = (image % grid) * cw, y0 = (grid - 1 - image / grid) * ch;   // pixel rows run from the bottom; cells count from the top
+            Color[] cell = whole.GetPixels(x0, y0, cw, ch);
+            Object.DestroyImmediate(whole);
+            result = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { hideFlags = HideFlags.HideAndDontSave, filterMode = FilterMode.Bilinear };
+            Color face = onTile ? TileFace : DisplayFace;
+            var pixels = new Color[Size * Size];
+            for (int y = 0; y < Size; y++) {
+                for (int xx = 0; xx < Size; xx++) {
+                    Color t = cell[Mathf.Min(y * ch / Size, ch - 1) * cw + Mathf.Min(xx * cw / Size, cw - 1)];
+                    Color c;
+                    if (colour) c = Color.Lerp(face, new Color(t.r, t.g, t.b), t.a);   // a see-through pixel shows the face's own colour
+                    else {
+                        float ink = Mathf.Max(t.r, Mathf.Max(t.g, t.b)) * t.a;   // brighter = more ink; see-through = none
+                        c = onTile ? face * (1f - ink * 0.92f) : Color.Lerp(face, DisplayInk, ink);   // dark ink on a tile, light ink on a display
+                    }
+                    c.a = 1f;
+                    pixels[y * Size + xx] = c;
+                }
+            }
+            result.SetPixels(pixels);
+            result.Apply();
+            cache[key] = result;
+        } finally {
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(target);
+        }
+        return result;
+    }
+}
+
+// The Custom image set's own fields (grid size and sheet) sit under a header that shows only when a Custom set is picked
+[CustomEditor(typeof(PuzzlePegTile))]
+internal class PuzzlePegTileEditor : PuzzleComponentEditor {
+    // The highest picture number of an image set (PuzzlePegSet's numbers; a Custom sheet has one picture per cell)
+    private static int MaxImage(int imageSet, int gridSize, Texture2D sheet) {
+        switch (imageSet) {
+            case (int)PuzzlePegSet.Shapes: return 9;
+            case (int)PuzzlePegSet.Peg: return 2;
+            case (int)PuzzlePegSet.Emotes: return 9;
+            case (int)PuzzlePegSet.Scribbles: return 36;
+            default:   // Custom sets: the last cell that has something in it (the whole grid until a sheet is set)
+                int grid = 4 + Mathf.Clamp(gridSize, 0, 2);
+                return sheet == null ? grid * grid - 1 : Mathf.Max(1, CustomSheetPreview.LastFilledCell(sheet, grid));
+        }
+    }
+
+    public override void OnInspectorGUI() {
+        PuzzleChecks.DrawInfo((Component)target);
+        serializedObject.Update();
+        SerializedProperty set = serializedObject.FindProperty("imageSet");
+        bool bw = set != null && set.intValue == (int)PuzzlePegSet.Custom4x4;
+        bool colour = set != null && set.intValue == (int)PuzzlePegSet.Custom4x4Color;
+        SerializedProperty it = serializedObject.GetIterator();
+        for (bool enter = true; it.NextVisible(enter); enter = false) {
+            if (it.propertyPath == "gridSize" || it.propertyPath == "customSheet") continue;   // drawn under the header below
+            if (it.propertyPath == "image" && set != null) {
+                // A slider from the first picture (1 for the game's sets; 0 is a Custom sheet's top-left cell) to the set's last picture
+                bool custom = set.intValue == (int)PuzzlePegSet.Custom4x4 || set.intValue == (int)PuzzlePegSet.Custom4x4Color;
+                int min = custom ? 0 : 1;
+                int max = MaxImage(set.intValue, serializedObject.FindProperty("gridSize").intValue, serializedObject.FindProperty("customSheet").objectReferenceValue as Texture2D);
+                EditorGUILayout.IntSlider(it, min, max, new GUIContent(it.displayName, it.tooltip));
+                // The slider only limits dragging: a value left over from a bigger set (or typed too high) is brought down to the new max
+                if (it.intValue > max) it.intValue = max;
+                else if (it.intValue < min) it.intValue = min;   // a 0 left from a Custom sheet becomes 1 on a game set
+            } else using (new EditorGUI.DisabledScope(it.propertyPath == "m_Script")) EditorGUILayout.PropertyField(it, true);
+            if (it.propertyPath == "invisibleInkView" && (bw || colour)) {
+                EditorGUILayout.Space(4);
+                EditorGUILayout.LabelField("Custom image set", EditorStyles.boldLabel);
+                Texture2D hintSheet = serializedObject.FindProperty("customSheet").objectReferenceValue as Texture2D;
+                if (hintSheet == null) {
+                    int g = 4 + serializedObject.FindProperty("gridSize").intValue;
+                    EditorGUILayout.HelpBox((bw ? "Use black or transparent for the background, color with white. At least 128px per cell, so " : "Use transparent for the background. At least 128px per cell, so ") + (128 * g) + "x" + (128 * g) + " image size recommended.", MessageType.Info);
+                }
+                else if (bw) EditorGUILayout.HelpBox("Use black or transparent for the background, color with white.", MessageType.Info);
+                else if (hintSheet != null && !CustomSheetPreview.HasTransparency(hintSheet)) EditorGUILayout.HelpBox("Use transparent for the background. This sheet has no transparency, so its background draws as painted.", MessageType.Warning);
+                else EditorGUILayout.HelpBox("Use transparent for the background.", MessageType.Info);
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("gridSize"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("customSheet"));
+                SerializedProperty sheetProp = serializedObject.FindProperty("customSheet");
+                CustomSheetPreview.DrawWarnings(sheetProp.objectReferenceValue as Texture2D, 4 + Mathf.Clamp(serializedObject.FindProperty("gridSize").intValue, 0, 2));
+                SerializedProperty gridProp = serializedObject.FindProperty("gridSize");
+                SerializedProperty imageProp = serializedObject.FindProperty("image");
+                CustomSheetPreview.Draw(sheetProp.objectReferenceValue as Texture2D, 4 + Mathf.Clamp(gridProp.intValue, 0, 2), imageProp.intValue, colour);
+                EditorGUILayout.Space(4);
+            }
+        }
+        serializedObject.ApplyModifiedProperties();
+        PuzzleChecks.DrawHelpBoxes((Component)target);
+    }
+}
 
 // The peg board shows Answer From as one dropdown per slot, listing the displays and speakers in the puzzle
 [CustomEditor(typeof(PuzzlePegBoard))]

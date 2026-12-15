@@ -79,6 +79,12 @@ public class PuzzleTelescope : MonoBehaviour {
             if (t != null) UnityEngine.Object.DestroyImmediate(t.gameObject);
         }
 
+        // the game's layer-change effects that pointed at the removed parts (stand, swivel) would fail on every state change; the scope's own stays
+        foreach (Component c in copy.GetComponents(Il2CppType.Of<PeckEffectChangeLayer>())) {
+            PeckEffectChangeLayer e = c != null ? c.TryCast<PeckEffectChangeLayer>() : null;
+            if (e != null && e.target == null) UnityEngine.Object.DestroyImmediate(e);
+        }
+
         // the view: players face along the swivel and look up or down by the camera angle, so give them the scope's direction.
         // It is redone while the puzzle runs (ApplyView), in case the puzzle is placed or turned after this.
         viewScope = scope; viewSwivel = swivel; viewAim = aimLocal; viewHeight = scopeAboveSwivel;

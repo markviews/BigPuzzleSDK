@@ -9,8 +9,10 @@ namespace BigPuzzleSDK {
 // The image sets a display can show. Each name is the game's PegTileSet name without the
 // "PegTileSet" prefix. This list must be identical, in the same order, to the one in the
 // Unity SDK, because the choice travels in the pack as a position in the list.
-// "Custom" is not a game set: it shows the creator's own sheet of images (customSheet).
-public enum PuzzleImageSet { A, B, C, D, Scout, Circle, Pontiff, Camo, LargeA, Custom }
+// "Custom Black and White" and "Custom Color" are not game sets: they show the creator's own sheet of images (customSheet). Custom Black and White is the
+// game's own look (the sheet is a mask drawn in the tile's one colour); Custom Color draws the sheet's own colours. The numbers
+// are saved in puzzles, so the order must not change (Custom Black and White used to be called Custom).
+public enum PuzzleImageSet { A, B, C, D, Scout, Circle, Pontiff, Camo, LargeA, Custom4x4, Custom4x4Color }
 
 // How many flaps a display has (the game's 1-, 2-, 3- and 5-slot frames). Same names, same order as the Unity SDK.
 internal enum PuzzleDisplaySize { One, Two, Three, Five, StaticOne, StaticFour, StaticFive }
@@ -21,6 +23,33 @@ internal enum PuzzleDisplaySize { One, Two, Three, Five, StaticOne, StaticFour, 
 // A display has 1, 2, 3 or 5 flaps in one frame, numbered from the left (flap 1). Each flap is
 // its own picture: it takes its own tile from the puzzle's pile, and a Peg Board follows one flap per slot.
 public class PuzzleDisplay : MonoBehaviour {
+    // A custom sheet is a 4 x 4 grid: 16 cells, cell 0 blank and cell N the picture N, so the pictures run 0 to 15
+    // A custom sheet is a square grid of 4, 5 or 6 cells across (the tile's gridSize setting: 0, 1, 2). Older sheets are 4 x 4.
+    internal const int CustomLastImage = 15;   // the last picture of a 4 x 4 sheet (what a table counts when it isn't a custom one)
+    internal static int GridOf(int gridSize) { return 4 + (gridSize < 0 ? 0 : gridSize > 2 ? 2 : gridSize); }
+    // The large set's pictures in the game's order (A1 to A9, B1 to B9, C1 to C9, D1 to D9). Picture N of a custom sheet is the large set's
+    // picture N, so the flap's index N lands on it.
+    internal static string SlotName(int position) {
+        return position < 9 ? "PegTileA" + (position + 1) : position < 18 ? "PegTileB" + (position - 8) : position < 27 ? "PegTileC" + (position - 17) : "PegTileD" + (position - 26);
+    }
+
+    internal static bool IsCustom(PuzzleImageSet set) { return set == PuzzleImageSet.Custom4x4 || set == PuzzleImageSet.Custom4x4Color; }
+    // The number a flap with a Custom sheet carries while it is blank: 0 is the sheet's top-left cell there, so blank needs a number of its own
+    // (the host sends it to the other players like any picture number)
+    internal const int BlankImage = 100;
+    // A blank custom flap shows the picture just after the sheet's last filled cell (see LastPicture): that cell is empty, or the table's empty one
+    private static readonly Dictionary<IntPtr, int> lastImages = new Dictionary<IntPtr, int>();
+    // The highest picture of a custom table whose cell is not empty (image 0, the top-left cell, is always counted)
+    internal static int LastImageOf(PegTileDataSet table) {
+        return table != null && lastImages.TryGetValue(table.Pointer, out int last) ? last : CustomLastImage;
+    }
+    // The flap index of a custom table's blank picture, and the large-set picture it uses
+    internal static int BlankIndexOf(PegTileDataSet table) { return LastImageOf(table) + 1; }
+    internal static string BlankGroupNameOf(PegTileDataSet table) {
+        return SlotName(LastImageOf(table));   // list position n is flap index n + 1
+    }
+    internal static bool IsColour(PuzzleImageSet set) { return set == PuzzleImageSet.Custom4x4Color; }
+
     public PuzzleDisplay(IntPtr ptr) : base(ptr) { }
 
     // Where the vanilla template sits (found from the game; see Templates in Plugin.cs)
@@ -143,7 +172,7 @@ public class PuzzleDisplay : MonoBehaviour {
     public void SetImage(int flap, PuzzleImageSet set, int image) {
         if (!PuzzleSDK.IsHost || copyDisplay != null) return;
         if (flap < 1 || flap > flaps.Length) { BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] '{name}' has no flap {flap} (it has {flaps.Length})."); return; }
-        if (set == PuzzleImageSet.Custom) { BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] '{name}': a script cannot choose the Custom set."); return; }
+        if (IsCustom(set)) { BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] '{name}': a script cannot choose a Custom set."); return; }
         flaps[flap - 1].SetSetAndImage(set, image);
     }
 
@@ -405,8 +434,13 @@ public class PuzzleDisplay : MonoBehaviour {
     // out on its split-flap displays, so one is borrowed for the lookup and put back as it was.
     private static SplitFlapGlyph lookupGlyph;
     internal static PropGroup GroupFor(PuzzleImageSet set, int image) {
-        if (image <= 0) return Enum.TryParse("PegTileBlank", out PropGroup blank) ? blank : default;
-        if (set == PuzzleImageSet.Custom) set = PuzzleImageSet.A;   // custom sheets use set A's slots
+        // A custom sheet's image 0 is its top-left cell. It is drawn as the Pontiff set's first picture (PriestA1), so it goes the same way as every
+        // other picture (the game's own blank picture is hidden by the game itself)
+        if (image <= 0) {
+            if (IsCustom(set) && Enum.TryParse("PegTilePriestA1", out PropGroup cellZero)) return cellZero;
+            return Enum.TryParse("PegTileBlank", out PropGroup blank) ? blank : default;
+        }
+        if (IsCustom(set)) set = PuzzleImageSet.LargeA;   // custom sheets use the large set's slots (A1 to A9, then B1 to B9: the first nine are set A's)
         SplitFlapGlyph glyph = null;
         foreach (PuzzleDisplay display in all) if (display != null && display.AnyGlyph != null) { glyph = display.AnyGlyph; break; }
         if (glyph == null && lookupGlyph != null) glyph = lookupGlyph;   // fixed frames have no glyph of their own: borrow one of the game's
@@ -435,10 +469,165 @@ public class PuzzleDisplay : MonoBehaviour {
     // One custom table per (game table, sheet) pair, shared by every display and tile using it
     private static readonly Dictionary<string, PegTileDataSet> customTables = new Dictionary<string, PegTileDataSet>();
 
-    internal static PegTileDataSet BuildCustomData(PegTileDataSet originalData, Texture2D customSheet, string name) {
-        string key = originalData.Pointer.ToString() + "|" + customSheet.Pointer.ToString();
+    // Colour tables (Custom Color): their sheet is drawn by the game's Better Lit/Lit shader, not the tile shader, which paints the sheet
+    // as a mask in one colour. See PegTileColourPatch.
+    internal static readonly HashSet<IntPtr> colourTables = new HashSet<IntPtr>();
+    // Every custom table (mask and colour): the game draws the blank picture off the sheet, which would hide image 0. See PegTileColourPatch.
+    internal static readonly HashSet<IntPtr> customTablePointers = new HashSet<IntPtr>();
+
+    // The tile shader reads a mask sheet by brightness and ignores transparency, so a see-through pixel that is white underneath (an
+    // editor often leaves the colour under transparent pixels white, or smears the picture's colour into them) would print as ink. This
+    // makes a copy where each pixel's colour is scaled by its alpha: see-through is black, which is no ink. Opaque pixels are unchanged,
+    // so sheets without transparency (and old puzzles) look exactly as before. A sheet that can't be read keeps the original.
+    private static readonly Dictionary<IntPtr, Texture2D> maskSheets = new Dictionary<IntPtr, Texture2D>();
+
+    private static Texture2D MaskSheet(Texture2D source) {
+        if (maskSheets.TryGetValue(source.Pointer, out Texture2D known) && known != null) return known;
+        Texture2D result = source;
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture target = null;
+        try {
+            TextureFormat format = source.format;
+            bool hasAlpha = !(format == TextureFormat.RGB24 || format == TextureFormat.DXT1 || format == TextureFormat.DXT1Crunched
+                || format == TextureFormat.ETC_RGB4 || format == TextureFormat.ETC2_RGB || format == TextureFormat.R8 || format == TextureFormat.R16);
+            if (hasAlpha) {
+                int w = Math.Min(source.width, 2048), h = Math.Min(source.height, 2048);
+                target = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+                Graphics.Blit(source, target);
+                RenderTexture.active = target;
+                var copy = new Texture2D(w, h, TextureFormat.RGBA32, true, true);
+                copy.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                var pixels = copy.GetPixels32();
+                for (int i = 0; i < pixels.Length; i++) {
+                    Color32 c = pixels[i];
+                    if (c.a == 255) continue;
+                    c.r = (byte)(c.r * c.a / 255); c.g = (byte)(c.g * c.a / 255); c.b = (byte)(c.b * c.a / 255);
+                    pixels[i] = c;
+                }
+                copy.SetPixels32(pixels);
+                copy.Apply(true);
+                copy.name = source.name + " (mask)";
+                copy.filterMode = source.filterMode;
+                copy.wrapMode = source.wrapMode;
+                result = copy;
+            }
+        } catch (Exception ex) {
+            BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] could not prepare the Custom Black and White sheet '{source.name}' (transparent areas may print as ink): {ex.GetType().Name}: {ex.Message}");
+            result = source;
+        } finally {
+            RenderTexture.active = previous;
+            if (target != null) RenderTexture.ReleaseTemporary(target);
+        }
+        maskSheets[source.Pointer] = result;
+        return result;
+    }
+
+    // Custom Color: a see-through pixel shows the face's own colour, the way black does in Custom Black and White (white on a tile's light face, black
+    // on a display's dark face). Better Lit/Lit would draw the colour under the transparency, so this makes a copy with each pixel blended
+    // over that backdrop. Fully opaque sheets are unchanged. A sheet that can't be read keeps the original.
+    private static readonly Dictionary<string, Texture2D> colourSheets = new Dictionary<string, Texture2D>();
+
+    private static Texture2D ColourSheet(Texture2D source, bool onLightFace) {
+        string key = source.Pointer.ToString() + (onLightFace ? "|light" : "|dark");
+        if (colourSheets.TryGetValue(key, out Texture2D known) && known != null) return known;
+        Texture2D result = source;
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture target = null;
+        try {
+            TextureFormat format = source.format;
+            bool hasAlpha = !(format == TextureFormat.RGB24 || format == TextureFormat.DXT1 || format == TextureFormat.DXT1Crunched
+                || format == TextureFormat.ETC_RGB4 || format == TextureFormat.ETC2_RGB || format == TextureFormat.R8 || format == TextureFormat.R16);
+            if (hasAlpha) {
+                int w = Math.Min(source.width, 2048), h = Math.Min(source.height, 2048);
+                target = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);   // colour: keep the colours as stored (the picture is read as sRGB)
+                Graphics.Blit(source, target);
+                RenderTexture.active = target;
+                var copy = new Texture2D(w, h, TextureFormat.RGBA32, true, false);
+                copy.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                var pixels = copy.GetPixels32();
+                int back = onLightFace ? 255 : 0;
+                for (int i = 0; i < pixels.Length; i++) {
+                    Color32 c = pixels[i];
+                    if (c.a == 255) continue;
+                    c.r = (byte)((c.r * c.a + back * (255 - c.a)) / 255);
+                    c.g = (byte)((c.g * c.a + back * (255 - c.a)) / 255);
+                    c.b = (byte)((c.b * c.a + back * (255 - c.a)) / 255);
+                    c.a = 255;
+                    pixels[i] = c;
+                }
+                copy.SetPixels32(pixels);
+                copy.Apply(true);
+                copy.name = source.name + (onLightFace ? " (colour, light)" : " (colour, dark)");
+                copy.filterMode = source.filterMode;
+                copy.wrapMode = source.wrapMode;
+                result = copy;
+            }
+        } catch (Exception ex) {
+            BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] could not prepare the Custom Color sheet '{source.name}' (transparent areas may show their hidden colour): {ex.GetType().Name}: {ex.Message}");
+            result = source;
+        } finally {
+            RenderTexture.active = previous;
+            if (target != null) RenderTexture.ReleaseTemporary(target);
+        }
+        colourSheets[key] = result;
+        return result;
+    }
+
+    // The highest picture (1 to 15) of a 4 x 4 sheet whose cell has anything in it. A cell with nothing in it is completely transparent or
+    // completely black. The flap's round stops after the last filled cell, so a sheet that uses only some of its cells does not flip through
+    // the empty ones. Pictures are not renumbered: an empty cell in the middle is still its own picture. A sheet that can't be read counts as full.
+    private static readonly Dictionary<string, int> lastPictures = new Dictionary<string, int>();
+
+    private static int LastPicture(Texture2D source, int grid) {
+        string cacheKey = source.Pointer.ToString() + "|" + grid;
+        if (lastPictures.TryGetValue(cacheKey, out int known)) return known;
+        int cells = grid * grid;
+        int last = cells - 1;
+        RenderTexture previous = RenderTexture.active;
+        RenderTexture target = null;
+        try {
+            int w = Math.Min(source.width, 1020) / grid * grid, h = Math.Min(source.height, 1020) / grid * grid;
+            if (w >= grid && h >= grid) {
+                target = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.Linear);
+                Graphics.Blit(source, target);
+                RenderTexture.active = target;
+                var copy = new Texture2D(w, h, TextureFormat.RGBA32, false, true);
+                copy.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+                var pixels = copy.GetPixels32();
+                UnityEngine.Object.Destroy(copy);
+                int cw = w / grid, ch = h / grid;
+                last = 0;
+                for (int image = 1; image < cells; image++) {
+                    int column = image % grid, rowFromTop = image / grid;
+                    int x0 = column * cw, y0 = (grid - 1 - rowFromTop) * ch;   // pixel rows run from the bottom
+                    bool filled = false;
+                    for (int y = y0; y < y0 + ch && !filled; y++) {
+                        int row = y * w;
+                        for (int x = x0; x < x0 + cw; x++) {
+                            Color32 c = pixels[row + x];
+                            if (c.a != 0 && (c.r > 4 || c.g > 4 || c.b > 4)) { filled = true; break; }
+                        }
+                    }
+                    if (filled) last = image;
+                }
+            }
+        } catch (Exception ex) {
+            BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] could not look for empty cells in the sheet '{source.name}': {ex.GetType().Name}: {ex.Message}");
+            last = cells - 1;
+        } finally {
+            RenderTexture.active = previous;
+            if (target != null) RenderTexture.ReleaseTemporary(target);
+        }
+        lastPictures[cacheKey] = last;
+        return last;
+    }
+
+    internal static PegTileDataSet BuildCustomData(PegTileDataSet originalData, Texture2D customSheet, string name, bool colour = false, bool onLightFace = false, int grid = 4) {
+        grid = grid < 4 ? 4 : grid > 6 ? 6 : grid;
+        int cells = grid * grid;
+        string key = originalData.Pointer.ToString() + "|" + customSheet.Pointer.ToString() + (colour ? (onLightFace ? "|colour-light" : "|colour") : "") + "|" + grid;
         if (customTables.TryGetValue(key, out PegTileDataSet cached) && cached != null) return cached;
-        const int Columns = 4, Rows = 4;
+        int Columns = grid, Rows = grid;
 
         PegTileDataSet copy = UnityEngine.Object.Instantiate((UnityEngine.Object)originalData).Cast<PegTileDataSet>();
         copy.name = "PegTileData (custom for " + name + ")";
@@ -446,39 +635,108 @@ public class PuzzleDisplay : MonoBehaviour {
         var materials = originalData.materialPerTextureIndex;
         var sizes = originalData.sizePerTextureIndex;
         int sheet = materials.Length; // number of the new sheet
+        int lastImage = LastPicture(customSheet, grid);
 
-        Material material = UnityEngine.Object.Instantiate((UnityEngine.Object)materials[0]).Cast<Material>();
-        material.name = "PegTile Custom";
-        material.SetTexture("_MainTex", customSheet);
+        Material material = null;
+        if (colour) {
+            Shader lit = Shader.Find("Better Lit/Lit");
+            if (lit == null) {
+                BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] The game has no 'Better Lit/Lit' shader, so '{name}' draws its Custom Color sheet as a one-colour mask.");
+                colour = false;
+            } else {
+                material = new Material(lit);
+                material.name = "PegTile Custom Color";
+                material.SetTexture("_AlbedoMap", ColourSheet(customSheet, onLightFace));
+                if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0f);
+            }
+        }
+        if (material == null) {
+            material = UnityEngine.Object.Instantiate((UnityEngine.Object)materials[0]).Cast<Material>();
+            material.name = "PegTile Custom";
+            material.SetTexture("_MainTex", MaskSheet(customSheet));
+        }
 
-        var newMaterials = new Il2CppReferenceArray<Material>(sheet + 1);
+        // An empty sheet (one cell) for the flaps' other pictures: the blank one and every large-set picture the sheet has no cell for. A flap
+        // flips through all of them on its way round, so they must show nothing (no ink on a tile or display; the face's own colour in colour).
+        Material emptyMaterial;
+        if (colour) {
+            var emptyTexture = new Texture2D(1, 1, TextureFormat.RGBA32, false, false);
+            emptyTexture.SetPixel(0, 0, onLightFace ? Color.white : Color.black);
+            emptyTexture.Apply();
+            emptyTexture.name = "Custom empty";
+            emptyMaterial = new Material(material);
+            emptyMaterial.name = "PegTile Custom Empty";
+            emptyMaterial.SetTexture("_AlbedoMap", emptyTexture);
+        } else {
+            emptyMaterial = UnityEngine.Object.Instantiate((UnityEngine.Object)material).Cast<Material>();
+            emptyMaterial.name = "PegTile Custom Empty";
+            emptyMaterial.SetTexture("_MainTex", Texture2D.blackTexture);
+        }
+        int emptySheet = sheet + 1;
+
+        var newMaterials = new Il2CppReferenceArray<Material>(sheet + 2);
         for (int i = 0; i < sheet; i++) newMaterials[i] = materials[i];
         newMaterials[sheet] = material;
+        newMaterials[emptySheet] = emptyMaterial;
 
-        var newSizes = new Il2CppStructArray<PegTileDataSet.Int2>(sheet + 1);
+        var newSizes = new Il2CppStructArray<PegTileDataSet.Int2>(sheet + 2);
         for (int i = 0; i < sheet && i < sizes.Length; i++) newSizes[i] = sizes[i];
         newSizes[sheet] = new PegTileDataSet.Int2 { x = Columns, y = Rows };
+        newSizes[emptySheet] = new PegTileDataSet.Int2 { x = 1, y = 1 };
 
         copy.materialPerTextureIndex = newMaterials;
         copy.sizePerTextureIndex = newSizes;
 
         var entries = copy.indexDatas;
         int moved = 0;
-        for (int image = 1; image <= 9; image++) {
-            if (!Enum.TryParse("PegTileA" + image, out PropGroup group)) continue;
+        // Pictures 1 to the last cell borrow the large set's first slots (A1, A2 ...); picture 0 borrows PriestA1
+        for (int image = 0; image < cells; image++) {
+            if (!Enum.TryParse(image == 0 ? "PegTilePriestA1" : SlotName(image - 1), out PropGroup group)) continue;
             for (int e = 0; e < entries.Length; e++) {
                 PegTileDataSet.TileIndexData entry = entries[e];
                 if (entry.propGroup != group) continue;
                 entry.textureIndex = sheet;
-                // The sheet's top-left cell is cell 0 and is left blank, so image N is cell N.
-                // The ninth borrowed slot has no cell of its own and points at the blank one.
-                int cell = image < Columns * Rows ? image : 0;
-                entry.xIndex = cell % Columns;
-                entry.yIndex = cell / Columns;
+                // The sheet's top-left cell is cell 0 and is left blank, so image N is cell N
+                entry.xIndex = image % Columns;
+                entry.yIndex = image / Columns;
                 entries[e] = entry;
                 moved++;
                 break;
             }
+        }
+
+        // Every other picture of the large set (A1 to D9, 36 in all) points at the empty cell
+        for (int e = 0; e < entries.Length; e++) {
+            PegTileDataSet.TileIndexData entry = entries[e];
+            if (entry.textureIndex == sheet) continue;   // a picture of the sheet
+            string groupName = entry.propGroup.ToString();
+            if (groupName.Length != 9 || !groupName.StartsWith("PegTile") || "ABCD".IndexOf(groupName[7]) < 0 || !char.IsDigit(groupName[8])) continue;
+            entry.textureIndex = emptySheet; entry.xIndex = 0; entry.yIndex = 0;
+            entries[e] = entry;
+        }
+
+        // The large set this sheet borrows lists 36 pictures, and a flap flips through every one of them on its way round. Cut the copy's
+        // list to the sheet's own: pictures 1 to 15, then the blank one (B7), so a flap's round is 0 to 15 and blank and nothing else.
+        try {
+            var collections = copy.collections;
+            for (int c = 0; c < collections.Length; c++) {
+                PegTileSetCollection collection = collections[c];
+                if (collection.pegTileSet.ToString() != "PegTileSetLargeA") continue;
+                // pictures 1 to lastImage, then one more: the blank one (an empty cell, or B7's empty cell when the sheet is full)
+                var groups = new Il2CppStructArray<PropGroup>(lastImage + 1);
+                bool ok = true;
+                for (int n = 0; n <= lastImage; n++) {
+                    string groupName = SlotName(n);
+                    if (!Enum.TryParse(groupName, out PropGroup g)) { ok = false; break; }
+                    groups[n] = g;
+                }
+                if (!ok) break;
+                collection.propGroups = groups;
+                collections[c] = collection;
+                break;
+            }
+        } catch (Exception ex) {
+            BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] could not shorten the custom picture list for '{name}': {ex.GetType().Name}: {ex.Message}");
         }
 
         // The blank image has no entry of its own in the game's table. Give it one that points
@@ -501,6 +759,9 @@ public class PuzzleDisplay : MonoBehaviour {
             }
         }
 
+        customTablePointers.Add(copy.Pointer);
+        lastImages[copy.Pointer] = lastImage;
+        if (colour) colourTables.Add(copy.Pointer);
         customTables[key] = copy;
         return copy;
     }
@@ -533,13 +794,13 @@ public class PuzzleDisplay : MonoBehaviour {
     // Host only. Every flap goes blank (when the puzzle stops).
     internal void ShowBlank() {
         if (!PuzzleSDK.IsHost || copyDisplay != null) return;
-        foreach (Flap flap in flaps) flap.SetImage(0);
+        foreach (Flap flap in flaps) flap.ShowBlankFace();
     }
 
     // Host only. One flap (0 is the first) goes blank: there is no tile left for it. The others keep their picture.
     internal void ShowBlank(int flap) {
         if (!PuzzleSDK.IsHost || copyDisplay != null || flap < 0 || flap >= flaps.Length) return;
-        flaps[flap].SetImage(0);
+        flaps[flap].ShowBlankFace();
     }
 
     // The display this one finally follows (through other copying displays), or null: nothing to follow, or a loop
@@ -571,10 +832,12 @@ public class PuzzleDisplay : MonoBehaviour {
 
         internal int image;               // number of the image being shown (or flipped towards); 0 is blank
         internal PuzzleImageSet imageSet; // which of the game's image sets to show
-        private Texture2D customSheet;    // for imageSet = Custom: one square texture, 4 x 4 grid, top-left cell blank, then images 1 to 8
+        private int customGrid = 4;       // cells across and down of the custom sheet (4, 5 or 6)
+        private Texture2D customSheet;    // for the Custom sets: one square texture cut into a grid: image 0 is the top-left cell, then the images run across and down
         private int imageCount = -1;      // number of images in the set; -1 until counted
 
-        private int appliedImage = -1;    // the last image number actually sent to the game's display
+        private int appliedImage = -1;    // the last image number actually sent to the game's display (BlankImage: a Custom flap that is blank)
+        private bool blank;               // a Custom flap that was cleared: it uses the game's own table, whose blank picture is really blank
         private bool setApplied;          // has appliedSet been set yet
         private PuzzleImageSet appliedSet;
         private PegTileDataSet originalData;   // the game's own artwork table
@@ -594,7 +857,8 @@ public class PuzzleDisplay : MonoBehaviour {
         private void ShowStatic(int number) {
             try {
                 ApplyDataSet();
-                face.SetAndRefresh(PuzzleDisplay.GroupFor(imageSet, number));
+                if (number == BlankImage && IsCustom(imageSet) && Enum.TryParse(BlankGroupNameOf(customData), out PropGroup emptyGroup)) face.SetAndRefresh(emptyGroup);
+                else face.SetAndRefresh(PuzzleDisplay.GroupFor(imageSet, number));
             } catch (Exception ex) {
                 BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] '{Label}' could not show image {number}: {ex.GetType().Name}: {ex.Message}");
             }
@@ -610,7 +874,7 @@ public class PuzzleDisplay : MonoBehaviour {
             ApplyDataSet();
             if (glyph == null) return;   // a fixed frame has no set of its own: the picture is looked up when it is drawn
 
-            string setName = "PegTileSet" + (imageSet == PuzzleImageSet.Custom ? PuzzleImageSet.A : imageSet);   // a custom set borrows set A's slots
+            string setName = "PegTileSet" + (IsCustom(imageSet) ? (customSheet != null ? PuzzleImageSet.LargeA : PuzzleImageSet.A) : imageSet);   // a custom set borrows the large set's slots (a sheet-less one shows set A)
             PegTileSet before = glyph.tileSet;
             if (Enum.TryParse(setName, out PegTileSet chosen) && Enum.IsDefined(typeof(PegTileSet), chosen)) {
                 glyph.tileSet = chosen;
@@ -627,8 +891,8 @@ public class PuzzleDisplay : MonoBehaviour {
                     if (face == null) return;
                     if (originalData == null) originalData = face.pegTileDataSet;
                     PegTileDataSet tileWanted = originalData;
-                    if (imageSet == PuzzleImageSet.Custom && customSheet != null) {
-                        if (customData == null) customData = BuildCustomData(originalData, customSheet, owner.name);
+                    if (IsCustom(imageSet) && customSheet != null) {
+                        if (customData == null) customData = BuildCustomData(originalData, customSheet, owner.name, IsColour(imageSet), true, customGrid);
                         if (customData != null) tileWanted = customData;
                     }
                     if (tileWanted != null && (face.pegTileDataSet == null || face.pegTileDataSet.Pointer != tileWanted.Pointer)) face.pegTileDataSet = tileWanted;
@@ -637,11 +901,11 @@ public class PuzzleDisplay : MonoBehaviour {
                 if (originalData == null) originalData = glyph.pegTileDataSet;
 
                 PegTileDataSet wanted = originalData;
-                if (imageSet == PuzzleImageSet.Custom) {
+                if (IsCustom(imageSet)) {
                     if (customSheet == null) {
-                        log.LogWarning($"[PuzzleDisplay] '{Label}' is set to Custom but has no customSheet; showing set A.");
+                        log.LogWarning($"[PuzzleDisplay] '{Label}' is set to a Custom set but has no customSheet; showing set A.");
                     } else {
-                        if (customData == null) customData = BuildCustomData(originalData, customSheet, owner.name);
+                        if (customData == null) customData = BuildCustomData(originalData, customSheet, owner.name, IsColour(imageSet), false, customGrid);
                         if (customData != null) wanted = customData;
                     }
                 }
@@ -680,6 +944,7 @@ public class PuzzleDisplay : MonoBehaviour {
         // Notices when 'image' or 'imageSet' was changed directly and passes it on
         internal void Tick() {
             SyncImageSet();
+            KeepCustomTable();
             // A fixed frame has no flip to finish: draw its picture again now and then, in case the game's own scripts reset the tile
             if (glyph == null && appliedImage >= 0 && Time.time >= nextReapply) { nextReapply = Time.time + 1f; ShowStatic(appliedImage); }
 
@@ -689,11 +954,27 @@ public class PuzzleDisplay : MonoBehaviour {
             // Other players: the host's image arrives through OnHostImage; nothing to do here
             if (sync != null && sync.Ready && !SyncedValue.IsHost) return;
 
-            if (image != appliedImage) SetImage(image);
+            if (image != (blank ? 0 : appliedImage)) SetImage(image);
 
             // Host: send what is showing
             if (sync != null && sync.Ready && SyncedValue.IsHost && appliedImage >= 0) sync.Push(appliedImage);
             if (syncSet != null && syncSet.Ready && SyncedValue.IsHost) syncSet.Push((int)imageSet);
+        }
+
+        // The game's own flap code puts a face back on its normal table when it draws the blank picture (index 0), which showed image 0 of a
+        // Custom sheet as blank. Any face of a flap on a custom table that has lost the table is given it back and drawn again.
+        private void KeepCustomTable() {
+            if (glyph == null || customData == null || !IsCustom(imageSet)) return;
+            try {
+                foreach (PegTileRenderer f in new[] { glyph.upperFlapTop, glyph.upperFlapBottom, glyph.lowerFlapTop, glyph.lowerFlapBottom, glyph.rearFlapTop, glyph.rearFlapBottom }) {
+                    if (f == null || f.pegTileDataSet == null) continue;
+                    bool lost = f.pegTileDataSet.Pointer != customData.Pointer;
+                    if (lost) f.pegTileDataSet = customData;
+                    // The game's blank picture (index 0) is drawn off the sheet; the sheet's cell 0 is wanted instead
+                    if (f.propGroup.ToString() == "PegTileBlank") f.SetAndRefresh(GroupFor(imageSet, 0));
+                    else if (lost) f.Refresh();
+                }
+            } catch (Exception) { /* the next tick tries again */ }
         }
 
         // Counts the images the flap's set has
@@ -711,8 +992,8 @@ public class PuzzleDisplay : MonoBehaviour {
                 // ran past the last image
             }
             imageCount = count;
-            // A custom sheet has a blank top-left cell plus 8 images, so images run 0 to 8
-            if (imageSet == PuzzleImageSet.Custom && customData != null && imageCount > 9) imageCount = 9;
+            // A custom sheet is a 4 x 4 grid, so images run 0 to 15 (the large set the sheet borrows has more)
+            if (IsCustom(imageSet) && customData != null && imageCount > LastImageOf(customData) + 1) imageCount = LastImageOf(customData) + 1;
         }
 
         // Picks up a change to imageSet made after loading: passes it on to the game's display,
@@ -734,19 +1015,27 @@ public class PuzzleDisplay : MonoBehaviour {
             if (owner.copyDisplay != null && !mirroring) return;   // a copying display only shows what it follows
             if (!applyingFromHost && !mirroring && !PuzzleSDK.IsHost) return;   // other players: the host decides
             SyncImageSet();
-            if (number < 0 || (imageCount > 0 && number >= imageCount)) {
+            bool wantBlank = number == BlankImage && IsCustom(imageSet);
+            if (!wantBlank && (number < 0 || (imageCount > 0 && number >= imageCount))) {
                 BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] '{Label}': image {number} does not exist (valid: 0 to {imageCount - 1}).");
-                image = Mathf.Max(appliedImage, 0); // put the variable back to what is really showing
+                image = Mathf.Max(blank ? 0 : appliedImage, 0); // put the variable back to what is really showing
                 return;
             }
-            image = number;
+            blank = wantBlank;
+            image = wantBlank ? 0 : number;
             appliedImage = number;
             try {
-                if (glyph != null) glyph.SetAimIndex(number);
+                // Blank is the custom set's last picture (BlankIndexOf): the flap flips through the sheet's pictures to it, never through the game's
+                if (glyph != null) glyph.SetAimIndex(wantBlank ? BlankIndexOf(customData) : number);
                 else ShowStatic(number);
             } catch (Exception ex) {
                 BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] '{Label}' could not show image {number}: {ex.GetType().Name}: {ex.Message}");
             }
+        }
+
+        // Host only. Clears the flap. A Custom flap is made really blank (its image 0 is the sheet's top-left cell, so SetImage(0) is not blank).
+        internal void ShowBlankFace() {
+            SetImage(IsCustom(imageSet) ? BlankImage : 0);
         }
 
         // Host only. Switches to one of the game's own sets and flips to an image of it
@@ -761,9 +1050,9 @@ public class PuzzleDisplay : MonoBehaviour {
         // Host only. Shows this tile's picture (its image set, its number and, for Custom, its sheet).
         internal void ShowTile(PuzzlePegTile tile) {
             var set = (PuzzleImageSet)(int)tile.ImageSet;
-            if (set != imageSet || (set == PuzzleImageSet.Custom && !SameSheet(tile.CustomSheet))) {
+            if (set != imageSet || (IsCustom(set) && !SameSheet(tile.CustomSheet, tile.Grid))) {
                 imageSet = set;
-                if (set == PuzzleImageSet.Custom && tile.CustomSheet != null) { customSheet = tile.CustomSheet; customData = null; }
+                if (IsCustom(set) && tile.CustomSheet != null) { customSheet = tile.CustomSheet; customGrid = tile.Grid; customData = null; }
                 setApplied = false;   // SetImage passes the new set on to the game
             }
             SetImage(tile.Image);
@@ -775,10 +1064,10 @@ public class PuzzleDisplay : MonoBehaviour {
             Flap followed = source != null && index < source.flaps.Length ? source.flaps[index] : null;
             int wantImage = 0;
             if (followed != null) {
-                wantImage = followed.image;
-                if (followed.imageSet != imageSet || (followed.imageSet == PuzzleImageSet.Custom && !SameSheet(followed.customSheet))) {
+                wantImage = followed.blank ? BlankImage : followed.image;
+                if (followed.imageSet != imageSet || (IsCustom(followed.imageSet) && !SameSheet(followed.customSheet, followed.customGrid))) {
                     imageSet = followed.imageSet;
-                    if (imageSet == PuzzleImageSet.Custom && followed.customSheet != null) { customSheet = followed.customSheet; customData = null; }
+                    if (IsCustom(imageSet) && followed.customSheet != null) { customSheet = followed.customSheet; customGrid = followed.customGrid; customData = null; }
                     setApplied = false;
                 }
             }
@@ -787,19 +1076,20 @@ public class PuzzleDisplay : MonoBehaviour {
             try { SetImage(wantImage); } finally { mirroring = false; }
         }
 
-        private bool SameSheet(Texture2D sheet) {
-            return sheet == null || (customSheet != null && sheet.Pointer == customSheet.Pointer);
+        private bool SameSheet(Texture2D sheet, int grid) {
+            return sheet == null || (customSheet != null && sheet.Pointer == customSheet.Pointer && grid == customGrid);
         }
 
         // Other players: a Custom picture uses the sheet of the puzzle's tile that shows it
         private void AdoptCustomSheet(int img) {
-            if (imageSet != PuzzleImageSet.Custom) return;
+            if (!IsCustom(imageSet)) return;
             int myRoot = owner.transform.root.GetInstanceID();
             foreach (PuzzlePegTile tile in PuzzlePegTile.all) {
                 if (tile == null || tile.transform.root.GetInstanceID() != myRoot) continue;
-                if ((PuzzleImageSet)(int)tile.ImageSet != PuzzleImageSet.Custom || tile.Image != img || tile.CustomSheet == null) continue;
-                if (SameSheet(tile.CustomSheet)) return;
+                if (!IsCustom((PuzzleImageSet)(int)tile.ImageSet) || tile.Image != img || tile.CustomSheet == null) continue;
+                if (SameSheet(tile.CustomSheet, tile.Grid)) return;
                 customSheet = tile.CustomSheet;
+                customGrid = tile.Grid;
                 customData = null;
                 setApplied = false;
                 return;
@@ -812,6 +1102,62 @@ public class PuzzleDisplay : MonoBehaviour {
             if (appliedImage == value) return;
             applyingFromHost = true;
             try { SetImage(value); } finally { applyingFromHost = false; }
+        }
+    }
+}
+
+// A face keeps the tile shader whatever its table says: Refresh makes the face's own copy of the tile material and only copies the table's
+// material values onto it, so a colour table's Better Lit/Lit never reaches the face by itself. After every Refresh of a face that uses a
+// colour table, this puts Better Lit/Lit on the face's material and sets the picture's cell as the sheet's scale and offset (the tile shader
+// picks a cell with two vectors the game sets, _tiling and _offset; Better Lit/Lit has no such vectors). A face that goes back to a normal
+// table gets the tile shader back.
+[HarmonyLib.HarmonyPatch(typeof(PegTileRenderer), nameof(PegTileRenderer.Refresh))]
+internal static class PegTileColourPatch {
+    private static Shader lit;
+
+    private static void Postfix(PegTileRenderer __instance) {
+        if (PuzzleDisplay.customTablePointers.Count == 0) return;   // no custom sheet was ever made: nothing to do
+        try {
+            PegTileDataSet data = __instance.pegTileDataSet;
+            if (data == null) return;
+            Renderer renderer = __instance.targetRenderer;
+            if (renderer == null) return;
+            var materials = renderer.sharedMaterials;
+            int sub = __instance.targetSubmesh;
+            if (sub < 0 || sub >= materials.Length) return;
+            Material material = materials[sub];
+            if (material == null) return;
+            if (lit == null) lit = Shader.Find("Better Lit/Lit");
+            if (lit == null) return;
+
+            if (!PuzzleDisplay.colourTables.Contains(data.Pointer)) {
+                // A normal table: if this face was a colour one before, give it the tile shader back
+                if (material.shader != null && material.shader.Pointer == lit.Pointer && data.materialPerTextureIndex.Length > 0 && data.materialPerTextureIndex[0] != null)
+                    material.shader = data.materialPerTextureIndex[0].shader;
+                return;
+            }
+
+            if (material.shader == null || material.shader.Pointer != lit.Pointer) material.shader = lit;
+            // A hidden face (Invisible Ink View with the telescope off) shows the table's empty cell, which is the face's own colour
+            if (__instance.hidden && data.materialPerTextureIndex.Length > 0) {
+                Material emptyMaterial = data.materialPerTextureIndex[data.materialPerTextureIndex.Length - 1];
+                Texture emptyTexture = emptyMaterial != null ? emptyMaterial.GetTexture("_AlbedoMap") : null;
+                if (emptyTexture != null) {
+                    material.SetTexture("_AlbedoMap", emptyTexture);
+                    material.SetTextureScale("_AlbedoMap", Vector2.one);
+                    material.SetTextureOffset("_AlbedoMap", Vector2.zero);
+                    return;
+                }
+            }
+            Vector2 position = data.GetPosition(__instance.propGroup, out Vector2 tiling, out int textureIndex);
+            Material source = textureIndex >= 0 && textureIndex < data.materialPerTextureIndex.Length ? data.materialPerTextureIndex[textureIndex] : null;
+            if (source != null) material.SetTexture("_AlbedoMap", source.GetTexture("_AlbedoMap"));   // (every time: a hidden face had the empty cell)
+            // The game's tiling is the number of cells across; the new shader's scale is the size of one cell
+            material.SetTextureScale("_AlbedoMap", new Vector2(tiling.x >= 1f ? 1f / tiling.x : tiling.x, tiling.y >= 1f ? 1f / tiling.y : tiling.y));
+            material.SetTextureOffset("_AlbedoMap", position);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", 0f);
+        } catch (Exception ex) {
+            BigPuzzleSDK.Plugin.log.LogWarning($"[PuzzleDisplay] could not set a colour sheet's cell: {ex.GetType().Name}: {ex.Message}");
         }
     }
 }

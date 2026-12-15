@@ -8,7 +8,11 @@ using System.Collections.Generic;
 namespace BigPuzzleSDK {
 
 // The game's image sets.
-public enum PuzzleImageSet { A, B, C, D, Scout, Circle, Pontiff, Camo, LargeA, Custom }
+public enum PuzzleImageSet {
+    A, B, C, D, Scout, Circle, Pontiff, Camo, LargeA,
+    [UnityEngine.InspectorName("Custom Black and White")] Custom4x4,
+    [UnityEngine.InspectorName("Custom Color")] Custom4x4Color
+}
 
 // How many flaps the display has (the game's 1-, 2-, 3- and 5-slot frames)
 internal enum PuzzleDisplaySize { One, Two, Three, Five, StaticOne, StaticFour, StaticFive }
