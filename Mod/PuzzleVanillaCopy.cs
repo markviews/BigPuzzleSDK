@@ -2659,7 +2659,8 @@ public class PuzzleFireworkLauncher : PuzzleVanillaCopy {
             foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<Transform>(), true))
                 if (c != null && c.name == "FlareParticleSystem") { own = c.transform; break; }
             if (own == null) { log.LogWarning($"[PuzzleFireworkLauncher] '{name}': the launcher's particle system wasn't found, so Color does nothing."); return; }
-            Recolour(own.gameObject, color);
+            Recolour(own.gameObject, color, false);
+            TintGlow(copy, color);
             return;
         }
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<PeckEffectParticleNetworked>(), true)) {
@@ -2674,7 +2675,7 @@ public class PuzzleFireworkLauncher : PuzzleVanillaCopy {
                 ownFlare.transform.position = source.transform.position;
                 ownFlare.transform.rotation = source.transform.rotation;
                 effect.targetParticleSystem = ownFlare.GetComponent<ParticleSystem>();
-                Recolour(ownFlare, color);
+                Recolour(ownFlare, color, true);
                 RepointTransforms(copy, source.transform, ownFlare.transform);
                 RepointBehaviours(copy, source.transform, ownFlare.transform, name);
             } catch (Exception ex) {
@@ -2699,7 +2700,7 @@ public class PuzzleFireworkLauncher : PuzzleVanillaCopy {
                 made.transform.position = source.transform.position;
                 made.transform.rotation = source.transform.rotation;
                 effect.targetParticleSystem = made.GetComponent<ParticleSystem>();
-                Recolour(made, colour);
+                Recolour(made, colour, true);
                 RepointTransforms(copy, source.transform, made.transform);
                 RepointBehaviours(copy, source.transform, made.transform, owner);
             } catch (Exception ex) {
@@ -2749,20 +2750,45 @@ public class PuzzleFireworkLauncher : PuzzleVanillaCopy {
     // Every particle system starts in the colour (keeping its own transparency); lights take the
     // colour too. (The game's interop doesn't include the colour-over-lifetime module, so a fade
     // the effect has of its own still tints the colour.)
-    private static void Recolour(GameObject go, Color color) {
+    private static void Recolour(GameObject go, Color color, bool flare) {
         foreach (Component c in go.GetComponentsInChildren(Il2CppType.Of<ParticleSystem>(), true)) {
             ParticleSystem ps = c != null ? c.TryCast<ParticleSystem>() : null;
             if (ps == null) continue;
+            if (flare && ps.gameObject != go && !ps.name.Contains("Smoke")) continue;
             try {
                 var main = ps.main;
                 float alpha = 1f;
                 try { alpha = main.startColor.color.a; } catch (Exception) { }
+                if (float.IsNaN(alpha) || alpha < 0.01f || alpha > 1f) alpha = 1f; // fix invalid alpha
                 main.startColor = new ParticleSystem.MinMaxGradient(new Color(color.r, color.g, color.b, alpha));
             } catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleFireworkLauncher] start colour: {ex.GetType().Name}: {ex.Message}"); }
         }
         foreach (Component c in go.GetComponentsInChildren(Il2CppType.Of<Light>(), true)) {
             Light light = c != null ? c.TryCast<Light>() : null;
             if (light != null) light.color = new Color(color.r, color.g, color.b, 1f);
+        }
+    }
+
+    // The glint, ring and sparks are coloured by _EmissionColor, not the start colour
+    private static void TintGlow(GameObject copy, Color color) {
+        foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<PropertyBlockHelper>(), true)) {
+            PropertyBlockHelper h = c != null ? c.TryCast<PropertyBlockHelper>() : null;
+            if (h == null) continue;
+            string n = h.gameObject.name;
+            if (n != "SparkParticleSystem" && n != "HangingSpark") continue;
+            try {
+                var cols = h.colorSettings;
+                bool changed = false;
+                for (int i = 0; cols != null && i < cols.Count; i++) {
+                    ColorSetting cs = cols[i];
+                    if (cs.propertyName != "_EmissionColor") continue;
+                    float v = Mathf.Max(cs.color.r, Mathf.Max(cs.color.g, cs.color.b));
+                    if (v < 0.01f) v = 1f;
+                    cs.color = new Color(color.r * v, color.g * v, color.b * v, cs.color.a);
+                    cols[i] = cs; changed = true;
+                }
+                if (changed) h.Refresh();
+            } catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleFireworkLauncher] glow colour: {ex.GetType().Name}: {ex.Message}"); }
         }
     }
 
