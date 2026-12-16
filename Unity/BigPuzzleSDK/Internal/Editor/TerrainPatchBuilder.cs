@@ -85,14 +85,19 @@ internal static class TerrainPatchBuilder {
             foreach (Terrain t in UnityEngine.Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (t != null && t.gameObject.name.StartsWith(ViewPrefix, StringComparison.Ordinal) && !names.Contains(t.gameObject.name)) UnityEngine.Object.DestroyImmediate(t.gameObject);
             if (patches.Length == 0) return;
+            bool reread = false;
             if (!TerrainPatchGame.Loaded && !TerrainPatchGame.Restore()) {
                 // Reading the game takes a while: do it on its own, once per editor session, with a progress bar
-                if (askedToLoad || SessionState.GetBool("BigPuzzleSDK.TerrainLoadTried", false)) return;
+                if (askedToLoad || SessionState.GetBool("BigPuzzleSDK.TerrainLoadTried2", false)) return;
                 askedToLoad = true;
-                SessionState.SetBool("BigPuzzleSDK.TerrainLoadTried", true);
+                SessionState.SetBool("BigPuzzleSDK.TerrainLoadTried2", true);
                 if (!TerrainPatchGame.Load(true)) return;
+                reread = true;
             }
-            foreach (PuzzleTerrainPatch p in patches) if (ViewOf(p) == null) Build(p);
+            foreach (PuzzleTerrainPatch p in patches) {
+                if (ViewOf(p) == null) Build(p);
+                else if (reread) Rebuild(p);    // the view still holds the old ground layers
+            }
         } catch (Exception ex) {
             Debug.LogWarning("[Terrain Patch] " + ex);
         }

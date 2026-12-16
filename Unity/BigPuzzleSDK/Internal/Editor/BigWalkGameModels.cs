@@ -342,8 +342,8 @@ public static class BigWalkGameModels {
     }
 
     // The game's own GPU data (e.g. DXT5) is loaded as is; Unity decodes it
-    internal static Texture2D ToUnity(RippedTexture r) {
-        var tex = new Texture2D(r.width, r.height, (TextureFormat)r.format, Math.Max(1, r.mipCount), false) {
+    internal static Texture2D ToUnity(RippedTexture r, bool linear = false) {
+        var tex = new Texture2D(r.width, r.height, (TextureFormat)r.format, Math.Max(1, r.mipCount), linear) {
             name = "BigWalk " + r.name, hideFlags = HideFlags.HideAndDontSave,
             wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear,
         };

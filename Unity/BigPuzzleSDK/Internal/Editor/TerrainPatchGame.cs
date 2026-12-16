@@ -23,6 +23,46 @@ internal static class TerrainPatchGame {
     };
     private const int TerrainLayerClass = 1953259897, MaterialClass = 21;
     private const string LayerPrefix = "BigWalk Ground: ", PlantPrefix = "BigWalk Plant: ";
+    private const string LayerVersion = " v6";    // layers kept from an older version of the code are read again
+
+    // The game tints some layers when it draws them (not saved in its files). Rough multipliers from a photo of the game next to the preview:
+    // compared layer by layer against the game (the picture's colours, not its lighting).
+    private static readonly Dictionary<string, Color> GameTint = new Dictionary<string, Color> {
+        { "00_SandWet", new Color(0.93f, 0.85f, 0.73f, 1f) },
+        { "01_SandDry", new Color(0.98f, 0.91f, 0.77f, 1f) },
+        { "02_Woodland", new Color(0.94f, 0.90f, 0.83f, 1f) },
+        { "03_GraniteCracked", new Color(0.88f, 0.86f, 0.81f, 1f) },
+        { "04_GraniteSand", new Color(0.85f, 0.83f, 0.77f, 1f) },
+        { "05_Grassland", new Color(0.97f, 0.96f, 0.87f, 1f) },
+        { "06_Heathland", new Color(0.80f, 0.77f, 0.72f, 1f) },
+        { "07_Moss", new Color(0.53f, 0.65f, 0.70f, 1f) },
+        { "08_RainforestWarm", new Color(0.91f, 0.85f, 0.74f, 1f) },
+        { "09_WetlandGrass", new Color(0.75f, 0.79f, 0.72f, 1f) },
+        { "10_Gravel", new Color(0.99f, 0.93f, 0.85f, 1f) },
+        { "11_Mud", new Color(0.80f, 0.84f, 0.86f, 1f) },
+    };
+
+    // A copy of the picture multiplied by the tint (the terrain shader in URP ignores a layer's own colour remap), with the alpha cleared:
+    // the game's pictures keep other data there, and the terrain shader can read it as smoothness (a glossy ground)
+    private static Texture2D Tinted(Texture2D src, Color tint) {
+        var rt = RenderTexture.GetTemporary(src.width, src.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        RenderTexture previous = RenderTexture.active;
+        try {
+            Graphics.Blit(src, rt);
+            RenderTexture.active = rt;
+            var read = new Texture2D(src.width, src.height, TextureFormat.RGBA32, true, false) { name = src.name + " (tinted)", hideFlags = HideFlags.HideAndDontSave, wrapMode = TextureWrapMode.Repeat };
+            read.ReadPixels(new Rect(0, 0, src.width, src.height), 0, 0);
+            Color32[] px = read.GetPixels32();
+            for (int i = 0; i < px.Length; i++)
+                px[i] = new Color32((byte)Mathf.Min(255, px[i].r * tint.r), (byte)Mathf.Min(255, px[i].g * tint.g), (byte)Mathf.Min(255, px[i].b * tint.b), 0);
+            read.SetPixels32(px);
+            read.Apply(true, true);
+            return read;
+        } finally {
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(rt);
+        }
+    }
 
     // [0] is "keep the game's ground" (a plain stand-in picture); [1..12] are the game's layers
     internal static TerrainLayer[] Layers;
@@ -53,6 +93,7 @@ internal static class TerrainPatchGame {
         var mats = new Material[PlantCount];
         foreach (TerrainLayer l in Resources.FindObjectsOfTypeAll<TerrainLayer>()) {
             if (l == null || l.name == null || !l.name.StartsWith(LayerPrefix, StringComparison.Ordinal)) continue;
+            if (!l.name.EndsWith(LayerVersion, StringComparison.Ordinal)) continue;
             if (int.TryParse(IndexOf(l.name, LayerPrefix), out int i) && i >= 0 && i < 13) layers[i] = l;
         }
         foreach (GameObject g in Resources.FindObjectsOfTypeAll<GameObject>()) {
@@ -125,15 +166,18 @@ internal static class TerrainPatchGame {
         foreach (List<AssetEntry> list in assets.textures.Values) foreach (AssetEntry e in list) textures[e.file.name + "#" + e.pathId] = e;
 
         var layers = new TerrainLayer[13];
-        layers[0] = new TerrainLayer { name = LayerPrefix + "0 Keep the game's ground", diffuseTexture = KeepPicture(), tileSize = new Vector2(4f, 4f), hideFlags = HideFlags.HideAndDontSave };
+        layers[0] = new TerrainLayer { name = LayerPrefix + "0 Keep the game's ground" + LayerVersion, diffuseTexture = KeepPicture(), tileSize = new Vector2(4f, 4f), smoothness = 0f, metallic = 0f, hideFlags = HideFlags.HideAndDontSave };
         TreeNode tree = TreeNode.Parse(WorldLayouts.TerrainLayer);
         for (int i = 0; i < LayerObjectNames.Length; i++) {
-            var layer = new TerrainLayer { name = LayerPrefix + (i + 1) + " " + LayerTitles[i], hideFlags = HideFlags.HideAndDontSave, tileSize = new Vector2(6f, 6f) };
+            var layer = new TerrainLayer { name = LayerPrefix + (i + 1) + " " + LayerTitles[i] + LayerVersion, hideFlags = HideFlags.HideAndDontSave, tileSize = new Vector2(6f, 6f), smoothness = 0f, metallic = 0f };
             if (found.TryGetValue(LayerObjectNames[i], out var obj)) {
                 try {
                     byte[] raw = obj.Key.ReadObject(obj.Value.byteStart, obj.Value.byteSize);
                     var d = (Dictionary<string, object>)TreeReader.Read(tree, new DataReader(raw, obj.Key.bigEndian));
                     layer.diffuseTexture = PictureOf(assets, textures, obj.Key, d, "m_DiffuseTexture", false);
+                    layer.normalMapTexture = PictureOf(assets, textures, obj.Key, d, "m_NormalMapTexture", true);
+                    if (d.TryGetValue("m_NormalScale", out object ns)) layer.normalScale = Convert.ToSingle(ns);
+                    if (i < 2) layer.normalScale *= 2f;    // the sand's ripples are much fainter here than in the game
                     if (d.TryGetValue("m_TileSize", out object ts) && ts is Dictionary<string, object> tsd) {
                         float x = Convert.ToSingle(tsd["x"]);
                         if (x > 0.5f && x < 20f) layer.tileSize = new Vector2(x, x);    // the game's 500 m "sizes" belong to its own shader; those layers keep 6 m
@@ -141,6 +185,8 @@ internal static class TerrainPatchGame {
                 } catch (Exception ex) { Debug.LogWarning("[Terrain Patch] Could not read ground layer " + LayerObjectNames[i] + ": " + ex.Message); }
             }
             if (layer.diffuseTexture == null) layer.diffuseTexture = KeepPicture();
+            if (!GameTint.TryGetValue(LayerObjectNames[i], out Color tint)) tint = Color.white;
+            try { layer.diffuseTexture = Tinted(layer.diffuseTexture, tint); } catch (Exception ex) { Debug.LogWarning("[Terrain Patch] Could not read the picture of " + LayerObjectNames[i] + ": " + ex.Message); }
             layers[i + 1] = layer;
         }
         Layers = layers;
@@ -165,24 +211,24 @@ internal static class TerrainPatchGame {
     // The picture a PPtr field points to, as a Unity texture
     private static Texture2D PictureOf(GameAssets assets, Dictionary<string, AssetEntry> textures, SerializedFile from, Dictionary<string, object> d, string field, bool linear) {
         if (!d.TryGetValue(field, out object p) || !(p is Dictionary<string, object> ptr)) return null;
-        return PictureOfPtr(assets, textures, from, ptr);
+        return PictureOfPtr(assets, textures, from, ptr, linear);
     }
 
     private static readonly Dictionary<string, Texture2D> pictureCache = new Dictionary<string, Texture2D>();
 
-    private static Texture2D PictureOfPtr(GameAssets assets, Dictionary<string, AssetEntry> textures, SerializedFile from, Dictionary<string, object> ptr) {
+    private static Texture2D PictureOfPtr(GameAssets assets, Dictionary<string, AssetEntry> textures, SerializedFile from, Dictionary<string, object> ptr, bool linear = false) {
         long id = Convert.ToInt64(ptr["m_PathID"]);
         if (id == 0) return null;
         int fileId = (int)Convert.ToInt64(ptr["m_FileID"]);
         string fileName = fileId == 0 ? from.name : (fileId - 1 < from.externals.Count ? Path.GetFileName(from.externals[fileId - 1]) : null);
         if (fileName == null) return null;
-        string key = fileName + "#" + id;
+        string key = fileName + "#" + id + (linear ? "L" : "");
         if (pictureCache.TryGetValue(key, out Texture2D cached) && cached != null) return cached;
         if (!textures.TryGetValue(key, out AssetEntry e)) return null;
         try {
             RippedTexture r = TextureReader.Read(e);
             if (r.data == null || r.data.Length == 0 || r.width <= 0 || r.height <= 0) return null;
-            Texture2D tex = BigWalkGameModels.ToUnity(r);
+            Texture2D tex = BigWalkGameModels.ToUnity(r, linear);
             tex.wrapMode = TextureWrapMode.Repeat;
             pictureCache[key] = tex;
             return tex;
