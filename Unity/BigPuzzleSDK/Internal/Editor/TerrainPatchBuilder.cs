@@ -88,9 +88,9 @@ internal static class TerrainPatchBuilder {
             bool reread = false;
             if (!TerrainPatchGame.Loaded && !TerrainPatchGame.Restore()) {
                 // Reading the game takes a while: do it on its own, once per editor session, with a progress bar
-                if (askedToLoad || SessionState.GetBool("BigPuzzleSDK.TerrainLoadTried2", false)) return;
+                if (askedToLoad || SessionState.GetBool("BigPuzzleSDK.TerrainLoadTried" + TerrainPatchGame.LayerVersion, false)) return;
                 askedToLoad = true;
-                SessionState.SetBool("BigPuzzleSDK.TerrainLoadTried2", true);
+                SessionState.SetBool("BigPuzzleSDK.TerrainLoadTried" + TerrainPatchGame.LayerVersion, true);
                 if (!TerrainPatchGame.Load(true)) return;
                 reread = true;
             }
