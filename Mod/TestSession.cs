@@ -112,10 +112,20 @@ internal static class TestSession {
             if (Time.unscaledTime - stepSince > MenuTimeout) Fail($"the {current.name} did not show within {MenuTimeout:0} s");
             return;
         }
+        // Hosting before the EOS login finishes leaves the P2P socket dead: nobody can join
+        if (step == Steps.Length - 1 && !EosConnected()) {
+            if (Time.unscaledTime - stepSince > MenuTimeout) Fail($"EOS did not connect within {MenuTimeout:0} s");
+            return;
+        }
         current.run(menu);
         lastStepFrame = Time.frameCount;
         stepSince = Time.unscaledTime;
         step++;
+    }
+
+    private static bool EosConnected() {
+        EOSProjectManager eos = EOSProjectManager.Instance;
+        return eos != null && eos.IsConnected;
     }
 
     // The "PuzzleSDK Test" save, made the first time
