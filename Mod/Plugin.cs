@@ -27,7 +27,7 @@ using static PropertyBlockHelper;
 namespace BigPuzzleSDK {
     [BepInPlugin("markviews.BigPuzzleSDK", "Big Puzzle SDK", Version)]
     public class Plugin : BasePlugin {
-        internal const string Version = "0.1.16";
+        internal const string Version = SdkVersion.Current;
 
         internal static ManualLogSource log;
 
@@ -2357,25 +2357,12 @@ namespace BigPuzzleSDK {
             }
             packs.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
 
-            ChooseTower();
-            packs.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
 
             CleanCache();
             Plugin.log.LogInfo($"[Puzzle] Read {packs.Count} puzzle pack(s) in {stopwatch.Elapsed.TotalMilliseconds:F0} ms");
             if (!reportedDev && HasDevPuzzles) {
                 reportedDev = true;
                 Plugin.log.LogInfo("[Puzzle] Creator tools on (a puzzle is in the BigPuzzleSDK folder): Host > PUZZLE SDK starts a test session. Ctrl+F1 teleports to it, Ctrl+F2 reloads, Ctrl+F3 clears the saved puzzle data and reloads, Ctrl+F4 spawns a test player, F1 to F4 take control of body 1 to 4.");
-            }
-        }
-
-        // ---- The gourd tower: exactly one ----
-        // Installed packs with Puzzle Type = Tower: only one is loaded (the first by id), with a warning if there are
-        // more. With none installed there is no tower.
-        private static void ChooseTower() {
-            var towers = packs.FindAll(p => TypeOf(p) == PuzzleType.Tower);
-            for (int i = 1; i < towers.Count; i++) {
-                Plugin.log.LogWarning($"[Puzzle] Only one gourd tower can be loaded: using '{towers[0].name}' ({towers[0].path}), skipping '{towers[i].name}' ({towers[i].path}).");
-                packs.Remove(towers[i]);
             }
         }
 

@@ -13,7 +13,7 @@ public class PuzzleMapMarker : MonoBehaviour {
     private const string SpareTemplatePath = "LandmarksNonChallenge/MapRoom/Positioner/Map-Relief/MonumentMapFlag Overflow/GourdMapFlag";
     private const string CopyName = "VanillaMapMarker";
 
-    // Set in the Inspector: shown only once the gourd is turned in
+    // Set in the Inspector: shown once the puzzle is won
     internal GameObject miniature;
     internal float miniatureSize;   // editor only: used by the Generate Miniature button
 
@@ -54,7 +54,7 @@ public class PuzzleMapMarker : MonoBehaviour {
         locked.SetActive(state == 0);
         loose.SetActive(state == 1);
         stashed.SetActive(state == 2);
-        if (miniature != null) miniature.SetActive(state == 2);
+        if (miniature != null) miniature.SetActive(state != 0);
     }
 
     // Called by the loader while the puzzle is still inactive

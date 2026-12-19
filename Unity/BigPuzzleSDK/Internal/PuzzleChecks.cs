@@ -9,6 +9,8 @@ namespace BigPuzzleSDK {
 // Problems with how SDK components are set up. Shown as warnings in each component's Inspector,
 // and listed (with a choice to export anyway) when a puzzle is exported.
 internal static class PuzzleChecks {
+    // Set by the editor assembly: extra controls at the bottom of the PuzzleSDK Inspector
+    internal static System.Action<PuzzleSDK> ExtraInspector;
     internal struct Issue {
         public string message;
         public Object context;   // the object to select in the Console
@@ -225,7 +227,7 @@ internal static class PuzzleChecks {
         return list;
     }
 
-    // A Puzzle rewards one gourd (one vice or one box, one pillow) in each lobby size; a Tower holds gourds (10+ plinths).
+    // A Puzzle rewards one gourd (one vice or one box, one pillow) in each lobby size; a Tower holds gourds (1+ plinths).
     // The counts leave out what a PuzzleHider switches off in that size, so a puzzle can hold one version per lobby size.
     private static void CheckPuzzleType(PuzzleSDK sdk, List<string> list) {
         SerializedProperty type = new SerializedObject(sdk).FindProperty("puzzleType");
@@ -258,7 +260,7 @@ internal static class PuzzleChecks {
                 SerializedProperty sz = new SerializedObject(gp).FindProperty("size");
                 plinths += PuzzleGourdPlinth.SlotsFor(sz != null && sz.propertyType == SerializedPropertyType.Enum ? (PuzzleGourdPlinthSize)sz.enumValueIndex : PuzzleGourdPlinthSize.One);
             }
-            if (plinths < 10) list.Add($"Puzzle Type is Tower, so it needs at least 10 gourd plinth slots (it has {plinths}).");
+            if (plinths < 1) list.Add("Puzzle Type is Tower, so it needs at least one gourd plinth.");
         }
     }
 
@@ -627,7 +629,12 @@ internal class PuzzleComponentEditor : Editor {
     }
 }
 
-[CustomEditor(typeof(PuzzleSDK))] internal class PuzzleSDKEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleSDK))] internal class PuzzleSDKEditor : PuzzleComponentEditor {
+    public override void OnInspectorGUI() {
+        base.OnInspectorGUI();
+        if (PuzzleChecks.ExtraInspector != null) { EditorGUILayout.Space(); PuzzleChecks.ExtraInspector((PuzzleSDK)target); }
+    }
+}
 [CustomEditor(typeof(PuzzleStartSwitch))] internal class PuzzleStartSwitchEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleLiveSignal))] internal class PuzzleLiveSignalEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleVanillaObject))] internal class PuzzleVanillaObjectEditor : PuzzleComponentEditor { }

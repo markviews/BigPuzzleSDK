@@ -71,15 +71,8 @@ public partial class PuzzleExporterWindow
         tsPackage = EditorGUILayout.TextField(new GUIContent("Package name *",
             "Letters, numbers and underscores only (an underscore shows as a space on Thunderstore). Part of the package's permanent address."), tsPackage);
 
-        EditorGUILayout.BeginHorizontal();
         tsVersion = EditorGUILayout.TextField(new GUIContent("Version number *",
             "Major.Minor.Patch, like 1.0.0. Thunderstore never accepts the same version twice, so raise it for every upload."), tsVersion);
-        if (GUILayout.Button(new GUIContent("+1", "Raise the last number (1.0.0 becomes 1.0.1)"), GUILayout.Width(32)))
-        {
-            tsVersion = TsBumpPatch(tsVersion);
-            GUI.FocusControl(null);
-        }
-        EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.LabelField(new GUIContent($"Description * ({tsDescription.Length}/{MaxDescriptionLength})",
             "One or two sentences, shown in Thunderstore's package list."));
@@ -96,6 +89,7 @@ public partial class PuzzleExporterWindow
         DrawTsImage();
         EditorGUILayout.Space();
 
+        DrawWarnings(TsSelected(), true);
         List<string> problems = TsProblems();
         foreach (string problem in problems) EditorGUILayout.HelpBox(problem, MessageType.Warning);
 
@@ -114,27 +108,27 @@ public partial class PuzzleExporterWindow
     private void DrawTsReadme()
     {
         EditorGUILayout.BeginHorizontal();
-        EditorGUILayout.PrefixLabel(new GUIContent("README (optional)",
-            "The package's page on Thunderstore, a Markdown file. Without one, a README is written for you from the description."));
         bool has = !string.IsNullOrEmpty(tsReadmePath);
-        string text = !has ? "None: written from the description" : Path.GetFileName(tsReadmePath);
-        EditorGUILayout.LabelField(new GUIContent(text, has ? tsReadmePath : ""), has && !File.Exists(tsReadmePath) ? EditorStyles.boldLabel : EditorStyles.label);
         if (GUILayout.Button("Choose...", GUILayout.Width(70)))
         {
             string start = has && File.Exists(tsReadmePath) ? Path.GetDirectoryName(tsReadmePath) : "";
             string picked = EditorUtility.OpenFilePanel("README.md", start, "md");
             if (!string.IsNullOrEmpty(picked)) { tsReadmePath = picked; TsSave(); }
         }
-        if (has && GUILayout.Button("Clear", GUILayout.Width(50))) { tsReadmePath = ""; TsSave(); }
+        GUILayout.Label(new GUIContent("README (optional)",
+            "The package's page on Thunderstore, a Markdown file. Without one, a README is written for you from the description."), GUILayout.ExpandWidth(false));
+        if (has)
+        {
+            GUILayout.Label(new GUIContent(Path.GetFileName(tsReadmePath), tsReadmePath), File.Exists(tsReadmePath) ? EditorStyles.label : EditorStyles.boldLabel);
+            if (GUILayout.Button("Clear", GUILayout.Width(50))) { tsReadmePath = ""; TsSave(); }
+        }
+        else GUILayout.FlexibleSpace();
         EditorGUILayout.EndHorizontal();
     }
 
     private void DrawTsPuzzleList()
     {
-        EditorGUILayout.BeginHorizontal();
         GUILayout.Label("Puzzles in the package *", EditorStyles.boldLabel);
-        if (GUILayout.Button("Refresh", GUILayout.Width(64))) RefreshDevPuzzles();
-        EditorGUILayout.EndHorizontal();
 
         if (devPuzzles.Count == 0)
         {
@@ -205,7 +199,7 @@ public partial class PuzzleExporterWindow
         TsSave();
         List<BigPuzzleSDK.PuzzleSDK> chosen = TsSelected();
         if (chosen.Count == 0) return;
-        if (!TsConfirmChecks(chosen)) return;
+        LogChecks(chosen);
 
         string folder = EditorPrefs.GetString(PrefSaveFolder, "");
         if (string.IsNullOrEmpty(folder) || !Directory.Exists(folder)) folder = "";
@@ -219,28 +213,6 @@ public partial class PuzzleExporterWindow
         statusClearAt = 0;
         Repaint();
         EditorApplication.delayCall += () => { TsBuild(chosen, zipPath); Repaint(); };
-    }
-
-    // The setup checks of every ticked puzzle in one dialog. True = nothing found, or export anyway.
-    private bool TsConfirmChecks(List<BigPuzzleSDK.PuzzleSDK> chosen)
-    {
-        var lines = new List<string>();
-        int count = 0;
-        foreach (BigPuzzleSDK.PuzzleSDK p in chosen)
-        {
-            foreach (BigPuzzleSDK.PuzzleChecks.Issue issue in BigPuzzleSDK.PuzzleChecks.ForPuzzle(p))
-            {
-                Debug.LogWarning("[PuzzleExporter] " + issue.message, issue.context);
-                count++;
-                if (lines.Count < 8) lines.Add("• " + p.gameObject.name + ": " + issue.message);
-            }
-        }
-        if (count == 0) return true;
-        if (count > lines.Count) lines.Add($"…and {count - lines.Count} more (see the Console).");
-        return EditorUtility.DisplayDialog("Export for Thunderstore",
-            $"{count} warning(s):\n\n" + string.Join("\n", lines) +
-            "\n\nThey're also in the Console: click one to select the object.",
-            "Export anyway", "Cancel");
     }
 
     private void TsBuild(List<BigPuzzleSDK.PuzzleSDK> chosen, string zipPath)
@@ -338,13 +310,6 @@ public partial class PuzzleExporterWindow
         string unique = name;
         for (int n = 2; !used.Add(unique); n++) unique = name + "_" + n;
         return unique;
-    }
-
-    private static string TsBumpPatch(string version)
-    {
-        Match m = Regex.Match(version ?? "", @"^(\d+)\.(\d+)\.(\d+)$");
-        if (!m.Success) return "1.0.0";
-        return m.Groups[1].Value + "." + m.Groups[2].Value + "." + (int.Parse(m.Groups[3].Value) + 1);
     }
 
     // ------------------------------------------------------------------

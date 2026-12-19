@@ -130,10 +130,7 @@ public partial class PuzzleExporterWindow : EditorWindow
     {
         if (devPuzzles == null || devPuzzles.Exists(p => p == null)) RefreshDevPuzzles();
 
-        EditorGUILayout.BeginHorizontal();
         GUILayout.Label("Puzzles to export", EditorStyles.boldLabel);
-        if (GUILayout.Button("Refresh", GUILayout.Width(64))) RefreshDevPuzzles();
-        EditorGUILayout.EndHorizontal();
 
         if (devPuzzles.Count == 0)
         {
@@ -154,26 +151,24 @@ public partial class PuzzleExporterWindow : EditorWindow
 
         List<BigPuzzleSDK.PuzzleSDK> chosen = DevSelected();
         EditorGUILayout.Space();
+        DrawWarnings(chosen);
         bool wasEnabled = GUI.enabled;
         GUI.enabled = wasEnabled && chosen.Count > 0;
         string label = chosen.Count == 1 ? "Export 1 puzzle to .puzzlepack" : $"Export {chosen.Count} puzzles to .puzzlepack";
         if (GUILayout.Button(label, GUILayout.Height(30)))
         {
-            // Setup problems: listed in the Console (click one to select the object) and in a dialog
-            if (ConfirmChecks(chosen))
+            LogChecks(chosen);
+            // Show "Saving..." first, then export on the next editor tick so it is drawn
+            status = "Saving...";
+            statusClearAt = 0;
+            Repaint();
+            EditorApplication.delayCall += () =>
             {
-                // Show "Saving..." first, then export on the next editor tick so it is drawn
-                status = "Saving...";
-                statusClearAt = 0;
+                string folder = AskExportFolder();
+                if (folder == null) status = "";
+                else ExportSelected(chosen, folder);
                 Repaint();
-                EditorApplication.delayCall += () =>
-                {
-                    string folder = AskExportFolder();
-                    if (folder == null) status = "";
-                    else ExportSelected(chosen, folder);
-                    Repaint();
-                };
-            }
+            };
         }
         GUI.enabled = wasEnabled;
         if (!string.IsNullOrEmpty(status)) EditorGUILayout.LabelField(status, EditorStyles.boldLabel);
@@ -199,27 +194,121 @@ public partial class PuzzleExporterWindow : EditorWindow
         }
     }
 
-    // Runs the SDK's setup checks on every puzzle in the list, in one dialog.
-    // True = nothing found, or the creator chose to export anyway.
-    private bool ConfirmChecks(List<BigPuzzleSDK.PuzzleSDK> chosen)
+    // Setup warnings of the ticked puzzles, listed above the export button. They never block an export.
+    private List<BigPuzzleSDK.PuzzleChecks.Issue> warnings = new List<BigPuzzleSDK.PuzzleChecks.Issue>();
+    private double warningsAt = -10;
+    private string warningsKey = "";
+    private Vector2 warningsScroll;
+
+    private void OnInspectorUpdate() { if (EditorApplication.timeSinceStartup - warningsAt > 1.0) Repaint(); }
+
+    private bool warningsOpen;
+
+    // foldable: the puzzle warnings sit in a foldout (the version error stays visible)
+    private void DrawWarnings(List<BigPuzzleSDK.PuzzleSDK> chosen, bool foldable = false)
     {
-        var lines = new List<string>();
-        int count = 0;
-        foreach (BigPuzzleSDK.PuzzleSDK p in chosen)
+        string key = string.Join("|", chosen.ConvertAll(p => p != null ? p.GetInstanceID().ToString() : ""));
+        if (key != warningsKey || EditorApplication.timeSinceStartup - warningsAt > 1.0)
         {
-            foreach (BigPuzzleSDK.PuzzleChecks.Issue issue in BigPuzzleSDK.PuzzleChecks.ForPuzzle(p))
-            {
-                Debug.LogWarning("[PuzzleExporter] " + issue.message, issue.context);
-                count++;
-                if (lines.Count < 8) lines.Add("• " + (chosen.Count > 1 ? p.gameObject.name + ": " : "") + issue.message);
-            }
+            warningsKey = key;
+            warningsAt = EditorApplication.timeSinceStartup;
+            versionProblem = VersionMismatch();
+            warnings = new List<BigPuzzleSDK.PuzzleChecks.Issue>();
+            foreach (BigPuzzleSDK.PuzzleSDK p in chosen)
+                if (p != null) warnings.AddRange(BigPuzzleSDK.PuzzleChecks.ForPuzzle(p));
         }
-        if (count == 0) return true;
-        if (count > lines.Count) lines.Add($"…and {count - lines.Count} more (see the Console).");
-        return EditorUtility.DisplayDialog("Export Puzzle",
-            $"{count} warning(s):\n\n" + string.Join("\n", lines) +
-            "\n\nThey're also in the Console: click one to select the object.",
-            "Export anyway", "Cancel");
+        int total = warnings.Count + (versionProblem != null ? 1 : 0);
+        if (chosen.Count == 0 && total == 0) return;
+        string title = total == 0 ? "No warnings" : total == 1 ? "1 warning" : total + " warnings";
+        if (total == 0) { GUILayout.Label(title, EditorStyles.boldLabel); return; }
+        bool open = true;
+        if (foldable)
+        {
+            warningsOpen = EditorGUILayout.Foldout(warningsOpen, title, true, EditorStyles.foldoutHeader);
+            open = warningsOpen;
+        }
+        else GUILayout.Label(title, EditorStyles.boldLabel);
+        if (versionProblem != null && !open)
+        {
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.HelpBox(versionProblem, MessageType.Error);
+            if (GUILayout.Button("Fix", GUILayout.Width(52), GUILayout.Height(38))) Application.OpenURL(ReleasesUrl);
+            EditorGUILayout.EndHorizontal();
+        }
+        if (!open) return;
+        warningsScroll = EditorGUILayout.BeginScrollView(warningsScroll, GUILayout.MaxHeight(150));
+        if (versionProblem != null)
+        {
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.HelpBox(versionProblem, MessageType.Error);
+            if (GUILayout.Button("Fix", GUILayout.Width(52), GUILayout.Height(38))) Application.OpenURL(ReleasesUrl);
+            EditorGUILayout.EndHorizontal();
+        }
+        foreach (BigPuzzleSDK.PuzzleChecks.Issue issue in warnings)
+        {
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.HelpBox(issue.message, MessageType.Warning);
+            if (issue.context != null && GUILayout.Button("Select", GUILayout.Width(52), GUILayout.Height(38)))
+            {
+                Selection.activeObject = issue.context;
+                EditorGUIUtility.PingObject(issue.context);
+            }
+            EditorGUILayout.EndHorizontal();
+        }
+        EditorGUILayout.EndScrollView();
+        EditorGUILayout.Space();
+    }
+
+    // The SDK in Unity against the mod in the game: null when they match or the mod can't be found
+    private const string ReleasesUrl = "https://github.com/markviews/BigPuzzleSDK/releases";
+    private string versionProblem;
+
+    private static string VersionMismatch()
+    {
+        try
+        {
+            string dll = FindModDll();
+            if (dll == null) return null;
+            System.Version mod = System.Reflection.AssemblyName.GetAssemblyName(dll).Version;
+            System.Version sdk = new System.Version(BigPuzzleSDK.SdkVersion.Current);
+            if (mod.Major == sdk.Major && mod.Minor == sdk.Minor && mod.Build == sdk.Build) return null;
+            string modText = mod.Major == 1 && mod.Minor == 0 && mod.Build == 0 ? "(an older version)" : mod.Major + "." + mod.Minor + "." + mod.Build;
+            return "Unity SDK Version " + sdk.Major + "." + sdk.Minor + "." + sdk.Build + " does not match Mod " + modText;
+        }
+        catch (System.Exception) { return null; }
+    }
+
+    // BigPuzzleSDK.dll in the BepInEx plugins folder: the one the export folder is in, else the game's own
+    private static string FindModDll()
+    {
+        var plugins = new List<string>();
+        string folder = EditorPrefs.GetString(ExportFolderKey, "");
+        for (DirectoryInfo d = string.IsNullOrEmpty(folder) ? null : new DirectoryInfo(folder); d != null; d = d.Parent)
+            if (d.Name.Equals("plugins", System.StringComparison.OrdinalIgnoreCase) && d.Parent != null
+                && d.Parent.Name.Equals("BepInEx", System.StringComparison.OrdinalIgnoreCase)) { plugins.Add(d.FullName); break; }
+        string data = BigPuzzleSDK.GameAssets.BigWalkGameModels.Resolve(BigPuzzleSDK.GameAssets.BigWalkGameModels.SavedOrDefaultPath());
+        if (data != null)
+        {
+            string game = Path.GetDirectoryName(Path.GetDirectoryName(data));
+            if (game != null) plugins.Add(Path.Combine(game, "BepInEx", "plugins"));
+        }
+        foreach (string dir in plugins)
+        {
+            if (!Directory.Exists(dir)) continue;
+            string[] found = Directory.GetFiles(dir, "BigPuzzleSDK.dll", SearchOption.AllDirectories);
+            if (found.Length == 0) continue;
+            System.Array.Sort(found, (a, b) => File.GetLastWriteTimeUtc(b).CompareTo(File.GetLastWriteTimeUtc(a)));
+            return found[0];
+        }
+        return null;
+    }
+
+    // Warnings go to the Console too (click one to select the object)
+    private static void LogChecks(List<BigPuzzleSDK.PuzzleSDK> chosen)
+    {
+        foreach (BigPuzzleSDK.PuzzleSDK p in chosen)
+            foreach (BigPuzzleSDK.PuzzleChecks.Issue issue in BigPuzzleSDK.PuzzleChecks.ForPuzzle(p))
+                Debug.LogWarning("[PuzzleExporter] " + issue.message, issue.context);
     }
 
     private string status = "";

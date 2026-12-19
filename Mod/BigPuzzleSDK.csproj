@@ -6,6 +6,9 @@
     <Description>Editor mod for hot reloading puzzles</Description>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <LangVersion>latest</LangVersion>
+    <!-- The version comes from SdkVersion.cs, so the mod DLL carries the same number as the Unity package -->
+    <SdkVersionText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\Unity\BigPuzzleSDK\Internal\SdkVersion.cs'))</SdkVersionText>
+    <Version>$([System.Text.RegularExpressions.Regex]::Replace('$(SdkVersionText)', '.*Current = "([^"]+)".*', '$1', System.Text.RegularExpressions.RegexOptions.Singleline))</Version>
     <!-- Where the game's generated BepInEx\interop folder is. The Steam default is tried first; if it
          isn't there, the newest r2modman / Thunderstore app profile is used (see ResolveBigWalkInterop
          below). Set it yourself with -p:BigWalkInterop=... if neither fits. -->
@@ -67,6 +70,7 @@
   <ItemGroup>
     <Compile Include="..\Unity\BigPuzzleSDK\Internal\GameMaterialLooks.cs" Link="Shared\GameMaterialLooks.cs" />
     <Compile Include="..\Unity\BigPuzzleSDK\Internal\GlassFrames.cs" Link="Shared\GlassFrames.cs" />
+    <Compile Include="..\Unity\BigPuzzleSDK\Internal\SdkVersion.cs" Link="Shared\SdkVersion.cs" />
   </ItemGroup>
 
   <!-- Copy the built mod to the appropriate BepInEx plugins folder using `dotnet build <SLN_FILE> -c Deploy` -->

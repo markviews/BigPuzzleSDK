@@ -97,7 +97,7 @@ namespace BigPuzzleSDK {
             public const string PinName = "GourdPin";
             public const string ButtonedStateName = "flapIsButtonedSystem";
             public const string OpenStateName = "flapIsOpenSystem";
-            public static readonly string[] RemovedComponents = { "PeckEffectGourdMap", "PropHomeSetter", "PropHomeBlock" };
+            public static readonly string[] RemovedComponents = { "PeckEffectGourdMap", "PropHomeSetter" };
         }
 
         // ---- GourdVice ----

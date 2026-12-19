@@ -250,13 +250,13 @@ public partial class PuzzleVanillaItem {
     }
 
     // Host: a gourd that was already taken goes straight into a plinth's slot (the tower)
-    internal bool ParcelPlaceGourdIn(PuzzleGourdPlinth plinth) {
-        PropHome home = plinth != null ? plinth.Home : null;
+    internal bool ParcelPlaceGourdIn(PuzzleGourdPlinth plinth, int slot = 0) {
+        PropHome home = plinth != null ? plinth.HomeAt(slot) : null;
         if (home == null || !ParcelTakeOut()) return false;
         parcelGourdTaken = true;
         try {
             Prop gourdProp = parcelGourd.GetComponent<Prop>();
-            plinth.MarkFilled();   // before pinning, so the plinth doesn't fire onGourdPlaced
+            plinth.MarkFilledAt(slot);   // before pinning, so the plinth doesn't fire onGourdPlaced
             parcelGourd.transform.position = home.transform.position;
             parcelGourd.transform.rotation = home.transform.rotation;
             gourdProp.ServerSetPinned(home);

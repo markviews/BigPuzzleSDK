@@ -16,6 +16,7 @@ public class SavedPuzzle {
     public string name { get; set; }    // the puzzle's name, to make the file readable (not used to match)
     public bool won { get; set; }
     public string gourd { get; set; }   // "held", "tower" or "lost": won puzzles with a vice, or a box puzzle whose gourd has been held
+    public string slot { get; set; }    // for "tower": the tower's puzzle id and the plinth's number in it, "<id>:<n>"
     public Dictionary<string, string> items { get; set; }   // Grabbable Items that save: "name [id]" -> "held"
     public Dictionary<string, string> texts { get; set; }   // Spare Signs a player wrote on: "name [id]" -> the text
     public Dictionary<string, string> switches { get; set; }   // Switches: where each is in the hierarchy -> "on" or "off"
@@ -41,7 +42,7 @@ public class PuzzleSaveData {
 //   won   -> IsWon is true, the vice is open and empty, nothing fires (default puzzle state)
 //   held  -> the gourd is at the spawn area (held in hands or in a backpack when saved)
 //   lost  -> the gourd is on its puzzle's pillow (no pillow: the vice releases it as on a win)
-//   tower -> the gourd fills the tower's next plinth; when there are none left, the spawn area
+//   tower -> the gourd goes back to the exact plinth it was in (else the next free one); when there are none left, the spawn area
 //
 // Switches and Start Switches with Saves On Reload ticked save "on" or "off" and start that way (otherwise they start off).
 // A saved-on Start Switch that toggles the puzzle state starts the puzzle again. A switch
@@ -180,8 +181,8 @@ internal static class PuzzleSave {
     // Step 2, a moment later (the gourds can be woken, the tower has its plinths): the gourds
     internal static void ApplyGourds() {
         if (!NetworkServer.active || !applied || entries == null) return;
-        List<PuzzleGourdPlinth> slots = TowerSlots();
-        int nextSlot = 0, placed = 0, won = 0;
+        var picker = new SlotPicker(TowerSlots(), entries);
+        int placed = 0, won = 0;
         foreach (PuzzleSDK sdk in LoadedPuzzles()) {
             if (!entries.TryGetValue(sdk.packId, out SavedPuzzle saved) || saved == null || !saved.won) continue;
             won++;
@@ -189,9 +190,10 @@ internal static class PuzzleSave {
             if (vice == null || vice.Gourd == null) continue;
             string where = GourdOf(saved);
             bool ok;
-            if (where == Tower && nextSlot >= slots.Count)
-                Plugin.log.LogInfo($"[Save] '{sdk.transform.root.name}': its gourd was in the tower, but {TowerReport(slots.Count, nextSlot)}; it goes to the spawn area");
-            if (where == Tower && nextSlot < slots.Count) ok = vice.PlaceGourdIn(slots[nextSlot++]);
+            TowerSlot plinth = where == Tower ? picker.Take(saved) : null;
+            if (where == Tower && plinth == null)
+                Plugin.log.LogInfo($"[Save] '{sdk.transform.root.name}': its gourd was in the tower, but {TowerReport(picker.Count, picker.Used)}; it goes to the spawn area");
+            if (plinth != null) ok = vice.PlaceGourdIn(plinth.plinth, plinth.index);
             else if (where == Tower || where == Held) ok = vice.PlaceGourdAt(SpawnSpot());
             else {
                 PuzzlePillow pillow = PillowOf(sdk);
@@ -207,11 +209,12 @@ internal static class PuzzleSave {
             PuzzleBox box = PuzzleBox.HolderOf(sdk.transform.root);
             if (box == null || box.Gourd == null) continue;
             string where = null;
+            TowerSlot boxPlinth = null;
             if (entries.TryGetValue(sdk.packId, out SavedPuzzle boxSaved) && boxSaved != null && !string.IsNullOrEmpty(boxSaved.gourd))
                 where = GourdOf(boxSaved);
             bool ok;
             if (where == null) ok = box.PlaceInBox();
-            else if (where == Tower && nextSlot < slots.Count) ok = box.PlaceGourdIn(slots[nextSlot++]);
+            else if (where == Tower && (boxPlinth = picker.Take(boxSaved)) != null) ok = box.PlaceGourdIn(boxPlinth.plinth, boxPlinth.index);
             else if (where == Tower || where == Held) ok = box.PlaceGourdAt(SpawnSpot());
             else {
                 PuzzlePillow pillow = PillowOf(sdk);
@@ -230,7 +233,8 @@ internal static class PuzzleSave {
             if (parcel == null || parcel.ParcelGourd == null || string.IsNullOrEmpty(parcelSaved.gourd)) continue;
             string where = GourdOf(parcelSaved);
             bool ok;
-            if (where == Tower && nextSlot < slots.Count) ok = parcel.ParcelPlaceGourdIn(slots[nextSlot++]);
+            TowerSlot parcelPlinth = where == Tower ? picker.Take(parcelSaved) : null;
+            if (parcelPlinth != null) ok = parcel.ParcelPlaceGourdIn(parcelPlinth.plinth, parcelPlinth.index);
             else if (where == Tower || where == Held) ok = parcel.ParcelPlaceGourdAt(SpawnSpot());
             else {
                 PuzzlePillow pillow = PillowOf(sdk);
@@ -435,13 +439,13 @@ internal static class PuzzleSave {
             var saved = new SavedPuzzle { name = sdk.transform.root.name, won = sdk.IsWon };
             if (sdk.IsWon) {
                 PuzzleGourdVice vice = ViceOf(sdk);
-                if (vice != null) saved.gourd = WhereIs(vice.Gourd);
+                if (vice != null) { saved.gourd = WhereIs(vice.Gourd); saved.slot = SlotOf(vice.Gourd, saved.gourd); }
             }
             // A gourd in a box: only saved once someone has held it (no entry = still in the box)
             PuzzleBox box = PuzzleBox.HolderOf(sdk.transform.root);
-            if (box != null && box.GourdTaken) saved.gourd = WhereIs(box.Gourd);
+            if (box != null && box.GourdTaken) { saved.gourd = WhereIs(box.Gourd); saved.slot = SlotOf(box.Gourd, saved.gourd); }
             PuzzleVanillaItem parcel = PuzzleVanillaItem.ParcelHolderOf(sdk.transform.root);
-            if (parcel != null && parcel.ParcelGourdTaken) saved.gourd = WhereIs(parcel.ParcelGourd);
+            if (parcel != null && parcel.ParcelGourdTaken) { saved.gourd = WhereIs(parcel.ParcelGourd); saved.slot = SlotOf(parcel.ParcelGourd, saved.gourd); }
             if (sdk.IsWon && (box != null || parcel != null) && string.IsNullOrEmpty(saved.gourd)) saved.gourd = Lost;
             int root = sdk.transform.root.GetInstanceID();
             foreach (ISavedHeld item in SavedHeldItems()) {
@@ -500,7 +504,7 @@ internal static class PuzzleSave {
             if (home == null) return Lost;
             if (home.parentCharacter != null || home.isInventory) return Held;   // a backpack or pocket
             foreach (PuzzleGourdPlinth plinth in PuzzleGourdPlinth.all) {
-                if (plinth == null || plinth.Home == null || plinth.Home.Pointer != home.Pointer) continue;
+                if (plinth == null || plinth.SlotOfHome(home) < 0) continue;
                 PuzzleSDK owner = plinth.GetComponentInParent<PuzzleSDK>();
                 if (owner != null && owner.puzzleType == PuzzleType.Tower) return Tower;
             }
@@ -508,6 +512,78 @@ internal static class PuzzleSave {
             Plugin.log.LogWarning($"[Save] could not tell where a gourd is: {ex.GetType().Name}: {ex.Message}");
         }
         return Lost;
+    }
+
+    // One gourd slot of a tower: a single plinth has slot 0, a 4, 5 or 6 slot tower has several
+    private sealed class TowerSlot {
+        internal PuzzleGourdPlinth plinth;
+        internal int index;
+    }
+
+    // "<tower id>:<plinth number>.<slot number>"; a saved value without ".<slot>" is slot 0
+    private static string SlotKey(string packId, int plinthNumber, int slot) { return packId + ":" + plinthNumber + "." + slot; }
+    private static string Normal(string key) { return key.IndexOf('.') >= 0 ? key : key + ".0"; }
+
+    // The slot a tower gourd sits in: its tower's puzzle id, the plinth's number among that tower's plinths, the slot in it
+    private static string SlotOf(GameObject gourd, string where) {
+        if (where != Tower || gourd == null) return null;
+        try {
+            PropHome home = gourd.GetComponent<Prop>().currentHome;
+            foreach (PuzzleGourdPlinth plinth in PuzzleGourdPlinth.all) {
+                int slot = plinth == null ? -1 : plinth.SlotOfHome(home);
+                if (slot < 0) continue;
+                PuzzleSDK owner = plinth.GetComponentInParent<PuzzleSDK>();
+                if (owner == null || owner.puzzleType != PuzzleType.Tower) continue;
+                int n = 0;
+                foreach (PuzzleGourdPlinth p in owner.GetComponentsInChildren<PuzzleGourdPlinth>(true)) {
+                    if (p.GetInstanceID() == plinth.GetInstanceID()) return SlotKey(owner.packId, n, slot);
+                    n++;
+                }
+            }
+        } catch (Exception) { }
+        return null;
+    }
+
+    // Hands out slots: the exact one a gourd was saved in if it is still free, else the next free one in order
+    private sealed class SlotPicker {
+        private readonly Dictionary<string, TowerSlot> exact = new Dictionary<string, TowerSlot>();
+        private readonly HashSet<string> reserved = new HashSet<string>();
+        private readonly List<TowerSlot> free;
+        private int next;
+        internal int Count => free.Count;
+        internal int Used => next;
+
+        internal SlotPicker(List<TowerSlot> free, Dictionary<string, SavedPuzzle> entries) {
+            this.free = free;
+            foreach (PuzzleSDK tower in PuzzleSDK.all.ToArray()) {
+                if (tower == null || tower.puzzleType != PuzzleType.Tower || !tower.gameObject.activeInHierarchy) continue;
+                int n = 0;
+                foreach (PuzzleGourdPlinth p in tower.GetComponentsInChildren<PuzzleGourdPlinth>(true)) {
+                    for (int i = 0; p != null && i < p.HomeCount; i++)
+                        if (p.SlotFree(i)) exact[SlotKey(tower.packId, n, i)] = new TowerSlot { plinth = p, index = i };
+                    n++;
+                }
+            }
+            foreach (SavedPuzzle saved in entries.Values)
+                if (saved != null && saved.gourd == Tower && saved.slot != null && exact.ContainsKey(Normal(saved.slot)))
+                    reserved.Add(Normal(saved.slot));
+        }
+
+        internal TowerSlot Take(SavedPuzzle saved) {
+            if (saved != null && saved.slot != null && exact.TryGetValue(Normal(saved.slot), out TowerSlot slot)) {
+                exact.Remove(Normal(saved.slot));
+                reserved.Remove(Normal(saved.slot));
+                return slot;
+            }
+            while (next < free.Count && IsReserved(free[next])) next++;
+            return next < free.Count ? free[next++] : null;
+        }
+
+        private bool IsReserved(TowerSlot slot) {
+            foreach (string key in reserved)
+                if (exact.TryGetValue(key, out TowerSlot s) && s.plinth == slot.plinth && s.index == slot.index) return true;
+            return false;
+        }
     }
 
     private static string GourdOf(SavedPuzzle saved) {
@@ -539,17 +615,16 @@ internal static class PuzzleSave {
         return $"the tower has no free plinth ({used} of {slots} in use filled; tower plinths {plinths}, modded puzzles of type Puzzle {puzzles})";
     }
 
-    // The loaded tower's plinths in fill order
-    private static List<PuzzleGourdPlinth> TowerSlots() {
-        // The tower's plinths in the order they sit in the hierarchy
+    // The loaded towers' free slots in fill order: tower by tower, plinth by plinth in hierarchy order
+    private static List<TowerSlot> TowerSlots() {
+        var list = new List<TowerSlot>();
         foreach (PuzzleSDK sdk in PuzzleSDK.all) {
             if (sdk == null || sdk.puzzleType != PuzzleType.Tower || !sdk.gameObject.activeInHierarchy) continue;
-            var list = new List<PuzzleGourdPlinth>();
             foreach (PuzzleGourdPlinth p in sdk.GetComponentsInChildren<PuzzleGourdPlinth>(false))
-                if (p != null && !p.HasGourd) list.Add(p);
-            return list;
+                for (int i = 0; p != null && i < p.HomeCount; i++)
+                    if (p.SlotFree(i)) list.Add(new TowerSlot { plinth = p, index = i });
         }
-        return new List<PuzzleGourdPlinth>();
+        return list;
     }
 
     // Where held gourds come back: the game's own spawn spot for items, else beside the host

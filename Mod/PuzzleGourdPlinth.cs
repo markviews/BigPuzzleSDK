@@ -173,6 +173,11 @@ public class PuzzleGourdPlinth : MonoBehaviour {
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<Component>(), true))
             if (c != null && Array.IndexOf(RemovedComponents, c.GetIl2CppType().Name) >= 0) doomed.Add(c);
         foreach (Component c in doomed) UnityEngine.Object.DestroyImmediate(c);
+        // The block stays (the plinth's placement sound reads it) but no longer drives the game's own "full" state
+        foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<PropHomeBlock>(), true)) {
+            PropHomeBlock block = c != null ? c.TryCast<PropHomeBlock>() : null;
+            if (block != null) block.isFullDirectControlSystem = null;
+        }
 
         // The game switches off renderers of far-away objects; the copy inherits that
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<Renderer>(), true)) {
@@ -367,7 +372,23 @@ public class PuzzleGourdPlinth : MonoBehaviour {
 
     // The gourd slot, and marking it filled without onGourdPlaced (a save putting a gourd back)
     internal PropHome Home => home;
-    internal void MarkFilled() { hasGourd = true; if (filled.Count > 0) filled[0] = true; }
+    internal void MarkFilled() { MarkFilledAt(0); }
+
+    // A tower's slots (numbered from 0 here): its gourd homes, and marking one filled without onGourdPlaced
+    internal int HomeCount => homes.Count;
+    internal PropHome HomeAt(int slot) { return slot >= 0 && slot < homes.Count ? homes[slot] : null; }
+    internal int SlotOfHome(PropHome h) {
+        if (h == null) return -1;
+        for (int i = 0; i < homes.Count; i++) if (homes[i] != null && homes[i].Pointer == h.Pointer) return i;
+        return -1;
+    }
+    internal bool SlotFree(int slot) { return slot >= 0 && slot < filled.Count && !filled[slot]; }
+    internal void MarkFilledAt(int slot) {
+        if (slot >= 0 && slot < filled.Count) filled[slot] = true;
+        bool all = filled.Count > 0;
+        foreach (bool b in filled) if (!b) all = false;
+        if (all) hasGourd = true;
+    }
 
     private void OnDestroy() { all.Remove(this); }
 }

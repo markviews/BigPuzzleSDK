@@ -8,7 +8,7 @@ namespace BigPuzzleSDK.GameAssets {
 
 public class SetupWindow : EditorWindow {
     private string path;
-    private bool importingModels, importingMap;
+    private bool importingModels;
 
     [MenuItem("Tools/Big Puzzle SDK/Setup", false, 1)]
     public static void Open() {
@@ -25,7 +25,7 @@ public class SetupWindow : EditorWindow {
         EditorGUILayout.Space();
         GUILayout.Label("Import models", EditorStyles.boldLabel);
         EditorGUILayout.LabelField(
-            "Shows the game's models in editor. They're read from your own copy of Big Walk and are not exported with your puzzles.",
+            "Shows the game's models in editor and builds a reference copy of its world to place puzzles against. They're read from your own copy of Big Walk and are not exported with your puzzles.",
             EditorStyles.wordWrappedMiniLabel);
         EditorGUILayout.Space();
 
@@ -51,24 +51,17 @@ public class SetupWindow : EditorWindow {
                     try {
                         DoImport();
                         if (BigWalkGameModels.Ready) ObjectPrefabs.Generate();   // the Objects folders (names only: the models are never saved)
-                        if (BigWalkGameModels.Ready) BigWalkMapImporter.AutoImportFirstTime();      // the map comes along with the models, the first time only
+                        if (BigWalkGameModels.Ready) BigWalkMapImporter.Import(path);                  // the reference map is rebuilt along with the models
                         if (BigWalkGameModels.Ready) ImportTerrain();                               // the ground textures, plants and heights of the Terrain tools
                     }
                     finally { importingModels = false; Repaint(); }
                 };   // delayed so "Importing..." is drawn first
             }
         }
-        using (new EditorGUI.DisabledScope(importingMap)) {
-            if (GUILayout.Button(new GUIContent(importingMap ? "Importing..." : "Import Map", "Builds a reference copy of Big Walk's whole world (terrain and objects) in the scene, to place puzzles against. Not saved with the scene; never exported."), GUILayout.Height(30))) {
-                string mapPath = path;
-                importingMap = true;
-                Repaint();
-                EditorApplication.delayCall += () => {
-                    try { BigWalkMapImporter.Import(mapPath); }
-                    finally { importingMap = false; Repaint(); }
-                };   // delayed so "Importing..." is drawn first
-            }
-        }
+
+        EditorGUILayout.Space(14);
+        GUILayout.Label("New objects", EditorStyles.boldLabel);
+        AutoAddToPuzzle.DrawSetup();
 
         EditorGUILayout.Space(14);
         GUILayout.Label("Setup scripts folder", EditorStyles.boldLabel);

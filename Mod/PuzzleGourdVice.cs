@@ -675,15 +675,15 @@ namespace BigPuzzleSDK {
         }
 
         // Host: wakes the gourd straight into a plinth's slot (the tower)
-        internal bool PlaceGourdIn(PuzzleGourdPlinth plinth) {
-            PropHome home = plinth != null ? plinth.Home : null;
+        internal bool PlaceGourdIn(PuzzleGourdPlinth plinth, int slot = 0) {
+            PropHome home = plinth != null ? plinth.HomeAt(slot) : null;
             if (home == null || !NetworkServer.active || realGourd == null || realGourd.activeSelf) return false;
             launched = true;
             if (!SpawnRealGourd(home.transform.position, home.transform.rotation, false)) return false;
             followUntil = 0f;   // pinned: nothing to stream
             try {
                 Prop prop = realGourd.GetComponent<Prop>();
-                plinth.MarkFilled();   // before pinning, so the plinth doesn't fire onGourdPlaced
+                plinth.MarkFilledAt(slot);   // before pinning, so the plinth doesn't fire onGourdPlaced
                 prop.ServerSetPinned(home);
                 return true;
             } catch (Exception ex) {

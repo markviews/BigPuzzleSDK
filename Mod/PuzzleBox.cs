@@ -297,7 +297,6 @@ public class PuzzleBox : MonoBehaviour {
     private bool holdsGourd;     // this box is the puzzle's gourd holder
     private bool gourdTaken;     // host: someone has held the gourd (once true, always true)
     private bool holdGourd; private Vector3 holdPos; private Quaternion holdRot;
-    private float watchFrom; private Vector3 watchPos; private bool watchLogged;
     private bool gourdPlaced;    // host: the gourd has been spawned (in the box or from a save)
 
     internal bool HoldsGourd => holdsGourd;
@@ -379,10 +378,6 @@ public class PuzzleBox : MonoBehaviour {
                 } catch (Exception) { }
             }
         }
-        if (watchFrom > 0f && !watchLogged && Time.time - watchFrom > 8f) {
-            watchLogged = true;
-            Plugin.log.LogInfo($"[PuzzleBox] '{name}': 8 s after being placed the gourd is {(realGourd.transform.position - watchPos).magnitude:F2} m from where it was put");
-        }
         // Host: held once means taken for good
         if (!gourdTaken && realGourd.activeSelf && PuzzleSave.WhereIs(realGourd) != PuzzleSave.Lost) gourdTaken = true;
     }
@@ -400,14 +395,14 @@ public class PuzzleBox : MonoBehaviour {
     }
 
     // Host: wakes a gourd that was already taken, straight into a plinth's slot (the tower)
-    internal bool PlaceGourdIn(PuzzleGourdPlinth plinth) {
-        PropHome home = plinth != null ? plinth.Home : null;
+    internal bool PlaceGourdIn(PuzzleGourdPlinth plinth, int slot = 0) {
+        PropHome home = plinth != null ? plinth.HomeAt(slot) : null;
         if (home == null) return false;
         gourdTaken = true;
         if (!Spawn(home.transform.position, home.transform.rotation, true)) return false;
         try {
             Prop prop = realGourd.GetComponent<Prop>();
-            plinth.MarkFilled();   // before pinning, so the plinth doesn't fire onGourdPlaced
+            plinth.MarkFilledAt(slot);   // before pinning, so the plinth doesn't fire onGourdPlaced
             prop.ServerSetPinned(home);
             return true;
         } catch (Exception ex) {
@@ -444,9 +439,7 @@ public class PuzzleBox : MonoBehaviour {
                 try { Rigidbody body = gourd.GetComponent<Rigidbody>(); if (body != null) { if (!body.isKinematic) { body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; } body.isKinematic = true; } } catch (Exception) { }
             }
             gourdPlaced = true;
-            watchFrom = Time.time; watchPos = gourd.transform.position;
             holdGourd = !free; holdPos = position; holdRot = rotation;   // kept in place while the box is shut (see UpdateGourd)
-            Plugin.log.LogInfo($"[PuzzleBox] '{name}': gourd placed at {gourd.transform.position} (free: {free}, kinematic: {(gourd.GetComponent<Rigidbody>() != null && gourd.GetComponent<Rigidbody>().isKinematic)})");
             return true;
         } catch (Exception ex) {
             Plugin.log.LogWarning($"[PuzzleBox] '{name}' could not wake its gourd: {ex.GetType().Name}: {ex.Message}");
