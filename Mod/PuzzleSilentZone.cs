@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Il2CppInterop.Runtime;
 using UnityEngine;
 
@@ -18,6 +19,8 @@ public class PuzzleSilentZone : PuzzleVanillaCopy {
 
     private TrackedPeckState state;
     private const int OffValue = 0, OnValue = 1;   // the game's own state labels: 0 off, 1 on, 2 animating (switching on)
+    private SpeechlessZone speechZone;
+    private static readonly List<PuzzleSilentZone> zones = new List<PuzzleSilentZone>();
 
     // Read-only for scripts
     public float OuterRadius => outerRadius;
@@ -34,6 +37,7 @@ public class PuzzleSilentZone : PuzzleVanillaCopy {
             foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<SpeechlessZone>(), true)) {
                 SpeechlessZone zone = c != null ? c.TryCast<SpeechlessZone>() : null;
                 if (zone == null) continue;
+                if (speechZone == null) { speechZone = zone; zones.Add(this); }
                 zone.outerRadius = outer;
                 zone.innerRadius = inner;
                 // The distorting camera effect is the game's post-processing, which it skips for players standing in a "no visuals" zone.
@@ -83,6 +87,29 @@ public class PuzzleSilentZone : PuzzleVanillaCopy {
         }
     }
 
+    // The game gives each player one zone: entering a second one replaces the first, and leaving that one then
+    // leaves the player in none, even though they are still inside the first. So after a player enters or leaves
+    // one of our zones, they are put in the deepest of our zones they are inside (see SilentZoneSettlePatch).
+    internal static void Settle(SpeechlessZone changedZone, PlayerCharacter pc) {
+        zones.RemoveAll(z => z == null);
+        if (!zones.Exists(z => z.speechZone.Pointer == changedZone.Pointer)) return;   // not one of ours
+        PlayerSpeechless speech = pc != null ? pc.speechless : null;
+        if (speech == null) return;
+        SpeechlessZone current = speech.speechlessZone;
+        if (current != null && !zones.Exists(z => z.speechZone.Pointer == current.Pointer)) return;   // one of the game's own zones: leave it
+        SpeechlessZone deepest = null;
+        float best = 0f;
+        foreach (PuzzleSilentZone z in zones) {
+            if (!z.speechZone.isActiveAndEnabled || !z.IsOn) continue;
+            float d = Vector3.Distance(z.speechZone.transform.position, pc.transform.position);
+            float depth = d >= z.speechZone.outerRadius ? 0f : d <= z.speechZone.innerRadius ? 1f
+                : (z.speechZone.outerRadius - d) / (z.speechZone.outerRadius - z.speechZone.innerRadius);
+            if (depth > best) { best = depth; deepest = z.speechZone; }
+        }
+        if (deepest != null && (current == null || deepest.Pointer != current.Pointer)) speech.speechlessZone = deepest;
+        speech.isInNoVisualZone = deepest != null;   // the game turns this off when any zone is left, even while still inside another
+    }
+
     // Host: players inside go quiet and the colours change (the bell rings in)
     public void TurnOn() { Set(OnValue); }
 
@@ -95,6 +122,19 @@ public class PuzzleSilentZone : PuzzleVanillaCopy {
         if (!PuzzleSDK.IsHost || state == null) return;
         try { state.SetState(value); }
         catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleSilentZone] '{name}': could not switch: {ex.GetType().Name}: {ex.Message}"); }
+    }
+}
+
+// After the game's enter and exit handlers, including the ones that switch the camera effect on and off
+[HarmonyLib.HarmonyPatch]
+internal static class SilentZoneSettlePatch {
+    private static IEnumerable<System.Reflection.MethodBase> TargetMethods() {
+        foreach (string n in new[] { "OnEnter", "OnExit", "OnEnterNoVisualZone", "OnExitNoVisualZone" })
+            yield return HarmonyLib.AccessTools.Method(typeof(SpeechlessZone), n);
+    }
+
+    private static void Postfix(SpeechlessZone __instance, PlayerCharacter playerCharacter) {
+        try { PuzzleSilentZone.Settle(__instance, playerCharacter); } catch (Exception) { }
     }
 }
 

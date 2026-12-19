@@ -1,3 +1,3 @@
 namespace BigPuzzleSDK {
-internal static class SdkVersion { internal const string Current = "0.1.16"; }
+internal static class SdkVersion { internal const string Current = "0.1.17"; }
 }
