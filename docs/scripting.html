@@ -7,26 +7,21 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="top">
-  <div class="top-in">
-    <a class="brand" href="getting-started.html">Big Puzzle SDK</a>
-    <nav class="tabs"><a href="getting-started.html">Getting started</a><a href="components.html">Components</a><a href="scripting.html" class="on">Scripting</a></nav>
-    <a class="gh" href="https://github.com/markviews/BigPuzzleSDK">GitHub</a>
-  </div>
-</header>
+<header class="top"><div class="top-in"><a class="brand" href="getting-started.html"><i></i>Big Puzzle SDK</a><nav class="tabs"><a href="getting-started.html">Getting started</a><a href="components.html">Components</a><a href="scripting.html" class="on">Scripting</a></nav><div class="top-tools"><a class="gh" href="https://github.com/markviews/BigPuzzleSDK">GitHub</a><button class="theme" type="button" title="Switch light / dark">Auto</button></div></div></header>
 <div class="page has-side">
-<nav class="side" aria-label="On this page"><ul><li class="grp"><a href="#where-scripts-go">Where your scripts go</a></li><li class="grp"><a href="#a-first-script">A first script</a></li><li class="grp"><a href="#the-puzzlesdk-class">The PuzzleSDK class</a></li><li class="grp"><a href="#players">Players</a></li><li class="grp"><a href="#synced-variables">Synced variables</a><ul><li><a href="#syncedint">SyncedInt</a></li><li><a href="#syncedbool">SyncedBool</a></li><li><a href="#syncedstring">SyncedString</a></li><li><a href="#synceddict">SyncedDict</a></li><li><a href="#syncedevent">SyncedEvent</a></li></ul></li></ul></nav>
-<main>
+<nav class="side toc" aria-label="On this page"><h6>On this page</h6><ul><li class="grp"><a href="#where-scripts-go">Where your scripts go</a></li><li class="grp"><a href="#a-first-script">A first script</a></li><li class="grp"><a href="#the-puzzlesdk-class">The PuzzleSDK class</a></li><li class="grp"><a href="#players">Players</a></li><li class="grp"><a href="#synced-variables">Synced variables</a><ul><li><a href="#syncedint">SyncedInt</a></li><li><a href="#syncedbool">SyncedBool</a></li><li><a href="#syncedstring">SyncedString</a></li><li><a href="#synceddict">SyncedDict</a></li><li><a href="#syncedevent">SyncedEvent</a></li></ul></li></ul></nav>
+<main class="prose">
 <h1 id="scripting">Scripting</h1>
 <p>You can create pretty complex puzzles with the built in SDK functions, but if you need more complex logic you can write your own C# scripts.</p>
-<h2 id="where-scripts-go">Where your scripts go</h2>
+<div class="sec-tools"><button class="btn" id="expand" type="button">Expand all</button><button class="btn" id="collapse" type="button">Collapse all</button></div>
+<details class="sec" id="where-scripts-go" open><summary><h2>Where your scripts go</h2></summary><div class="sec-body">
 <p>Your scripts must be in the <code>Assets/PuzzleScripts</code> folder. The SDK creates it for you when you import it (or click <strong>Tools &gt; Big Puzzle SDK &gt; Setup &gt; Set up scripts folder</strong>).</p>
 <ul>
 <li>The folder has an assembly definition, so everything inside this folder is compiled into your mod DLL. A script anywhere else in the project is not part of that DLL and <strong>will not run in game</strong></li>
 <li>The DLL's name comes from the assembly definition inside the folder. You can rename it, just make sure it doesn't clash with another puzzle's DLL name.</li>
 <li>Changes to scripts need a game restart to show up. Ctrl+F2 reloads scenes and assets, not code.</li>
-</ul>
-<h2 id="a-first-script">A first script</h2>
+</ul></div></details>
+<details class="sec" id="a-first-script" open><summary><h2>A first script</h2></summary><div class="sec-body">
 <pre><code class="language-csharp">using System.Collections.Generic;
 using BigPuzzleSDK;
 using UnityEngine;
@@ -57,8 +52,8 @@ public class AllBoardsCorrect : MonoBehaviour {
 <li>Every time a board changes to correct, <code>BoardCorrect()</code> runs and checks all the boards. Only when all of them are correct does it reach <code>OnSuccess()</code>.</li>
 <li><code>BoardCorrect()</code> runs for everyone because UnityEvents from the board run for everyone. That's why we return if <code>!PuzzleSDK.IsHost</code></li>
 <li>Write <code>Debug.Log</code>, <code>Debug.LogWarning</code> and <code>Debug.LogError</code> as usual. In game they appear in the BepInEx console and log file, starting with <code>[Creator]</code>. When you export, the SDK points these calls (and <code>print</code>) at its own logger in the copy of your DLL, because the game's Unity doesn't have them. Your scripts in the project stay as you wrote them.</li>
-</ul>
-<h2 id="the-puzzlesdk-class">The <code>PuzzleSDK</code> class</h2>
+</ul></div></details>
+<details class="sec" id="the-puzzlesdk-class" open><summary><h2>The <code>PuzzleSDK</code> class</h2></summary><div class="sec-body">
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -100,8 +95,8 @@ public class AllBoardsCorrect : MonoBehaviour {
 <td>Read-only. A Start Switch is on.</td>
 </tr>
 </tbody>
-</table></div>
-<h2 id="players">Players</h2>
+</table></div></div></details>
+<details class="sec" id="players" open><summary><h2>Players</h2></summary><div class="sec-body">
 <p><code>PuzzleSDK.players</code> lists every player in the lobby. The host is always first, then players in the order they joined, and the list is in the same order on every PC. A player who disconnects stays in their place with <code>isOnline</code> false, and gets the same entry back if they rejoin. To remember something about a player, keep a <code>Dictionary&lt;string, T&gt;</code> on the host, keyed by <code>id</code>.</p>
 <div class="table-wrap"><table>
 <thead>
@@ -157,8 +152,8 @@ public class AllBoardsCorrect : MonoBehaviour {
 </tr>
 </tbody>
 </table></div>
-<p>Use these for the puzzle's own needs, like resetting a step or sending someone back to the start. Players notice being moved or having things taken from them, so don't use them for anything else.</p>
-<h2 id="synced-variables">Synced variables</h2>
+<p>Use these for the puzzle's own needs, like resetting a step or sending someone back to the start. Players notice being moved or having things taken from them, so don't use them for anything else.</p></div></details>
+<details class="sec" id="synced-variables" open><summary><h2>Synced variables</h2></summary><div class="sec-body">
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -397,10 +392,11 @@ void Awake() {
 public void SomeFunction() {
     say.Fire(&quot;cool text&quot;);
 }
-</code></pre>
+</code></pre></div></details>
 </main>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script>document.querySelectorAll("pre code.language-csharp").forEach(function (el) { hljs.highlightElement(el); });</script>
+<script src="docs.js"></script>
 </body>
 </html>

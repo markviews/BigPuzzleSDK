@@ -27,7 +27,7 @@ using static PropertyBlockHelper;
 namespace BigPuzzleSDK {
     [BepInPlugin("markviews.BigPuzzleSDK", "Big Puzzle SDK", Version)]
     public class Plugin : BasePlugin {
-        internal const string Version = "0.1.15";
+        internal const string Version = "0.1.16";
 
         internal static ManualLogSource log;
 
@@ -2616,6 +2616,7 @@ namespace BigPuzzleSDK {
                     Setup<PuzzleMine>(ctx, (x, i) => x.SetupMine(i));
                     Setup<PuzzleConfetti>(ctx, (x, i) => x.SetupConfetti());
                     Setup<PuzzlePillow>(ctx, (x, i) => x.SetupPillow());
+                    Setup<PuzzleMapMarker>(ctx, (x, i) => x.SetupMarker());
                     Setup<PuzzleStartSwitch>(ctx, (x, i) => x.SetupSwitch(i));
                     Setup<PuzzleLiveSignal>(ctx, (x, i) => x.SetupSignal(i));
                     Setup<PuzzlePlayerPicker>(ctx, (x, i) => x.SetupPicker());

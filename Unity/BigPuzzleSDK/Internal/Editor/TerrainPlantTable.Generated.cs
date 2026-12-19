@@ -1,4 +1,4 @@
-// BigPuzzleSDK: the 78 plant types (trees, bushes, ferns, logs...) the game paints on its terrain, in the order of the game's tree list.
+// BigPuzzleSDK: the 78 plant types (trees, bushes, ferns, logs...) the game paints on its terrain, in the order of the game's tree list, then the seaweed.
 // Generated from the running game (harness "treeinfo"). The editor looks the meshes and materials up by these names in the game's own files.
 namespace BigPuzzleSDK.GameAssets {
 
@@ -83,6 +83,7 @@ internal static class TerrainPlantTable {
         new[] { "CoastalWattle_Bush", "CoastalWattle_Bush_LOD0 0E01 (TVE Model)", "2220", "CoastalWattle_Bush_LOD0 0E00 (TVE Material)", "0.3", "387" }, // 75
         new[] { "CommonBoobialla", "CommonBoobialla_LOD0 C601 (TVE Model)", "2010", "CommonBoobialla_LOD0 C600 (TVE Material)", "0.3", "551" }, // 76
         new[] { "TeatreeCoast_Bush", "TeatreeCoast_Bush_LOD0 C501 (TVE Model)", "685", "TeatreeCoast_Bush_LOD0 C500 (TVE Material)", "0.3", "9" }, // 77
+        new[] { "SeaNymph", "SeaNymph_LOD0 D201 (TVE Model)", "164", "SeaNymph D200 (TVE Material)", "0.1", "terrain detail" }, // 78: not a game tree type; the mod copies the game's seaweed to each spot
     };
 }
 

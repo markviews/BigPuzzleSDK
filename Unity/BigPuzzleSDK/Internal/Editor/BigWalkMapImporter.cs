@@ -93,7 +93,31 @@ public static class BigWalkMapImporter {
             l = root.AddComponent<BigWalkMapLock>();
             ClearDirty(root.scene);
         }
+        EnsureWaterPlane(root);
         return l;
+    }
+
+    // A see-through blue plane at the game's sea level (height 0), so you can see where the water is while building. Switch it off in the Hierarchy to hide it.
+    private const string WaterPlaneName = "Water Level";
+    private static void EnsureWaterPlane(GameObject root) {
+        try {
+            if (root == null || root.transform.Find(WaterPlaneName) != null) return;
+            GameObject plane = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            plane.name = WaterPlaneName;
+            UnityEngine.Object.DestroyImmediate(plane.GetComponent<Collider>());
+            var mat = new Material(Shader.Find("Sprites/Default")) { name = "Water Level", color = new Color(0.1f, 0.45f, 0.9f, 0.3f), hideFlags = HideFlags.DontSave };
+            Renderer r = plane.GetComponent<Renderer>();
+            r.sharedMaterial = mat;
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            plane.hideFlags = HideFlags.DontSave;
+            plane.transform.SetParent(root.transform, false);
+            plane.transform.localPosition = Vector3.zero;
+            plane.transform.localRotation = Quaternion.identity;
+            plane.transform.localScale = new Vector3(600f, 1f, 600f);      // a plane is 10 m across at scale 1
+            Quiet();
+            ClearDirty(root.scene);
+        } catch (Exception) { }
     }
 
     // Takes the "don't save" mark off the map so it is saved with its scene (the meshes, materials and textures are saved inside the scene file)
@@ -235,6 +259,9 @@ public static class BigWalkMapImporter {
             if (t.parent == null && t.name == RootName && t.gameObject.scene.IsValid()) { if (t.gameObject.scene != SceneManager.GetActiveScene()) mapScene = t.gameObject.scene; return t.gameObject; }
         return null;
     }
+
+    // For the ocean push preview: the map's root (null if it isn't in the open scene)
+    internal static GameObject MapRootOrNull() { return FindRoot(); }
 
     private static void EnsureSoon() { EditorApplication.delayCall += Ensure; }
 

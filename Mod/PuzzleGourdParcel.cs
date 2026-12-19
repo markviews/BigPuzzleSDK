@@ -87,6 +87,7 @@ public partial class PuzzleVanillaItem {
                 gourd = UnityEngine.Object.Instantiate((UnityEngine.Object)source, gourdHome).Cast<GameObject>();
                 PuzzleGourdVice.ResetIdentity(gourd);
                 PuzzleGourdVice.DetachFromVanillaHome(gourd);
+                PuzzleGourdVice.ShowMesh(gourd);
                 gourd.SetActive(true);
                 gourd.transform.localPosition = Vector3.zero;
                 gourd.transform.localRotation = Quaternion.identity;
@@ -243,6 +244,7 @@ public partial class PuzzleVanillaItem {
         parcelGourd.transform.position = position;
         parcelGourd.transform.rotation = Quaternion.identity;
         PuzzleGourdVice.FreeGourd(parcelGourd);
+        PuzzleGourdVice.ShowMesh(parcelGourd);
         parcelGourd.transform.position = position;
         return true;
     }

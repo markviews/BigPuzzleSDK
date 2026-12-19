@@ -36,7 +36,7 @@ public class PuzzleTerrainPatch : MonoBehaviour {
 
     private PatchApplier applier;
     private bool applied;
-    private float nextTry;
+    private float nextTry, nextSeaweed;
     private int tries;
     private const int MaxTries = 12;      // the terrain may load a moment after the puzzle: try for ~12 s
 
@@ -56,6 +56,10 @@ public class PuzzleTerrainPatch : MonoBehaviour {
     }
 
     private void Update() {
+        if (applier != null && applier.SeaweedPending && Time.unscaledTime >= nextSeaweed) {
+            nextSeaweed = Time.unscaledTime + 1f;
+            try { applier.SpawnSeaweed(); } catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleTerrainPatch] '{name}' seaweed failed: {ex.GetType().Name}: {ex.Message}"); }
+        }
         if (applied || applier == null || Time.time < nextTry) return;
         nextTry = Time.time + 1f;
         tries++;
@@ -121,6 +125,36 @@ internal class PatchApplier {
     private readonly List<SavedGround> savedGround = new List<SavedGround>();
     private readonly List<(TerrainData data, TreeInstance tree)> removedTrees = new List<(TerrainData, TreeInstance)>();
     private readonly List<(TerrainData data, TreeInstance tree)> addedTrees = new List<(TerrainData, TreeInstance)>();
+
+    // Seaweed is not one of the terrain's tree types (the game paints it as terrain detail), so it is the game's own plant copied to each spot
+    private const int SeaweedProto = 78;                  // the plant after the game's 78 tree types
+    private const string SeaweedPath = "terrain-detail:SeaNymph_LOD0";
+    private struct SeaweedSpot { public Vector3 pos; public float width, height, yaw; }
+    private readonly List<SeaweedSpot> seaweedSpots = new List<SeaweedSpot>();
+    private readonly List<GameObject> seaweed = new List<GameObject>();
+    private int seaweedTries;
+    public bool SeaweedPending => seaweedSpots.Count > 0;
+
+    // Copies the game's seaweed to the spots; waits (and is called again) until the game's plant can be found
+    public void SpawnSeaweed() {
+        seaweedTries++;
+        GameObject template = Templates.Find(SeaweedPath);
+        if (template == null) {
+            if (seaweedTries >= 30) { seaweedSpots.Clear(); Plugin.log.LogWarning($"[PuzzleTerrainPatch] '{label}': the game's seaweed ({SeaweedPath}) was not found."); }
+            return;
+        }
+        foreach (SeaweedSpot s in seaweedSpots) {
+            GameObject plant = UnityEngine.Object.Instantiate(template);
+            plant.name = "Seaweed";
+            foreach (Collider c in plant.GetComponentsInChildren<Collider>()) UnityEngine.Object.Destroy(c);
+            plant.transform.SetPositionAndRotation(s.pos, Quaternion.Euler(0f, s.yaw, 0f));
+            plant.transform.localScale = new Vector3(s.width, s.height, s.width);
+            plant.SetActive(true);
+            seaweed.Add(plant);
+        }
+        Plugin.log.LogInfo($"[PuzzleTerrainPatch] '{label}': {seaweedSpots.Count} seaweed plants.");
+        seaweedSpots.Clear();
+    }
 
     public PatchApplier(string label, float ox, float oz, float sizeX, float sizeZ, int res, int layers, byte[] paintBytes, byte[] treeBytes, bool clearTrees) {
         this.label = label; this.ox = ox; this.oz = oz; this.sizeX = sizeX; this.sizeZ = sizeZ; this.res = res; this.layers = layers; this.clearTrees = clearTrees;
@@ -712,13 +746,18 @@ internal class PatchApplier {
                     list.Add(e);
                 } else list.Add(e);
             }
-        int placed = 0, protoCount = d.treePrototypes == null ? 0 : d.treePrototypes.Length;
+        int placed = 0, weeds = 0, protoCount = d.treePrototypes == null ? 0 : d.treePrototypes.Length;
         foreach (float[] p in plants) {
             float wx = ox + p[0] * sizeX, wz = oz + p[1] * sizeZ;
             if (wx < org.x || wx > org.x + size.x || wz < org.z || wz > org.z + size.z) continue;
             int proto = (int)p[5];
-            if (proto < 0 || proto >= protoCount) continue;
             float y = t.SampleHeight(new Vector3(wx, 0f, wz));
+            if (proto == SeaweedProto) {
+                seaweedSpots.Add(new SeaweedSpot { pos = new Vector3(wx, org.y + y, wz), width = p[2], height = p[3], yaw = p[4] * Mathf.Rad2Deg });
+                weeds++;
+                continue;
+            }
+            if (proto < 0 || proto >= protoCount) continue;
             var inst = new TreeInstance {
                 position = new Vector3((wx - org.x) / size.x, Mathf.Clamp01(y / size.y), (wz - org.z) / size.z),
                 widthScale = p[2], heightScale = p[3], rotation = p[4], prototypeIndex = proto,
@@ -728,12 +767,12 @@ internal class PatchApplier {
             addedTrees.Add((d, inst));
             placed++;
         }
-        if (placed == 0 && removedTrees.Count == 0 && movedTrees.Count == 0) return 0;
+        if (placed == 0 && removedTrees.Count == 0 && movedTrees.Count == 0) return weeds;
         var arr = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<TreeInstance>(list.Count);
         for (int i = 0; i < list.Count; i++) arr[i] = list[i];
         d.SetTreeInstances(arr, true);
         RefreshCollider(d);
-        return placed;
+        return placed + weeds;
     }
 
     // The terrain's collider keeps its own copy of the trees' colliders: it has to be rebuilt after the trees changed
@@ -808,6 +847,9 @@ internal class PatchApplier {
         addedTrees.Clear();
         removedTrees.Clear();
         movedTrees.Clear();
+        foreach (GameObject w in seaweed) if (w != null) UnityEngine.Object.Destroy(w);
+        seaweed.Clear();
+        seaweedSpots.Clear();
     }
 }
 
@@ -910,6 +952,53 @@ internal static class TerrainAudio {
                 Terrain mine = Under(__instance.RootWorldPos);
                 if (mine != null) __instance._cachedTerrain = mine;
             } catch (Exception) { }
+        }
+    }
+
+    // The game works out how deep the water is under a swimmer from its own four terrains (PlayerGrease.bestTerrain), and a swimmer
+    // can't move once that is deeper than about 5 m. Over a standalone terrain it would measure the sea floor far below it, so
+    // swimming in the shallows of our island would be impossible. While the player floats over one of our terrains, measure that.
+    // The game picks its best terrain again every physics step, so this is applied right after it does (and each step before it).
+    private static Terrain SwimTerrain(PlayerCharacter pc) {
+        if (standalone.Count == 0 || pc == null) return null;
+        Collider ground = pc.ground != null ? pc.ground.groundCollider : null;
+        if (ground == null || ground.name != "FloatFloorCollider") return null;      // only while floating on the game's water floor
+        Vector3 p = pc.transform.position;
+        Terrain mine = Under(p);
+        if (mine != null && p.y < mine.transform.position.y + mine.SampleHeight(p) - 0.5f) return null;      // under its surface: leave it alone
+        return mine;
+    }
+
+    private static bool swimSeen, swimFailed;
+    private static void UseSwimTerrain(PlayerGrease grease, PlayerCharacter pc) {
+        Terrain mine = SwimTerrain(pc);
+        if (mine == null || grease.bestTerrain == mine) return;
+        grease.bestTerrain = mine;
+        if (!swimSeen) { swimSeen = true; Plugin.log.LogInfo("[PuzzleTerrainPatch] swim depth: measuring from the standalone terrain"); }
+    }
+
+    [HarmonyPatch(typeof(PlayerGrease), "RefreshBestTerrain")]
+    internal static class SwimDepthPatch {
+        private static void Postfix(PlayerGrease __instance) {
+            if (standalone.Count == 0) return;
+            try { UseSwimTerrain(__instance, __instance.playerCharacter); }
+            catch (Exception ex) { if (!swimFailed) { swimFailed = true; Plugin.log.LogWarning($"[PuzzleTerrainPatch] swim depth hook failed: {ex.GetType().Name}: {ex.Message}"); } }
+        }
+    }
+
+    // Back to the game's own terrain once the player leaves ours
+    [HarmonyPatch(typeof(PlayerGround), "FixedUpdate")]
+    internal static class SwimDepthResetPatch {
+        private static void Prefix(PlayerGround __instance) {
+            if (standalone.Count == 0) return;
+            try {
+                PlayerCharacter pc = __instance.playerCharacter;
+                PlayerGrease grease = pc != null ? pc.grease : null;
+                if (grease == null) return;
+                Terrain best = grease.bestTerrain;
+                if (best == null || !owners.ContainsKey(best.Pointer)) return;
+                if (SwimTerrain(pc) == null) grease.RefreshBestTerrain();
+            } catch (Exception ex) { if (!swimFailed) { swimFailed = true; Plugin.log.LogWarning($"[PuzzleTerrainPatch] swim depth hook failed: {ex.GetType().Name}: {ex.Message}"); } }
         }
     }
 }

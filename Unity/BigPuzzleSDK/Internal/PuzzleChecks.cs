@@ -54,6 +54,8 @@ internal static class PuzzleChecks {
             else if (s2 && s3 && s4) list.Add("This will always be shown. This script is not needed.");
         }
 
+        if (c is PuzzleWaterWaves && c.transform.childCount < 2)
+            list.Add("Needs at least 2 child objects: the points of the line the waves (or the push) follow.");
         if (c is PuzzleTerrainHole && c.GetComponents<Collider>().Length == 0)
             list.Add("No collider, so it cuts nothing. Add a Box (or other) Collider sized to the hole.");
         if (c is PuzzleGourdParcelGoal && ParcelCount(c.transform.root.GetComponentsInChildren<PuzzleVanillaItem>(true)) == 0)
@@ -1362,6 +1364,22 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
 [CustomEditor(typeof(PuzzleReverbZone))] internal class PuzzleReverbZoneEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleSurfaceMaterial))] internal class PuzzleSurfaceMaterialEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleTerrainHole))] internal class PuzzleTerrainHoleEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleWaterWaves))] internal class PuzzleWaterWavesEditor : PuzzleComponentEditor { }
+// Width is only for a river, so it is hidden while the type is Pond
+[CustomEditor(typeof(PuzzleWaterPatch))] internal class PuzzleWaterPatchEditor : PuzzleComponentEditor {
+    public override void OnInspectorGUI() {
+        PuzzleChecks.DrawInfo((Component)target);
+        serializedObject.Update();
+        bool pond = serializedObject.FindProperty("waterType").enumValueIndex == (int)WaterType.Pond;
+        SerializedProperty it = serializedObject.GetIterator();
+        for (bool enter = true; it.NextVisible(enter); enter = false) {
+            if (pond && it.propertyPath == "width") continue;
+            using (new EditorGUI.DisabledScope(it.propertyPath == "m_Script")) EditorGUILayout.PropertyField(it, true);
+        }
+        serializedObject.ApplyModifiedProperties();
+        PuzzleChecks.DrawHelpBoxes((Component)target);
+    }
+}
 
 }
 #endif

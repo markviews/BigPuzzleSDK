@@ -334,6 +334,7 @@ public class PuzzleBox : MonoBehaviour {
         GameObject gourd = UnityEngine.Object.Instantiate((UnityEngine.Object)source, transform).Cast<GameObject>();
         gourd.name = "PuzzleGourd";
         gourd.SetActive(false);
+        PuzzleGourdVice.ShowMesh(gourd);
         PuzzleGourdVice.ResetIdentity(gourd);
         PuzzleGourdVice.DetachFromVanillaHome(gourd);
         realGourd = gourd;
@@ -345,7 +346,14 @@ public class PuzzleBox : MonoBehaviour {
         NetItems.Prepare(realGourd, gourdNetId);   // the host's spawn reaches every player by this id
     }
 
+    private float meshUntil, nextMesh;   // the gourd's mesh is kept on for a few seconds after it wakes
+
     private void UpdateGourd() {
+        if (meshUntil > 0f && realGourd != null && Time.time >= nextMesh) {
+            nextMesh = Time.time + 0.25f;
+            PuzzleGourdVice.ShowMesh(realGourd);
+            if (Time.time > meshUntil) meshUntil = 0f;
+        }
         if (!holdsGourd || realGourd == null || !NetworkServer.active) return;
 
         if (!gourdPlaced) {
@@ -428,6 +436,8 @@ public class PuzzleBox : MonoBehaviour {
             ModGourd.MakeModdedProp(gourd);
             PuzzleGourdVice.DetachFromVanillaHome(gourd);
             if (free) PuzzleGourdVice.FreeGourd(gourd);
+            PuzzleGourdVice.ShowMesh(gourd);
+            meshUntil = Time.time + 10f;
             gourd.transform.position = position;
             gourd.transform.rotation = rotation;
             if (!free) {   // resting in the box: held still until someone takes it (a copy of a loose gourd would fall about and pop out)

@@ -148,6 +148,7 @@ namespace BigPuzzleSDK {
         private const float FollowSeconds = 6f;     // how long after launch the roll is streamed
         private const float FollowInterval = 0.1f;  // how often the host sends the gourd's place
         private float followUntil, nextFollow;      // host
+        private float meshUntil, nextMesh;          // the gourd's mesh is kept on for a few seconds after it wakes
         private float arrivedAt = -1f;              // other players: when the host's gourd appeared
         private bool frozenHere;                    // other players: physics paused on this PC
 
@@ -323,6 +324,11 @@ namespace BigPuzzleSDK {
         private void Update() {
             // Host: while the gourd rolls out, send everyone its place ten times a second, plus
             // once more at the end so every PC has the same resting spot
+            if (meshUntil > 0f && realGourd != null && Time.time >= nextMesh) {
+                nextMesh = Time.time + 0.25f;
+                ShowMesh(realGourd);
+                if (Time.time > meshUntil) meshUntil = 0f;
+            }
             if (followUntil > 0f && realGourd != null && Time.time >= nextFollow) {
                 NetItems.ResendNow(realGourd);
                 nextFollow = Time.time + FollowInterval;
@@ -545,6 +551,18 @@ namespace BigPuzzleSDK {
             }
         }
 
+        // The spare gourds the copies come from sit in the secret zone with their meshes switched off (far-away culling): the copy
+        // inherits that, so it is switched on again whenever a copy is made, woken or placed
+        internal static void ShowMesh(GameObject go) {
+            if (go == null) return;
+            try {
+                foreach (Component c in go.GetComponentsInChildren(Il2CppType.Of<Renderer>(), true)) {
+                    Renderer r = c != null ? c.TryCast<Renderer>() : null;
+                    if (r != null && !r.enabled) r.enabled = true;
+                }
+            } catch (Exception) { }
+        }
+
         // Unfreezes the gourd so it drops out of the vice and can be picked up
         internal static void FreeGourd(GameObject go) {
             var log = Plugin.log;
@@ -597,6 +615,8 @@ namespace BigPuzzleSDK {
 
                 DetachFromVanillaHome(gourd);
                 FreeGourd(gourd);
+                ShowMesh(gourd);
+                meshUntil = Time.time + 10f;
                 gourd.transform.position = position;
 
                 gourd.transform.rotation = rotation;

@@ -86,7 +86,7 @@ internal class TerrainPatchEditor : Editor {
             }
             if (thumb != null) GUI.DrawTexture(new Rect(r.x + 2, r.y + 2, 36, 36), thumb, ScaleMode.ScaleToFit, false);
             GUI.Label(new Rect(r.x + 44, r.y + 2, r.width - 44, 18), name, EditorStyles.label);
-            GUI.Label(new Rect(r.x + 44, r.y + 20, r.width - 44, 16), "in the game: " + TerrainPlantTable.Plants[i][5], EditorStyles.miniLabel);
+            GUI.Label(new Rect(r.x + 44, r.y + 20, r.width - 44, 16), (i >= 78 ? "the game's underwater plant" : "in the game: " + TerrainPlantTable.Plants[i][5]), EditorStyles.miniLabel);
             if (Event.current.type == EventType.MouseDown && r.Contains(Event.current.mousePosition)) {
                 if (Event.current.control || Event.current.command || Event.current.shift) { if (!selected.Remove(i)) selected.Add(i); }
                 else { selected.Clear(); selected.Add(i); }
