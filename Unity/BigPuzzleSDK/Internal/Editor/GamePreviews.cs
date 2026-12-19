@@ -22,7 +22,7 @@ public static class GamePreviews {
 
     // SDK components that copy a vanilla object (PuzzleLight picks its template by its 'type')
     private static readonly HashSet<string> Components = new HashSet<string> {
-        "PuzzleButton", "PuzzleSwitch", "PuzzleBox", "PuzzleDoor", "PuzzleGourdPlinth", "PuzzleGourdVice",
+        "PuzzleButton", "PuzzleSwitch", "PuzzleBox", "PuzzleDoor", "PuzzleGourdPlinth", "PuzzleGourdVice", "PuzzleMapMarker",
         "PuzzleLiveSignal", "PuzzlePegBoard", "PuzzlePegTile", "PuzzleStartSwitch", "PuzzleValidator",
         "PuzzleDisplay", "PuzzlePokeButton", "PuzzleProgressBar", "PuzzleSimPressSwitch", "PuzzleLight", "PuzzleTimer", "PuzzleConfetti",
         "PuzzleGlass", "PuzzlePillow", "PuzzleTelescope", "PuzzleMine", "PuzzleCounter",
@@ -308,6 +308,10 @@ public static class GamePreviews {
             tint = PuzzleGourdColor(c);
             key += "|" + ColorUtility.ToHtmlStringRGB(tint);
         }
+        if (c.GetType().Name == "PuzzleMapMarker") {   // the gourd: the puzzle's Gourd Color (PuzzleSDK)
+            tint = PuzzleGourdColor(c);
+            key += "|" + ColorUtility.ToHtmlStringRGB(tint);
+        }
         if (c.GetType().Name == "PuzzleCounter") {   // the case and pole: the chosen Color
             SerializedProperty cc = new SerializedObject(c).FindProperty("color");
             tint = cc != null && cc.propertyType == SerializedPropertyType.Color ? new Color(cc.colorValue.r, cc.colorValue.g, cc.colorValue.b, 1f) : CounterOwn;
@@ -506,6 +510,7 @@ public static class GamePreviews {
             }
             if (ownerType == "PuzzleFireworkLauncher" && part.mesh == "fireworkslauncherModel" && mats.Length > 0) mats[0] = TintMaterial(tint);
             if (ownerType == "PuzzleVanillaItem" && key.StartsWith("PuzzleVanillaItem GourdParcel") && part.mesh == "gourd" && mats.Length > 0) mats[0] = TintMaterial(tint);
+            if (ownerType == "PuzzleMapMarker" && part.mesh == "gourd_locked") if (mats.Length > 1) mats[1] = TintMaterial(tint);   // the gourd; the base and pole keep their own colours
             if (owner.GetType().Name == "PuzzleGourdPlinth" && mats.Length >= 3)
                 mats[0] = TintMaterial(new Color(0.92f, 0.91f, 0.88f, 1f));
             if (owner.GetType().Name == "PuzzleVanillaObject") {   // the creator's own materials replace the game's, slot by slot

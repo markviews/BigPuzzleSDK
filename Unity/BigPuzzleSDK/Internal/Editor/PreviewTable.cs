@@ -51,6 +51,7 @@ internal static partial class PreviewTable {
         if (label.StartsWith("PuzzleVanillaObject ")) { foreach (Template t in ObjectTemplates) if (t.label == label) return t; return null; }
         if (label.StartsWith("PuzzlePaintSwatch Tile")) return FindSwatch(label);
         if (label == "PuzzleBuoyLight Red") return RedBuoy();
+        if (label == "PuzzleMapMarker") return MapMarker;
         if (label.EndsWith(" Camo")) return Find(label.Substring(0, label.Length - " Camo".Length));   // same model, camouflage material (see GamePreviews.Build)
         if (label.EndsWith(" NoLockOpener")) {   // the Gourd Parcel Goal with Win On Insert off: the game hides its red lock opener
             Template full = Find(label.Substring(0, label.Length - " NoLockOpener".Length));
@@ -67,6 +68,11 @@ internal static partial class PreviewTable {
     internal static (string, int)[] AllMeshes {
         get { return System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Distinct(System.Linq.Enumerable.Concat(Meshes, ObjectMeshes))); }
     }
+
+    // The map room's upright gourd (the marker's first state)
+    private static readonly Template MapMarker = new Template("PuzzleMapMarker", new V3(1f, 1f, 1f), new Part[] {
+        new Part("gourd_locked", 926, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.VertexColor }),
+    });
 
     // The buoy light without its pedestal: just the buoy, at the object's own position
     private static Template WithoutBase(Template full) {
