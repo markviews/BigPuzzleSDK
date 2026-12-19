@@ -18,6 +18,9 @@ public class PuzzleValidator : MonoBehaviour {
     [Tooltip("Optional. Pressing it calls Check(), and it is switched on and off along with this screen.")]
     [SerializeField] private PuzzlePokeButton pokeButton;
 
+    [Tooltip("Optional. This validator has no logic of its own: it shows whatever the other validator shows.")]
+    [SerializeField] private PuzzleValidator copyValidator;
+
     // Read-only for scripts
     public bool IsCorrect => false;
     public bool IsOn => true;

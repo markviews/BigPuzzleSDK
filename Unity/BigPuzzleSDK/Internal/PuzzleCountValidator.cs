@@ -24,6 +24,9 @@ public class PuzzleCountValidator : MonoBehaviour {
     [Tooltip("Optional. Pressing it calls Check(), and it is switched on and off along with this screen.")]
     [SerializeField] private PuzzlePokeButton pokeButton;
 
+    [Tooltip("Optional. This validator has no logic of its own: it shows whatever the other validator shows.")]
+    [SerializeField] private PuzzleCountValidator copyValidator;
+
     // Read-only for scripts
     public int Answer => -1;   // -1 until SetAnswer() is called: it can never be right without a script setting it
     public bool IsCorrect => false;

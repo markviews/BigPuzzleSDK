@@ -35,9 +35,9 @@ public class PuzzleValidator : MonoBehaviour {
     private bool desired = true;
     private bool Wanted() { return desired && PuzzleSDK.IsOnFor(transform); }
 
-    // Read-only for scripts
-    public bool IsCorrect => correct;
-    public bool IsOn => active;
+    // Read-only for scripts (a copy reports the validator it follows)
+    public bool IsCorrect => Root().correct;
+    public bool IsOn => Root().active;
 
     private const float CheckSeconds = 5f;   // how long the "thinking" animation plays before the result
 
@@ -50,6 +50,45 @@ public class PuzzleValidator : MonoBehaviour {
     // Check(), and it is switched on and off along with the screen
     private PuzzlePokeButton pokeButton;
 
+    // Set in the Inspector (optional): this validator has no logic of its own, it shows what the other one shows,
+    // and its functions are forwarded to it
+    private PuzzleValidator copyValidator;
+    private int shownState = -1;        // the last screen state set
+    private int mirrorClickable = -1;   // the poke button state a copy last applied
+
+    // The validator at the end of a chain of copies (this one if it copies nothing, or the copies loop)
+    private PuzzleValidator Root() {
+        PuzzleValidator cur = this;
+        for (int i = 0; i < 32; i++) {
+            if (cur.copyValidator == null) return cur;
+            cur = cur.copyValidator;
+        }
+        return this;
+    }
+    internal bool CopiesAnother { get { BreakLoop(); return copyValidator != null; } }
+
+    // A chain of copies that leads back to this validator is cut here, so nothing can loop
+    private void BreakLoop() {
+        PuzzleValidator cur = copyValidator;
+        for (int i = 0; cur != null && i < 32; i++) {
+            if (cur == this) {
+                Plugin.log.LogWarning($"[PuzzleValidator] '{name}': Copy Validator leads back to this validator, so the link was cut.");
+                copyValidator = null;
+                return;
+            }
+            cur = cur.copyValidator;
+        }
+    }
+    private PuzzleValidator Source() { PuzzleValidator r = Root(); return r == this ? null : r; }
+
+    private void Mirror(PuzzleValidator src) {
+        if (!PuzzleSDK.IsHost) return;
+        if (src.shownState >= 0 && src.shownState != shownState) SetScreen(src.shownState);
+        if (pokeButton == null) return;
+        int clickable = src.active && src.resultAt <= 0f ? 1 : 0;
+        if (clickable != mirrorClickable) { mirrorClickable = clickable; pokeButton.SetClickable(clickable == 1); }
+    }
+
     private readonly List<PeckSwitch> switches = new List<PeckSwitch>();
     private readonly List<TrackedPeckState> states = new List<TrackedPeckState>();
     private TrackedPeckState screenState;
@@ -59,6 +98,7 @@ public class PuzzleValidator : MonoBehaviour {
     // Called by the loader while the puzzle is still inactive
     internal void SetupValidator(int index) {
         var log = Plugin.log;
+        BreakLoop();
 
         GameObject template = Templates.Find(ExactPath);
         if (template == null) {
@@ -158,6 +198,7 @@ public class PuzzleValidator : MonoBehaviour {
     }
 
     private void Start() {
+        BreakLoop();
         AssignTickets(true);
         if (pokeButton != null) {
             pokeButton.autoEnableSeconds = 0f;   // the screen re-arms the button itself
@@ -166,6 +207,8 @@ public class PuzzleValidator : MonoBehaviour {
     }
 
     private void Update() {
+        PuzzleValidator src = Source();
+        if (src != null) { Mirror(src); return; }
         // First frame: the screen starts off or blank
         if (!primed) {
             primed = true;
@@ -185,6 +228,7 @@ public class PuzzleValidator : MonoBehaviour {
     }
 
     private void SetScreen(int value) {
+        shownState = value;
         if (screenState == null) return;
         if (!PuzzleSDK.IsHost) return;   // other players: the screen arrives from the host
         try { screenState.SetState(value); }
@@ -195,6 +239,8 @@ public class PuzzleValidator : MonoBehaviour {
     // Tells the validator whether the current answer is right. Nothing shows until Check().
     // Host only (the host shows the result and fires the events).
     public void SetCorrect(bool value) {
+        PuzzleValidator src = Source();
+        if (src != null) { src.SetCorrect(value); return; }
         if (!PuzzleSDK.IsHost) return;
         correct = value;
     }
@@ -202,6 +248,8 @@ public class PuzzleValidator : MonoBehaviour {
     // Turns the screen on: blank, ready to check
     // (Only shows while the puzzle is switched on; until then it is remembered and shown when the puzzle starts.)
     public void TurnOn() {
+        PuzzleValidator src = Source();
+        if (src != null) { src.TurnOn(); return; }
         if (!PuzzleSDK.IsHost) return;
         desired = true;
         if (Wanted()) Apply(true);
@@ -209,6 +257,8 @@ public class PuzzleValidator : MonoBehaviour {
 
     // Turns the screen off (cancels a check in progress); Check() does nothing while off
     public void TurnOff() {
+        PuzzleValidator src = Source();
+        if (src != null) { src.TurnOff(); return; }
         if (!PuzzleSDK.IsHost) return;
         desired = false;
         if (active) Apply(false);
@@ -224,6 +274,8 @@ public class PuzzleValidator : MonoBehaviour {
     // Plays the "checking" animation, then shows the result, then wins the puzzle (right) or fires onIncorrect (wrong).
     // The answer is read when the result shows, so SetCorrect during the animation still counts.
     public void Check() {
+        PuzzleValidator src = Source();
+        if (src != null) { src.Check(); return; }
         if (!PuzzleSDK.IsHost) return;
         if (!active) {
             return;

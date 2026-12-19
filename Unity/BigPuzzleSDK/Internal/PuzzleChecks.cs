@@ -74,7 +74,12 @@ internal static class PuzzleChecks {
                 if (cmax.intValue > fits) list.Add("Max is " + cmax.intValue + " but only " + fits + " blinks fit in " + csec.floatValue.ToString("0.#") + " seconds (they are at least 1.5 s apart), so it is cut to " + fits + ". Raise Count Seconds or lower Max.");
             }
         }
-        if (c is PuzzleCountValidator validator) {
+        if (c is PuzzleCountValidator cvCopy && new SerializedObject(cvCopy).FindProperty("copyValidator")?.objectReferenceValue is PuzzleCountValidator cvSource) {
+            if (cvSource == cvCopy) list.Add("Copy Validator is set to self. This does nothing.");
+            else if (CountValidatorCopyLoops(cvCopy)) list.Add("Copy Validator leads back to this validator, so the link is cut in the game.");
+            else if (PuzzleOf(cvSource) != PuzzleOf(c)) list.Add($"Copy Validator '{cvSource.name}' is in another puzzle, so it can't win this one.");
+        }
+        if (c is PuzzleCountValidator validator && new SerializedObject(validator).FindProperty("copyValidator")?.objectReferenceValue == null) {
             var so = new SerializedObject(validator);
             SerializedProperty total = so.FindProperty("useCounterTotal");
             if (total != null && total.boolValue) {
@@ -175,7 +180,7 @@ internal static class PuzzleChecks {
                         list.Add($"Slots {string.Join(", ", pair.Value)} all use '{usedName[pair.Key]}' in Answer From, so they will always need the same peg.");
             }
         }
-        if (c is PuzzleCountValidator) {
+        if (c is PuzzleCountValidator && new SerializedObject(c).FindProperty("copyValidator")?.objectReferenceValue == null) {
             var so = new SerializedObject(c);
             SerializedProperty inp = so.FindProperty("input");
             PuzzleSDK owner = PuzzleOf(c);
@@ -192,6 +197,14 @@ internal static class PuzzleChecks {
             if (source != null) {
                 if (CopyLoops((PuzzleDisplay)c)) list.Add("Copy Display leads back to this display, so it will stay blank.");
                 else if (PuzzleOf(source) != PuzzleOf(c)) list.Add($"Copy Display '{source.name}' is in another puzzle, so this display can't follow it.");
+            }
+        }
+        if (c is PuzzleValidator vd) {
+            var source = new SerializedObject(vd).FindProperty("copyValidator")?.objectReferenceValue as PuzzleValidator;
+            if (source != null) {
+                if (source == vd) list.Add("Copy Validator is set to self. This does nothing.");
+                else if (ValidatorCopyLoops(vd)) list.Add("Copy Validator leads back to this validator, so the link is cut in the game.");
+                else if (PuzzleOf(source) != PuzzleOf(c)) list.Add($"Copy Validator '{source.name}' is in another puzzle, so it can't win this one.");
             }
         }
         if (c is PuzzleKeyDispenser) {
@@ -331,6 +344,28 @@ internal static class PuzzleChecks {
     }
 
     private static string Label(Object o) => o is Component comp ? $"'{comp.name}' ({comp.GetType().Name})" : $"'{o.name}'";
+
+    private static bool CountValidatorCopyLoops(PuzzleCountValidator start) {
+        var seen = new HashSet<PuzzleCountValidator> { start };
+        PuzzleCountValidator cur = start;
+        while (true) {
+            var next = new SerializedObject(cur).FindProperty("copyValidator")?.objectReferenceValue as PuzzleCountValidator;
+            if (next == null) return false;
+            if (!seen.Add(next)) return true;
+            cur = next;
+        }
+    }
+
+    private static bool ValidatorCopyLoops(PuzzleValidator start) {
+        var seen = new HashSet<PuzzleValidator> { start };
+        PuzzleValidator cur = start;
+        while (true) {
+            var next = new SerializedObject(cur).FindProperty("copyValidator")?.objectReferenceValue as PuzzleValidator;
+            if (next == null) return false;
+            if (!seen.Add(next)) return true;
+            cur = next;
+        }
+    }
 
     // Follows Copy Display from this display; true if it comes back to the start (or never ends)
     private static bool CopyLoops(PuzzleDisplay start) {
@@ -549,8 +584,10 @@ internal static class PuzzleChecks {
             if (inputs.Length == 1) list.Add($"Input is linked to Count Input '{inputs[0].name}' automatically.");
         }
         if (c is PuzzlePegBoard && IsEmpty(so, "validator")) {
-            PuzzleValidator[] validators = puzzle.GetComponentsInChildren<PuzzleValidator>(true);
-            if (validators.Length == 1) list.Add($"Validator is linked to '{validators[0].name}' automatically.");
+            var validators = new List<PuzzleValidator>();
+            foreach (PuzzleValidator v in puzzle.GetComponentsInChildren<PuzzleValidator>(true))
+                if (new SerializedObject(v).FindProperty("copyValidator")?.objectReferenceValue == null) validators.Add(v);
+            if (validators.Count == 1) list.Add($"Validator is linked to '{validators[0].name}' automatically.");
         }
         if (c is PuzzlePegBoard) {
             PuzzleDisplay match = AutoAnswerDisplay(so, puzzle);
@@ -1225,7 +1262,23 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
         PuzzleChecks.DrawHelpBoxes((Component)target);
     }
 }
-[CustomEditor(typeof(PuzzleValidator))] internal class PuzzleValidatorEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleValidator))] internal class PuzzleValidatorEditor : PuzzleComponentEditor {
+    public override void OnInspectorGUI() {
+        PuzzleChecks.DrawInfo((Component)target);
+        serializedObject.Update();
+        bool copying = serializedObject.FindProperty("copyValidator")?.objectReferenceValue != null;
+        SerializedProperty it = serializedObject.GetIterator();
+        bool enter = true;
+        while (it.NextVisible(enter)) {
+            enter = false;
+            if (it.propertyPath == "m_Script" || (copying && it.propertyPath == "onIncorrect")) {
+                using (new EditorGUI.DisabledScope(true)) EditorGUILayout.PropertyField(it, true);
+            } else EditorGUILayout.PropertyField(it, true);
+        }
+        serializedObject.ApplyModifiedProperties();
+        PuzzleChecks.DrawHelpBoxes((Component)target);
+    }
+}
 [CustomEditor(typeof(PuzzleLight))] internal class PuzzleLightEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleTimer))] internal class PuzzleTimerEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleProgressBar))] internal class PuzzleProgressBarEditor : PuzzleComponentEditor { }
@@ -1254,7 +1307,23 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
     }
 }
 [CustomEditor(typeof(PuzzleCountInput))] internal class PuzzleCountInputEditor : PuzzleComponentEditor { }
-[CustomEditor(typeof(PuzzleCountValidator))] internal class PuzzleCountValidatorEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleCountValidator))] internal class PuzzleCountValidatorEditor : PuzzleComponentEditor {
+    public override void OnInspectorGUI() {
+        PuzzleChecks.DrawInfo((Component)target);
+        serializedObject.Update();
+        bool copying = serializedObject.FindProperty("copyValidator")?.objectReferenceValue != null;
+        SerializedProperty it = serializedObject.GetIterator();
+        bool enter = true;
+        while (it.NextVisible(enter)) {
+            enter = false;
+            bool off = it.propertyPath == "m_Script" || (copying && (it.propertyPath == "onIncorrect" || it.propertyPath == "input" || it.propertyPath == "useCounterTotal"));
+            if (off) { using (new EditorGUI.DisabledScope(true)) EditorGUILayout.PropertyField(it, true); }
+            else EditorGUILayout.PropertyField(it, true);
+        }
+        serializedObject.ApplyModifiedProperties();
+        PuzzleChecks.DrawHelpBoxes((Component)target);
+    }
+}
 [CustomEditor(typeof(PuzzleIntercom))] internal class PuzzleIntercomEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleIntercomSpeaker))] internal class PuzzleIntercomSpeakerEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzlePaintSwatch))] internal class PuzzlePaintSwatchEditor : PuzzleComponentEditor { }

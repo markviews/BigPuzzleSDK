@@ -1265,7 +1265,7 @@
 </tr>
 <tr>
 <td>Validator</td>
-<td>Optional. Left empty, the puzzle's only Validator is used. Kept up to date for you: correct = <code>SetCorrect(true)</code> + <code>TurnOn()</code>, wrong = <code>SetCorrect(false)</code> + <code>TurnOn()</code>, pegs missing = <code>SetCorrect(false)</code> + <code>TurnOff()</code>.</td>
+<td>Optional. Left empty, the puzzle's only Validator (not counting copies) is used. Kept up to date for you: correct = <code>SetCorrect(true)</code> + <code>TurnOn()</code>, wrong = <code>SetCorrect(false)</code> + <code>TurnOn()</code>, pegs missing = <code>SetCorrect(false)</code> + <code>TurnOff()</code>.</td>
 </tr>
 </tbody>
 </table></div>
@@ -1514,6 +1514,10 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <tr>
 <td>Poke Button</td>
 <td>Optional. Pressing it calls <code>Check()</code>; it turns on and off with the screen and re-arms after each result (Auto Enable Seconds is locked at 0).</td>
+</tr>
+<tr>
+<td>Copy Validator</td>
+<td>Optional. Another Count Validator to copy. This one has no logic of its own: it shows what that one shows, and <code>SetAnswer</code>, <code>Check</code>, <code>TurnOn</code>, <code>TurnOff</code>, <code>Answer</code>, <code>IsCorrect</code>, <code>IsChecking</code> and <code>IsOn</code> are passed on to it. Its Poke Button works too. Input, Use Counter Total and On Incorrect are only used on the validator being copied. A loop of copies gets a warning and the link is cut.</td>
 </tr>
 <tr>
 <td>Use Counter Total</td>
@@ -1932,6 +1936,10 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <tr>
 <td>Poke Button</td>
 <td>Optional. Pressing it calls <code>Check()</code>; it turns on and off with the screen and re-arms after each result (Auto Enable Seconds is locked at 0).</td>
+</tr>
+<tr>
+<td>Copy Validator</td>
+<td>Optional. This validator has no logic of its own: it shows what the other one shows, and <code>SetCorrect</code>, <code>Check</code>, <code>TurnOn</code>, <code>TurnOff</code>, <code>IsCorrect</code> and <code>IsOn</code> are passed on to it. Its Poke Button works too. On Incorrect is only used on the validator being copied. A Peg Board with no Validator set links to the only validator that isn't a copy. A loop of copies gets a warning and the link is cut.</td>
 </tr>
 </tbody>
 </table></div>

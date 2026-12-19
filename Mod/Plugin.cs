@@ -2487,7 +2487,7 @@ namespace BigPuzzleSDK {
             var displays = new List<PuzzleDisplay>();
             foreach (PendingScript p in ctx.pending) {
                 if (p.instance is PuzzleCountInput i) inputs.Add(i);
-                else if (p.instance is PuzzleValidator v) validators.Add(v);
+                else if (p.instance is PuzzleValidator v) { if (!v.CopiesAnother) validators.Add(v); }
                 else if (p.instance is PuzzlePegBoard b) boards.Add(b);
                 else if (p.instance is PuzzleDisplay d) displays.Add(d);
             }

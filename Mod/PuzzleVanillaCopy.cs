@@ -1275,7 +1275,44 @@ public class PuzzleCountValidator : PuzzleVanillaCopy {
     // Set in the Inspector (optional): pressing it calls Check(), and it is switched on and off with the screen
     private PuzzlePokeButton pokeButton;
 
+    // Set in the Inspector (optional): no logic of its own, it shows what the other one shows and its functions are forwarded to it
+    private PuzzleCountValidator copyValidator;
+    private int mirrorClickable = -1;
+
     private const int None = 0, Correct = 1, Incorrect = 2, Checking = 3, Off_ = 4;   // Off_: screen off
+
+    // The validator at the end of a chain of copies (this one if it copies nothing, or the copies loop)
+    private PuzzleCountValidator Root() {
+        PuzzleCountValidator cur = this;
+        for (int i = 0; i < 32; i++) {
+            if (cur.copyValidator == null) return cur;
+            cur = cur.copyValidator;
+        }
+        return this;
+    }
+    private PuzzleCountValidator Source() { PuzzleCountValidator r = Root(); return r == this ? null : r; }
+    internal bool CopiesAnother { get { BreakLoop(); return copyValidator != null; } }
+
+    // A chain of copies that leads back to this validator is cut here, so nothing can loop
+    private void BreakLoop() {
+        PuzzleCountValidator cur = copyValidator;
+        for (int i = 0; cur != null && i < 32; i++) {
+            if (cur == this) {
+                Plugin.log.LogWarning($"[PuzzleCountValidator] '{name}': Copy Validator leads back to this validator, so the link was cut.");
+                copyValidator = null;
+                return;
+            }
+            cur = cur.copyValidator;
+        }
+    }
+
+    // A copy takes the other one's result and answer (already synced to every PC) and shows them itself
+    private void Follow(PuzzleCountValidator src) {
+        if (result != src.result || shownAnswer != src.shownAnswer) { result = src.result; shownAnswer = src.shownAnswer; Refresh(); }
+        if (!PuzzleSDK.IsHost || pokeButton == null) return;
+        int clickable = src.result != Checking && src.result != Off_ ? 1 : 0;
+        if (clickable != mirrorClickable) { mirrorClickable = clickable; pokeButton.SetClickable(clickable == 1); }
+    }
 
     private ValidatorDisplay screen;
     private CountingDisplay digits;
@@ -1287,16 +1324,17 @@ public class PuzzleCountValidator : PuzzleVanillaCopy {
     private float checkDoneAt;         // host: when the count-up ends
 
     // Read-only for scripts
-    public int Answer => answer;
-    public bool IsCorrect => result == Correct;
+    public int Answer => Root().answer;
+    public bool IsCorrect => Root().result == Correct;
     internal PuzzleCountInput Input => input;
     // The puzzle's only Count Input, when the creator left Input empty
     internal void AutoLink(PuzzleCountInput only) { if (input == null) input = only; }
-    public bool IsChecking => result == Checking;
-    public bool IsOn => result != Off_;
+    public bool IsChecking => Root().result == Checking;
+    public bool IsOn => Root().result != Off_;
     internal bool IsDesired => desired;
 
     internal void SetupScreen(GameObject copy) {
+        BreakLoop();
         Component v = copy.GetComponentInChildren(Il2CppType.Of<ValidatorDisplay>(), true);
         screen = v != null ? v.TryCast<ValidatorDisplay>() : null;
         Component d = copy.GetComponentInChildren(Il2CppType.Of<CountingDisplay>(), true);
@@ -1308,6 +1346,7 @@ public class PuzzleCountValidator : PuzzleVanillaCopy {
     }
 
     internal void StartScreen() {
+        BreakLoop();
         if (pokeButton != null) {
             pokeButton.autoEnableSeconds = 0f;   // the screen re-arms the button itself
             pokeButton.pressedHook += Check;   // runs on the host, like Check()
@@ -1359,15 +1398,17 @@ public class PuzzleCountValidator : PuzzleVanillaCopy {
 
     // Called from Update every frame, on every PC
     internal void Watch() {
-        if (PuzzleSDK.IsHost) SyncPower();
-        if (PuzzleSDK.IsHost && useCounterTotal && PuzzleCounter.TotalFor(transform, out int total) && total != lastTotal) {
+        PuzzleCountValidator src = Source();
+        if (src != null) Follow(src);
+        else if (PuzzleSDK.IsHost) SyncPower();
+        if (src == null && PuzzleSDK.IsHost && useCounterTotal && PuzzleCounter.TotalFor(transform, out int total) && total != lastTotal) {
             lastTotal = total;
             answer = total;   // the same as SetAnswer(total); a later SetAnswer() overrides it until the total changes again
             if (result != Off_) SetResult(None);
         }
         if (refreshAt1 > 0f && Time.time >= refreshAt1) { refreshAt1 = -1f; shownResult = -1; shownNumber = -1; }
         else if (refreshAt2 > 0f && Time.time >= refreshAt2) { refreshAt2 = -1f; shownResult = -1; shownNumber = -1; }
-        if (PuzzleSDK.IsHost) {
+        if (PuzzleSDK.IsHost && src == null) {
             // The count-up has reached the answer: show and fire the result
             if (result == Checking && Time.time >= checkDoneAt) {
                 bool correct = input != null && checkedValue == answer;
@@ -1424,6 +1465,8 @@ public class PuzzleCountValidator : PuzzleVanillaCopy {
     // Host only. Counts the dials up to the answer, then shows whether the counter matched and
     // fires On Correct or On Incorrect. The counter's number is taken now.
     public void Check() {
+        PuzzleCountValidator src = Source();
+        if (src != null) { src.Check(); return; }
         if (!PuzzleSDK.IsHost || result == Checking || result == Off_) return;   // nothing while off or busy
         checkedValue = input != null ? input.Value : -1;
         lastValue = checkedValue;
@@ -1435,6 +1478,8 @@ public class PuzzleCountValidator : PuzzleVanillaCopy {
 
     // Host only. Changes the answer; the screen goes back to 00 (an off screen stays off).
     public void SetAnswer(int value) {
+        PuzzleCountValidator src = Source();
+        if (src != null) { src.SetAnswer(value); return; }
         if (!PuzzleSDK.IsHost) return;
         answer = value;
         if (result != Off_) SetResult(None);
@@ -1443,6 +1488,8 @@ public class PuzzleCountValidator : PuzzleVanillaCopy {
     // Host only. Turns the screen on: 00, ready to check.
     // (Only shows while the puzzle is switched on; until then it is remembered and shown when the puzzle starts.)
     public void TurnOn() {
+        PuzzleCountValidator src = Source();
+        if (src != null) { src.TurnOn(); return; }
         if (!PuzzleSDK.IsHost) return;
         desired = true;
         if (!Wanted()) return;
@@ -1453,6 +1500,8 @@ public class PuzzleCountValidator : PuzzleVanillaCopy {
     // Host only. Turns the screen off (cancels a check in progress; shows 00). Check() does
     // nothing while it is off.
     public void TurnOff() {
+        PuzzleCountValidator src = Source();
+        if (src != null) { src.TurnOff(); return; }
         if (!PuzzleSDK.IsHost) return;
         desired = false;
         SetResult(Off_);
