@@ -46,8 +46,7 @@ a:hover { text-decoration: underline; }
 .top-in { max-width: 1240px; margin: 0 auto; padding: 0 20px; height: 58px; display: flex; align-items: center; gap: 22px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); letter-spacing: .2px; white-space: nowrap; }
 .brand:hover { text-decoration: none; }
-.brand i { width: 26px; height: 26px; border-radius: 8px; background: linear-gradient(135deg, #3b6cf6, #8a5cf6); display: inline-block; position: relative; }
-.brand i::after { content: ""; position: absolute; inset: 7px; border-radius: 3px; background: rgba(255,255,255,.92); }
+.brand i { width: 30px; height: 30px; border-radius: 8px; background: url(images/logo.png) center / cover; display: inline-block; }
 .tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; }
 .tabs a { color: var(--muted); padding: 7px 13px; border-radius: 9px; white-space: nowrap; font-weight: 500; }
 .tabs a:hover { background: var(--accent-soft); text-decoration: none; color: var(--text); }
