@@ -1968,11 +1968,11 @@ namespace BigPuzzleSDK {
             if (moddedProps.Count == 0 && moddedHomes.Count == 0) return true;
             // A hook decides for itself what it takes (the game's items and ours alike)
             if (PuzzleHook.Decide(prop, home, out bool hookAnswer)) return hookAnswer;
-            // A player's belt, backpack and head (the blindfold) take modded items too (not gourds, which are kept with their own holders)
+            // A player's belt, backpack, holster and head (the blindfold) take modded items too
             try {
                 bool pocket = home.isInventory || home.name.StartsWith("GoesIn") || home.pinGroup.ToString().StartsWith("GoesIn")
                     || home.pinGroup == PropGroup.Blindfold || home.parentCharacter != null;
-                if (pocket && prop.GetComponent<RewardGourd>() == null) return true;
+                if (pocket) return true;
             } catch (Exception) { }
             bool propIsModded = moddedProps.Contains(prop.Pointer), homeIsModded = moddedHomes.Contains(home.Pointer);
             if (propIsModded == homeIsModded) return true;

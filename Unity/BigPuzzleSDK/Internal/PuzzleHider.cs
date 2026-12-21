@@ -20,6 +20,11 @@ public class PuzzleHider : MonoBehaviour {
 
     [Tooltip("Show in 4-player lobbies (and larger).")]
     [SerializeField] private bool show4 = true;
+
+    [Tooltip("Leave this object and everything under it out of the map miniature.")]
+    [SerializeField] private bool excludeFromMiniature = false;
+
+    internal bool ExcludedFromMiniature => excludeFromMiniature;
 }
 
 #if UNITY_EDITOR
@@ -35,6 +40,9 @@ internal class PuzzleHiderEditor : UnityEditor.Editor {
         UnityEditor.EditorGUILayout.PropertyField(p2, new GUIContent("2 players", p2.tooltip));
         UnityEditor.EditorGUILayout.PropertyField(p3, new GUIContent("3 players", p3.tooltip));
         UnityEditor.EditorGUILayout.PropertyField(p4, new GUIContent("4+ players", p4.tooltip));
+        UnityEditor.SerializedProperty px = serializedObject.FindProperty("excludeFromMiniature");
+        UnityEditor.EditorGUILayout.Space();
+        UnityEditor.EditorGUILayout.PropertyField(px, new GUIContent("Exclude from miniature", px.tooltip));
         serializedObject.ApplyModifiedProperties();
 
         PuzzleChecks.DrawHelpBoxes((PuzzleHider)target);

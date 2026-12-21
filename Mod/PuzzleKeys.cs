@@ -309,12 +309,28 @@ public class PuzzleKeyDispenser : PuzzleVanillaCopy {
         return true;
     }
 
+    private void UncutKey(GameObject key) {
+        try {
+            bool changed = false;
+            foreach (Component c in key.GetComponentsInChildren(Il2CppType.Of<KeyBlank>(), true)) {
+                KeyBlank blank = c != null ? c.TryCast<KeyBlank>() : null;
+                if (blank == null) continue;
+                if (blank.startFinished) { blank.startFinished = false; changed = true; }
+                for (int i = 0; i < blank.cuts.Count; i++) if (blank.cuts[i]) { blank.cuts[i] = false; changed = true; }
+                Prop prop = blank.prop != null ? blank.prop : key.GetComponent<Prop>();
+                if (prop != null && prop.propGroups != null) {
+                    while (prop.propGroups.Contains(blank.finishedPropGroup)) { prop.propGroups.Remove(blank.finishedPropGroup); changed = true; }
+                }
+            }
+        } catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleKeyDispenser] '{name}': could not reset the key to uncut ({ex.GetType().Name}: {ex.Message})."); }
+    }
+
     // Big and black keys are already cut; they are also coloured here
     private void PrepareKey() {
         GameObject key = FirstPropObject();
         if (key == null || !key.activeInHierarchy) return;   // not spawned yet
         keyPrepared = true;
-        if (keyType == PuzzleKeyType.Normal) return;
+        if (keyType == PuzzleKeyType.Normal) { UncutKey(key); return; }
         try {
             foreach (Component c in key.GetComponentsInChildren(Il2CppType.Of<KeyBlank>(), true)) {
                 KeyBlank blank = c != null ? c.TryCast<KeyBlank>() : null;

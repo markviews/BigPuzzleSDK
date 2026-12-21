@@ -22,11 +22,17 @@ internal class PuzzleMapMarkerEditor : PuzzleComponentEditor {
 
     private class Part { public Renderer renderer; public Color32 color; public int index; }
 
+    // Under a Hider that has Exclude From Miniature ticked
+    private static bool Excluded(Transform t) {
+        foreach (PuzzleHider h in t.GetComponentsInParent<PuzzleHider>(true)) if (h.ExcludedFromMiniature) return true;
+        return false;
+    }
+
     private static void Generate(PuzzleMapMarker marker) {
         Transform root = marker.transform.root;
         var parts = new List<Part>();
         foreach (MeshRenderer r in root.GetComponentsInChildren<MeshRenderer>(true)) {
-            if (r.transform.IsChildOf(marker.transform) || !r.enabled) continue;
+            if (r.transform.IsChildOf(marker.transform) || !r.enabled || Excluded(r.transform)) continue;
             if (r.GetComponent<MeshFilter>() == null || r.GetComponent<MeshFilter>().sharedMesh == null) continue;
             Color c = ColorOf(r);
             if (c.a < 0.5f) continue;

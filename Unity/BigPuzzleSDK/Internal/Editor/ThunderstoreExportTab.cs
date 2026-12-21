@@ -20,7 +20,7 @@ public partial class PuzzleExporterWindow
 {
     // What every exported package depends on (Thunderstore format: Author-PackageName-Version).
     // Keep SdkDependency's version in step with the SDK release the puzzles are made against.
-    private const string SdkDependency = "markviews-BigPuzzleSDK-0.1.0";
+    private static string SdkDependency { get { return "markviews-BigPuzzleSDK-" + BigPuzzleSDK.SdkVersion.Current; } }
     private const string BepInExDependency = "BepInEx-BepInExPack_IL2CPP-6.0.788";
 
     private const int IconSize = 256;               // Thunderstore wants exactly 256 x 256
