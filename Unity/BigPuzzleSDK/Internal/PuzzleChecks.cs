@@ -43,6 +43,18 @@ internal static class PuzzleChecks {
         if (IsSdkComponent(c) && InScene(c) && PuzzleOf(c) == null)
             list.Add("This isn't inside any puzzle (no PuzzleSDK on it or above it), so it won't be exported with one.");
 
+        if (c is PuzzleFireworkLauncher fw && PuzzleOf(c) != null) {
+            SerializedProperty kind = new SerializedObject(fw).FindProperty("launcherType");
+            if (kind != null && kind.enumValueIndex == 1) {
+                foreach (PuzzlePokeButton pb in PuzzleOf(c).GetComponentsInChildren<PuzzlePokeButton>(true)) {
+                    float reset = new SerializedObject(pb).FindProperty("autoEnableSeconds").floatValue;
+                    if (reset <= 0f || reset >= 50f) continue;
+                    foreach (var call in Calls(pb, "onPressed"))
+                        if (call.target == fw && call.method == "Fire") { list.Add($"'{pb.name}' can be pressed again after {reset:0.#} s, but the Firework launcher needs 50 s to be ready. Set its Auto Enable Seconds to 50."); break; }
+                }
+            }
+        }
+
         if (c is PuzzleSDK sdk && sdk.transform.parent != null) {
             PuzzleSDK outer = sdk.transform.parent.GetComponentInParent<PuzzleSDK>(true);
             if (outer != null)
@@ -1186,14 +1198,31 @@ internal class PuzzlePressInOrderEditor : PuzzleComponentEditor {
             if (it.propertyPath == "m_Script") { using (new EditorGUI.DisabledScope(true)) EditorGUILayout.PropertyField(it); }
             else if (it.propertyPath == "lights") DrawPairs(it, serializedObject.FindProperty("buttons"));
             else if (it.propertyPath == "buttons") continue;
-            else if ((it.propertyPath == "phaseSeconds" || it.propertyPath == "phaseBars") && !serializedObject.FindProperty("holdAtEnd").boolValue) continue;
+            else if (it.propertyPath == "holdAtEnd" || it.propertyPath == "phaseSeconds" || it.propertyPath == "phaseBars") continue;
             else {
                 if (it.propertyPath == "onEnd") EditorGUILayout.HelpBox("Runs when the game ends, however it ended: after the last right press, on End(), and after On Fail.", MessageType.Info);
                 EditorGUILayout.PropertyField(it, true);
             }
         }
+        DrawAdvanced();
         serializedObject.ApplyModifiedProperties();
         PuzzleChecks.DrawHelpBoxes((Component)target);
+    }
+
+    // The timed mode sits in a folded "Advanced" section at the bottom
+    private void DrawAdvanced() {
+        SerializedProperty hold = serializedObject.FindProperty("holdAtEnd");
+        SerializedProperty seconds = serializedObject.FindProperty("phaseSeconds"), bars = serializedObject.FindProperty("phaseBars");
+        string key = "BigPuzzleSDK.PressInOrder.Advanced." + target.GetInstanceID();
+        bool open = SessionState.GetBool(key, false);
+        bool now = EditorGUILayout.Foldout(open, "Advanced", true);
+        if (now != open) SessionState.SetBool(key, now);
+        if (!now) return;
+        EditorGUI.indentLevel++;
+        EditorGUILayout.PropertyField(hold);
+        EditorGUILayout.PropertyField(seconds);
+        EditorGUILayout.PropertyField(bars, true);
+        EditorGUI.indentLevel--;
     }
 
     // One row per pair: a light and a button, both drag and drop

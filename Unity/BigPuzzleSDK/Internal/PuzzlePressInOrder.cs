@@ -38,6 +38,9 @@ public class PuzzlePressInOrder : MonoBehaviour {
     [Tooltip("A button other than the lit one was pressed (or, in Hold At End mode, the wrong buttons were held when the phase ended). The lights are already off, and Fail() has been called on every Progress Bar and Phase Bar.")]
     [SerializeField] private UnityEvent onFail;
 
+    [Tooltip("The last right press was made: every round is done. Fires just before On End.")]
+    [SerializeField] private UnityEvent onSuccess;
+
     [Tooltip("The game is over, however it ended. The lights are already off.")]
     [SerializeField] private UnityEvent onEnd;
 

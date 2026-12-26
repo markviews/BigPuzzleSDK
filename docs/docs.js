@@ -65,7 +65,7 @@
   }
 
   var expand = document.getElementById("expand"), collapse = document.getElementById("collapse");
-  function setAll(open) { document.querySelectorAll("details.card:not([hidden]), details.sec").forEach(function (d) { d.open = open; }); }
+  function setAll(open) { document.querySelectorAll("details.card:not([hidden]), details.sec, details.adv").forEach(function (d) { d.open = open; }); }
   if (expand) expand.addEventListener("click", function () { setAll(true); });
   if (collapse) collapse.addEventListener("click", function () { setAll(false); });
 

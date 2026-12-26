@@ -11,38 +11,45 @@
 <div class="page has-side"><nav class="side" aria-label="Categories"><h6>Browse</h6><ul class="cats"><li><button class="cat-link" data-cat="all" aria-pressed="true"><span class="dot" style="--c:var(--accent)"></span>All components<span class="n">72</span></button></li><li><button class="cat-link" data-cat="essential-items" aria-pressed="false"><span class="dot" style="--c:#3b6cf6"></span>Essential Items<span class="n">8</span></button></li><li><button class="cat-link" data-cat="game-materials" aria-pressed="false"><span class="dot" style="--c:#8a5cf6"></span>Game Materials<span class="n">1</span></button></li><li><button class="cat-link" data-cat="add-component-scripts" aria-pressed="false"><span class="dot" style="--c:#0e9f8e"></span>Add Component Scripts<span class="n">17</span></button></li><li><button class="cat-link" data-cat="buttons-and-switches" aria-pressed="false"><span class="dot" style="--c:#e0792a"></span>Buttons and Switches<span class="n">5</span></button></li><li><button class="cat-link" data-cat="pegs" aria-pressed="false"><span class="dot" style="--c:#d6457b"></span>Pegs<span class="n">9</span></button></li><li><button class="cat-link" data-cat="feedback" aria-pressed="false"><span class="dot" style="--c:#2f9e44"></span>Feedback<span class="n">7</span></button></li><li><button class="cat-link" data-cat="tower" aria-pressed="false"><span class="dot" style="--c:#c28a00"></span>Tower<span class="n">4</span></button></li><li><button class="cat-link" data-cat="audio-and-radio" aria-pressed="false"><span class="dot" style="--c:#4a90c2"></span>Audio and Radio<span class="n">5</span></button></li><li><button class="cat-link" data-cat="goals-and-challenges" aria-pressed="false"><span class="dot" style="--c:#7a5af8"></span>Goals and Challenges<span class="n">5</span></button></li><li><button class="cat-link" data-cat="props-and-objects" aria-pressed="false"><span class="dot" style="--c:#3b6cf6"></span>Props and Objects<span class="n">8</span></button></li><li><button class="cat-link" data-cat="players-and-gates" aria-pressed="false"><span class="dot" style="--c:#8a5cf6"></span>Players and Gates<span class="n">3</span></button></li></ul></nav><main><div class="hero"><h1>Components</h1>
 <p>Most components come as prefabs: drag them in from the SDK folder. A few are added from the Add Component menu; those are grouped together in <a href="#add-component-scripts">Add Component Scripts</a>.</p>
 <p>You can create some very complex puzzles without any C# scripting. <a href="#press-in-order">Press In Order</a> is a very useful one.</p>
-<div class="tools"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search components and fields" autocomplete="off" aria-label="Search components"><kbd>/</kbd></label><button class="btn" id="expand" type="button">Expand all</button><button class="btn" id="collapse" type="button">Collapse all</button></div><div class="status" id="status" aria-live="polite"></div></div><section class="cat" id="essential-items" data-cat="essential-items" style="--c:#3b6cf6"><header class="cat-head"><h2>Essential Items</h2><span class="count"></span></header><div class="cards"><details class="card" id="puzzle-sdk"><summary><span class="badge">PS</span><span class="ttl">Puzzle SDK</span><span class="sum">The puzzle&#x27;s main component, one on the root object.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSDK</code></p>
+<div class="tools"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search components and fields" autocomplete="off" aria-label="Search components"><kbd>/</kbd></label><button class="btn" id="expand" type="button">Expand all</button><button class="btn" id="collapse" type="button">Collapse all</button></div><div class="status" id="status" aria-live="polite"></div></div><section class="cat" id="essential-items" data-cat="essential-items" style="--c:#3b6cf6"><header class="cat-head"><h2>Essential Items</h2><span class="count"></span></header><div class="cards"><details class="card" id="puzzle-sdk"><summary><span class="badge">PS</span><span class="ttl">Puzzle SDK</span><span class="sum">The puzzle's main component.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSDK</code></p>
 <p>The puzzle's main component, one on the root object. The puzzle spawns in-game exactly where this object sits in your scene (position and rotation), and it tells you when the puzzle starts, stops and is won.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Debug Teleport</td>
+<td>Transform</td>
 <td>Ctrl+F1 teleports you here when the puzzle is in your <code>BigPuzzleSDK</code> test folder. Test sessions (Host Game &gt; PUZZLE SDK) start you here.</td>
 </tr>
 <tr>
 <td>Test Spawns</td>
+<td>List&lt;Transform&gt;</td>
 <td>Where test sessions put the test players: test player 1 at the first, test player 2 at the second, and so on. A test player without one stands in a row beside Debug Teleport.</td>
 </tr>
 <tr>
 <td>Puzzle Type</td>
+<td>PuzzleType</td>
 <td><code>Puzzle</code>: rewards a gourd (needs one Gourd Vice or one Box to hold the gourd, and one Pillow). <code>Tower</code>: a gourd tower (needs 10+ Gourd Plinths). <code>None</code>: anything else.</td>
 </tr>
 <tr>
 <td>Gourd Color</td>
+<td>Color</td>
 <td>The color of this puzzle's gourd, whether a Gourd Vice or a Box holds it. Only used when Puzzle Type is <code>Puzzle</code>. Defaults to the usual modded teal, so you can color harder puzzles differently, like the base game.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -61,255 +68,403 @@
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsWon</code> (bool)</td>
+<td><code>IsWon</code></td>
+<td>bool</td>
 <td><code>Win()</code> has been called.</td>
 </tr>
 <tr>
-<td><code>IsRunning</code> (bool)</td>
+<td><code>IsRunning</code></td>
+<td>bool</td>
 <td>A Start Switch is on.</td>
 </tr>
 <tr>
-<td><code>PuzzleSDK.IsHost</code> (bool)</td>
+<td><code>PuzzleSDK.IsHost</code></td>
+<td>bool</td>
 <td>True on the host and in single player. Functions that change the puzzle only work there.</td>
+</tr>
+<tr>
+<td><code>players</code></td>
+<td>IReadOnlyList&lt;PuzzlePlayer&gt;</td>
+<td>Static. Every player of the lobby: the host first, then by when they joined, the same order on every PC. A player who leaves stays in their place with isOnline false, and comes back to it if they rejoin.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Win()</code></td>
-<td>Host only. Fires every Confetti and releases every Gourd Vice, then On Win.</td>
+<td>Yes</td>
+<td>Fires every Confetti and releases every Gourd Vice, then On Win.</td>
+</tr>
+<tr>
+<td><code>Of(Transform t) → PuzzleSDK</code></td>
+<td>No</td>
+<td>Static. The puzzle that owns this object, or null. Handy for a script that has no reference to it.</td>
+</tr>
+<tr>
+<td><code>RegisterAssemblyOf(object anyObject)</code></td>
+<td>No</td>
+<td>Static. Called by the plugin class the exporter adds to your scripts DLL. Not for your own code.</td>
+</tr>
+<tr>
+<td><code>StartPuzzle()</code></td>
+<td>Yes</td>
+<td>Does what a player flipping the Start Switch on does: every Start Switch in this puzzle moves for every player and On Puzzle Start fires. Does nothing if already running, or if the puzzle has no Start Switch.</td>
+</tr>
+<tr>
+<td><code>StopPuzzle()</code></td>
+<td>Yes</td>
+<td>Does what a player flipping the Start Switch back does: the switches move and On Puzzle Stop fires. Does nothing if not running.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#puzzle-sdk">Link to this</a></div></details><details class="card" id="gourd-vice"><summary><span class="badge">GV<img src="images/components/gourd-vice.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Gourd Vice</span><span class="sum">The game&#x27;s gourd vice.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleGourdVice</code></p>
+</table></div><a class="permalink" href="#puzzle-sdk">Link to this</a></div></details><details class="card" id="gourd-vice"><summary><span class="badge">GV<img src="images/components/gourd-vice.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Gourd Vice</span><span class="sum">Holds a gourd</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleGourdVice</code></p>
 <figure class="shot" data-path="images/components/gourd-vice.png"><img src="images/components/gourd-vice.png" alt="Gourd Vice" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/gourd-vice.png</code></figcaption></figure>
-<p>The game's gourd vice. <code>PuzzleSDK.Win()</code> releases it. Every <code>Puzzle</code> needs either a Gourd Vice or a <a href="#box">Box</a> to hold its gourd, not both.</p>
+<p><code>PuzzleSDK.Win()</code> releases it.</p>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsReleased</code> (bool)</td>
-<td>The vice has been released. The same on every PC.</td>
+<td><code>IsReleased</code></td>
+<td>bool</td>
+<td>The vice has been released.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Release()</code></td>
-<td>Host only. Opens the vice and lets the gourd go, without calling <code>Win()</code>. Does nothing if it is already released.</td>
+<td>Yes</td>
+<td>Opens the vice and lets the gourd go, without calling <code>Win()</code>. Does nothing if it is already released.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#gourd-vice">Link to this</a></div></details><details class="card" id="box"><summary><span class="badge">BO<img src="images/components/box.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Box</span><span class="sum">The game&#x27;s glass box with a lid.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleBox</code></p>
+</table></div><a class="permalink" href="#gourd-vice">Link to this</a></div></details><details class="card" id="box"><summary><span class="badge">BO<img src="images/components/box.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Box</span><span class="sum">Holds a gourd</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleBox</code></p>
 <figure class="shot" data-path="images/components/box.png"><img src="images/components/box.png" alt="Box" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/box.png</code></figcaption></figure>
-<p>The game's glass box with a lid. Starts closed.</p>
-<p>In a <code>Puzzle</code> with no Gourd Vice, the box holds the puzzle's gourd, and the box's glass and lid stop players reaching it until the box is open. Picking the gourd up completes the puzzle: there is no win event. The gourd is saved as held, in the tower, or lost, and is never put back in the box once someone has held it. A puzzle needs either a Gourd Vice or a Box; if it has both, only the vice's gourd is used.</p>
+<p>Holds a gourd</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Box Type</td>
-<td>What the box looks like: <code>Glass</code> is the plain glass box, <code>Camo</code> is the camouflaged one from Musical Holiday. Only the look: it opens and holds the gourd the same way.</td>
+<td>PuzzleBoxType</td>
+<td><code>Glass</code>, <code>Camo</code></td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsOpen</code> (bool)</td>
+<td><code>IsOpen</code></td>
+<td>bool</td>
 <td>The lid is open.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Open()</code></td>
-<td>Host only. Stays open until <code>Close()</code>.</td>
+<td>Yes</td>
+<td>Stays open until <code>Close()</code>.</td>
 </tr>
 <tr>
 <td><code>HoldToOpen()</code></td>
-<td>Host only. For a Hold Button's On Pressed: open while held.</td>
+<td>Yes</td>
+<td>For a Hold Button's On Pressed: open while held.</td>
 </tr>
 <tr>
 <td><code>Close()</code></td>
-<td>Host only.</td>
+<td>Yes</td>
+<td>Closes it.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#box">Link to this</a></div></details><details class="card" id="start-switch"><summary><span class="badge">SS<img src="images/components/start-switch.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Start Switch</span><span class="sum">The game&#x27;s start knob.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleStartSwitch</code></p>
+</table></div><a class="permalink" href="#box">Link to this</a></div></details><details class="card" id="start-switch"><summary><span class="badge">SS<img src="images/components/start-switch.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Start Switch</span><span class="sum">Start the puzzle, or other things</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleStartSwitch</code></p>
 <figure class="shot" data-path="images/components/start-switch.png"><img src="images/components/start-switch.png" alt="Start Switch" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/start-switch.png</code></figcaption></figure>
-<p>The game's start knob. On fires Puzzle SDK's On Puzzle Start, off fires On Puzzle Stop.</p>
+<p>Turn things on / off</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
-<th>What it is</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>IsOn</code> (bool)</td>
-<td>Flipped on.</td>
-</tr>
-</tbody>
-</table></div>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Function</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>TurnOn(callFunc)</code> / <code>TurnOff(callFunc)</code></td>
-<td>Host only. Flips the knob for every player. With Toggle Puzzle State ticked this also starts or stops the puzzle, like a player flipping it. <code>callFunc</code> (default true): also fire On Turned On / On Turned Off.</td>
+<td>Toggle Puzzle State</td>
+<td>bool</td>
+<td>Flipping the switch runs PuzzleSDK.Start() / PuzzleSDK.Stop()</td>
+</tr>
+<tr>
+<td>Saves On Reload</td>
+<td>bool</td>
+<td>Saves the position with the game and restores it after the lobby restarts.</td>
+</tr>
+<tr>
+<td>Default State</td>
+<td>bool</td>
+<td>Position the switch starts in (true = on).</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#start-switch">Link to this</a></div></details><details class="card" id="live-signal"><summary><span class="badge">LS<img src="images/components/live-signal.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Live Signal</span><span class="sum">The game&#x27;s &quot;live&quot; lamp.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleLiveSignal</code></p>
-<figure class="shot" data-path="images/components/live-signal.png"><img src="images/components/live-signal.png" alt="Live Signal" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/live-signal.png</code></figcaption></figure>
-<p>The game's "live" lamp. Lights by itself while the puzzle is running.</p>
+</table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On Turned On</td>
+<td>Flipped on.</td>
+</tr>
+<tr>
+<td>On Turned Off</td>
+<td>Flipped off.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsOn</code> (bool)</td>
+<td><code>IsOn</code></td>
+<td>bool</td>
+<td>Flipped on.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Functions</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Host only</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TurnOn(bool callFunc = true)</code></td>
+<td>Yes</td>
+<td>Flips the switch on.</td>
+</tr>
+<tr>
+<td><code>TurnOff(bool callFunc = true)</code></td>
+<td>Yes</td>
+<td>Flips the switch off.</td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#start-switch">Link to this</a></div></details><details class="card" id="live-signal"><summary><span class="badge">LS<img src="images/components/live-signal.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Live Signal</span><span class="sum">Puzzle running indicator</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleLiveSignal</code></p>
+<figure class="shot" data-path="images/components/live-signal.png"><img src="images/components/live-signal.png" alt="Live Signal" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/live-signal.png</code></figcaption></figure>
+<p>The game's "live" lamp. Often used to indicate the puzzle is running</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Toggle With Puzzle State</td>
+<td>bool</td>
+<td>The lamp follows whether the puzzle is running.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IsOn</code></td>
+<td>bool</td>
 <td>The lamp is lit.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>TurnOn()</code></td>
-<td>Host only. Lights the lamp for every player.</td>
+<td>Yes</td>
+<td>Lights the lamp for every player.</td>
 </tr>
 <tr>
 <td><code>TurnOff()</code></td>
-<td>Host only. Puts the lamp out.</td>
+<td>Yes</td>
+<td>Puts the lamp out.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#live-signal">Link to this</a></div></details><details class="card" id="confetti"><summary><span class="badge">CO<img src="images/components/confetti.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Confetti</span><span class="sum">The game&#x27;s confetti cannon.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleConfetti</code></p>
+</table></div><a class="permalink" href="#live-signal">Link to this</a></div></details><details class="card" id="confetti"><summary><span class="badge">CO<img src="images/components/confetti.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Confetti</span><span class="sum">Spawns confetti</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleConfetti</code></p>
 <figure class="shot" data-path="images/components/confetti.png"><img src="images/components/confetti.png" alt="Confetti" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/confetti.png</code></figcaption></figure>
 <p>The game's confetti cannon. <code>PuzzleSDK.Win()</code> fires it.</p>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Fire()</code></td>
-<td>Host only. Fires the confetti for every player, without calling <code>Win()</code>. It can be fired as often as you like.</td>
+<td>Yes</td>
+<td>Fires the confetti</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#confetti">Link to this</a></div></details><details class="card" id="door"><summary><span class="badge">DO<img src="images/components/door.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Door</span><span class="sum">The game&#x27;s double door.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleDoor</code></p>
+</table></div><a class="permalink" href="#confetti">Link to this</a></div></details><details class="card" id="door"><summary><span class="badge">DO<img src="images/components/door.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Door</span><span class="sum">The game's door.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleDoor</code></p>
 <figure class="shot" data-path="images/components/door.png"><img src="images/components/door.png" alt="Door" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/door.png</code></figcaption></figure>
-<p>The game's double door.</p>
+<p>The game's door.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Mode</td>
-<td><code>Open When Puzzle Active</code>: open while the puzzle is on, closed while it's off. <code>Close When Puzzle Active</code> (default): closed while the puzzle is on, open while it's off. <code>Control With Functions Only</code>: starts closed and only <code>Open()</code> / <code>Close()</code> move it. <code>Open()</code> and <code>Close()</code> still work in every mode.</td>
+<td>PuzzleDoorMode</td>
+<td><code>Open When Puzzle Active</code>: open while the puzzle is on, closed while it's off. <br><code>Close When Puzzle Active</code> : closed while the puzzle is on, open while it's off. <br><code>Control With Functions Only</code>: no automatic opening</td>
 </tr>
 <tr>
 <td>Soundproof</td>
+<td>bool</td>
 <td>Blocks voices while closed.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsOpen</code> (bool)</td>
-<td>The door is open right now. The same on every PC.</td>
+<td><code>IsOpen</code></td>
+<td>bool</td>
+<td>The door is open.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Open()</code> / <code>Close()</code></td>
-<td>Host only.</td>
+<td><code>Open()</code></td>
+<td>Yes</td>
+<td>Opens it.</td>
+</tr>
+<tr>
+<td><code>Close()</code></td>
+<td>Yes</td>
+<td>Closes it.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#door">Link to this</a></div></details><details class="card" id="pillow"><summary><span class="badge">PI<img src="images/components/pillow.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Pillow</span><span class="sum">The game&#x27;s gourd valet pillow.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePillow</code></p>
+</table></div><a class="permalink" href="#door">Link to this</a></div></details><details class="card" id="pillow"><summary><span class="badge">PI<img src="images/components/pillow.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Pillow</span><span class="sum">Where gourd appears when lost</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePillow</code></p>
 <figure class="shot" data-path="images/components/pillow.png"><img src="images/components/pillow.png" alt="Pillow" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/pillow.png</code></figcaption></figure>
-<p>The game's gourd valet pillow. Hidden in-game. It appears, with the gourd on it, only if players won this puzzle but lost the gourd last time (it wasn't held or in the tower).</p>
+<p>Gourd appears at the pillow when a puzzle has been beaten but a gourd was not turned in or held when the session was restarted.</p>
 <hr /><a class="permalink" href="#pillow">Link to this</a></div></details></div></section><section class="cat" id="game-materials" data-cat="game-materials" style="--c:#8a5cf6"><header class="cat-head"><h2>Game Materials</h2><span class="count"></span></header><div class="cards"><details class="card" id="game-materials"><summary><span class="badge">GM<img src="images/components/game-materials.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Game Materials</span><span class="sum">These are materials, not components.</span><span class="chev"></span></summary><div class="card-body"><figure class="shot" data-path="images/components/game-materials.png"><img src="images/components/game-materials.png" alt="Game Materials" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/game-materials.png</code></figcaption></figure>
 <p>These are materials, not components. <code>BigPuzzleSDK/Materials</code> has one for each material the game builds its structures with, and for its glass. Drag one onto any Mesh Renderer, like any Unity material. A mesh with several material slots can mix them.</p>
 <p>In-game each one becomes the game's own material, taken from the player's own game, so nothing of the game's is in your puzzle. The editor shows a preview with the game's textures, read from your Big Walk install.</p>
@@ -351,124 +506,143 @@
 </tbody>
 </table></div>
 <p>White Paint means: white for Painted, Glowing Paint, Concrete and Concrete Poured, brown for Wood and Cork, dark red-brown for Metal, grey for Metal Pole, red for Metal Grate, orange for Wire Mesh, navy for Tile, dark red for Carpet, green for Foam Rubber. The others have their own colour and ignore Paint.</p>
-<hr /><a class="permalink" href="#game-materials">Link to this</a></div></details></div></section><section class="cat" id="add-component-scripts" data-cat="add-component-scripts" style="--c:#0e9f8e"><header class="cat-head"><h2>Add Component Scripts</h2><span class="tag">Add Component menu</span><span class="count"></span><div class="cat-intro"><p>These aren't prefabs. Add them to your own objects with <strong>Add Component</strong> &rarr; <strong>Big Puzzle SDK</strong>.</p></div></header><div class="cards"><details class="card" id="animation-sync"><summary><span class="badge">AS</span><span class="ttl">Animation Sync</span><span class="sum">Keeps the Animator on the same object in sync for every player.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleAnimationSync</code></p>
-<p>Keeps the Animator on the same object in sync for every player. The host's Animator is the real one; everyone else follows it, and players who join later start from where it is now. Put it on the object with the Animator. There is nothing to set.</p>
-<p>Only the Animator is synced, not the older Animation component. Triggers are not sent, but the state they lead to is, so set them from a UnityEvent, which runs on every player's PC. Changes made to the Animator on one player's PC only are undone by the host.</p><a class="permalink" href="#animation-sync">Link to this</a></div></details><details class="card" id="custom-item"><summary><span class="badge">CI<img src="images/components/custom-item.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Custom Item</span><span class="sum">Your own model as an item players can pick up, carry and throw.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleItem</code></p>
+<hr /><a class="permalink" href="#game-materials">Link to this</a></div></details></div></section><section class="cat" id="add-component-scripts" data-cat="add-component-scripts" style="--c:#0e9f8e"><header class="cat-head"><h2>Add Component Scripts</h2><span class="tag">Add Component menu</span><span class="count"></span><div class="cat-intro"><p>These aren't prefabs. Add them to your own objects with <strong>Add Component</strong> &rarr; <strong>Big Puzzle SDK</strong>.</p></div></header><div class="cards"><details class="card" id="animation-sync"><summary><span class="badge">AS</span><span class="ttl">Animation Sync</span><span class="sum">Keeps animation in sync</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleAnimationSync</code></p>
+<p>Keeps the Animator on the same object in sync for every player. The host's Animator is the real one;</p>
+<p>You can change it's state using UnityEvents functions or custom scripts.</p><a class="permalink" href="#animation-sync">Link to this</a></div></details><details class="card" id="custom-item"><summary><span class="badge">CI<img src="images/components/custom-item.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Custom Item</span><span class="sum">Your own model as an item</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleItem</code></p>
 <figure class="shot" data-path="images/components/custom-item.png"><img src="images/components/custom-item.png" alt="Custom Item" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/custom-item.png</code></figcaption></figure>
-<p>Your own model as an item players can pick up, carry and throw. Put it on an object with a mesh (or meshes under it). The game fits one box collider around all the meshes; colliders on the model are not used.</p>
+<p>Your own model as an item. Add a box, sphere or capsule collider for collision or one will be auto generated. Mesh colliders do not work.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Pivot</td>
-<td>Optional empty object marking where the item is held and spun when thrown, and which way it points. A yellow cross shows it in the Scene view. Empty = this object's origin.</td>
+<td>Transform</td>
+<td>Optional empty object marking where the item is held from and which way it points.</td>
 </tr>
 <tr>
 <td>Mass</td>
+<td>float</td>
 <td>1 is about a cowbell.</td>
 </tr>
 <tr>
 <td>Sounds</td>
+<td>PuzzleItemSounds</td>
 <td>Grab, release and bump sounds copied from a game item: <code>Peg</code>, <code>Cowbell</code>, <code>Buoy</code>, <code>Football</code>, <code>Cannonball</code>, <code>Torch</code>, <code>FoldingChair</code>, <code>WalkieTalkie</code>, <code>Binoculars</code>, <code>Kettle</code>, <code>NightVisionGoggles</code>, <code>LaserPointer</code>, <code>Clock</code>, <code>Pomodoro</code>, <code>Sign</code>, <code>FlareGun</code>, <code>Blindfold</code>, <code>Megaphone</code>, <code>SalonBrush</code>, <code>Laptop</code>, <code>FoldingMap</code>, <code>CoordinatesTracker</code>, <code>GourdHolder</code>, <code>GourdCradle</code>, <code>Key</code>, <code>PermoSign</code>.</td>
 </tr>
 <tr>
 <td>Use Animation</td>
-<td>The animation the player plays while using the item, like the game's own items. None (default) is the game's normal response to using an item that does nothing. Binoculars, Laser Pointer, Night Vision Goggles, Megaphone, Walkie Talkie and Cannonball stay on while the use button is held; Flare Gun, Salon Brush, Buoy, Football, Torch, Cowbell and Radio play once when it is pressed. Everyone sees it.</td>
+<td>PuzzleItemUseAnimation</td>
+<td>The animation the player plays while using the item: Binoculars, Laser Pointer, Night Vision Goggles, Megaphone, Walkie Talkie and Cannonball stay on while the use button is held; Flare Gun, Salon Brush, Buoy, Football, Torch, Cowbell and Radio play once when it is pressed.</td>
 </tr>
 <tr>
 <td>Can Belt / Can Backpack</td>
+<td>bool</td>
 <td>Players can put it on their belt / in their backpack.</td>
 </tr>
 <tr>
 <td>Saves On Reload</td>
-<td>Saved like gourds. If held (hand, belt or backpack) when the game saves or the host reloads (Ctrl+F2) it returns at the spawn area and stays saved as held while it lies there. Once put down elsewhere it only saves while held. Its position is never saved.</td>
+<td>bool</td>
+<td>Show up at spawn if it was held when the session ended.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>On Picked Up</td>
-<td>Picked up or put in a backpack (host fires it).</td>
+<td>Picked up or put in a backpack</td>
 </tr>
 <tr>
 <td>On Dropped</td>
-<td>Let go of.</td>
+<td>Let go of</td>
 </tr>
 <tr>
 <td>On Use</td>
-<td>A player holding it pressed the use button (host fires it).</td>
+<td>A player holding it pressed the use button</td>
 </tr>
 <tr>
 <td>On Release</td>
-<td>The player let go of the use button, or put the item away while pressing it.</td>
+<td>The player let go of the use button</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsHeld</code> (bool)</td>
+<td><code>IsHeld</code></td>
+<td>bool</td>
 <td>Held (hand, belt or backpack).</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#custom-item">Link to this</a></div></details><details class="card" id="seat"><summary><span class="badge">CC<img src="images/components/seat.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Custom Chair</span><span class="sum">A seat players click to sit in (Jump to stand).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSeat</code></p>
+</table></div><a class="permalink" href="#custom-item">Link to this</a></div></details><details class="card" id="seat"><summary><span class="badge">CC<img src="images/components/seat.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Custom Chair</span><span class="sum">Your own model as a seat</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSeat</code></p>
 <figure class="shot" data-path="images/components/seat.png"><img src="images/components/seat.png" alt="Custom Chair" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/seat.png</code></figcaption></figure>
-<p>A seat players click to sit in (Jump to stand). Put it where the player's bottom goes. Your model stays as it is; the editor only draws the click box.</p>
+<p>A seat players click to sit in.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Pose</td>
+<td>PuzzleSeatPose</td>
 <td>The game's seats: <code>MidcenturyChair</code>, <code>FoldingChair</code>, <code>WoodenChair</code>, <code>ListeningChair</code>, <code>CouchLeft</code>, <code>CouchMiddle</code>, <code>CouchRight</code>, <code>BenchA</code>, <code>BenchB</code>, <code>BenchC</code>, <code>Stump</code>, <code>CarouselPony</code>, <code>ChairliftLeft</code>, <code>ChairliftRight</code>, <code>TrainSeatA</code> to <code>TrainSeatE</code>.</td>
 </tr>
 <tr>
 <td>Seat Offset</td>
+<td>Vector3</td>
 <td>Where the bottom goes, from this object (green ball).</td>
 </tr>
 <tr>
 <td>Seat Turn</td>
+<td>float</td>
 <td>Facing, degrees around up (green arrow).</td>
 </tr>
 <tr>
 <td>Click Center / Click Size</td>
+<td>Vector3</td>
 <td>The box players aim at (blue).</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>On Sit</td>
-<td>A player sat (host fires it).</td>
+<td>A player sat.</td>
 </tr>
 <tr>
 <td>On Stand</td>
@@ -476,65 +650,97 @@
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsOccupied</code> (bool)</td>
+<td><code>IsOccupied</code></td>
+<td>bool</td>
 <td>A player is sitting in it.</td>
 </tr>
 <tr>
-<td><code>Occupant</code> (PuzzlePlayer)</td>
+<td><code>Occupant</code></td>
+<td>PuzzlePlayer</td>
 <td>The player sitting in it, or null.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#seat">Link to this</a></div></details><details class="card" id="moving-platform"><summary><span class="badge">MP</span><span class="ttl">Moving Platform</span><span class="sum">Carries the players standing on this object while it moves, like the game&#x27;s trains.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleMovingPlatform</code></p>
-<p>Carries the players standing on this object while it moves, like the game's trains. Put it on the object that moves (an Animator, a script or a tween); it needs a collider on it or under it. There is nothing to set.</p>
-<p>Players keep moving with it while they jump above it. A jump can land a little off from where it started, as on the game's trains.</p><a class="permalink" href="#moving-platform">Link to this</a></div></details><details class="card" id="press-in-order"><summary><span class="badge">PI<img src="images/components/press-in-order-icon.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Press In Order</span><span class="sum">Lights a random pair (a Light and its button) and waits for players to press that button.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePressInOrder</code></p>
+</table></div><a class="permalink" href="#seat">Link to this</a></div></details><details class="card" id="moving-platform"><summary><span class="badge">MP</span><span class="ttl">Moving Platform</span><span class="sum">Makes players move with objects</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleMovingPlatform</code></p>
+<p>Carries the players standing on this object while it moves, like the game's trains. Put it on the object that moves.</p>
+<p>It's recomended to move using an animator. If you use your own script, you must move using physics not transforms.</p><a class="permalink" href="#moving-platform">Link to this</a></div></details><details class="card" id="press-in-order"><summary><span class="badge">PI<img src="images/components/press-in-order-icon.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Press In Order</span><span class="sum">Lights a random pair (a Light and its button) and waits for players to press that button.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePressInOrder</code></p>
 <p>Lights a random pair (a Light and its button) and waits for players to press that button. Each right press fills the Progress Bars by one and lights the next pair (it can repeat). A wrong button turns the lights off and fires On Fail.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Pairs</td>
-<td>Rows of a Light and a Hold Button, Poke Button or Presence Sensor.</td>
+<td>Lights</td>
+<td>List&lt;PuzzleLight&gt;</td>
+<td>One per pair. Each Light is paired with the button at the same position in Buttons.</td>
+</tr>
+<tr>
+<td>Buttons</td>
+<td>List&lt;PuzzleButtonBase&gt;</td>
+<td>One per pair: a Hold Button, Poke Button or Presence Sensor.</td>
 </tr>
 <tr>
 <td>Progress Bars</td>
+<td>List&lt;PuzzleProgressBar&gt;</td>
 <td>All go up together on a right press.</td>
 </tr>
 <tr>
 <td>Rounds</td>
+<td>int</td>
 <td>Right presses to win. <code>Begin()</code> sets every bar's Total to this.</td>
 </tr>
+</tbody>
+</table></div>
+<details class="adv"><summary>Advanced</summary>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td>Hold At End</td>
+<td>bool</td>
 <td>Timed mode (below).</td>
 </tr>
 <tr>
 <td>Phase Seconds</td>
+<td>float</td>
 <td>Timed mode: how long each pair stays lit. Default 5.</td>
 </tr>
 <tr>
 <td>Phase Bars</td>
+<td>List&lt;PuzzleProgressBar&gt;</td>
 <td>Timed mode: bars that start full and drain through the phase. Use separate bars from Progress Bars.</td>
 </tr>
 </tbody>
 </table></div>
+<p><strong>Hold At End:</strong> pressing does nothing during a phase. When the time is up the lit pair's button must be held and no other, or it fails. Use Hold Buttons or Presence Sensors; a Poke Button can't be held.</p>
+</details>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -548,247 +754,352 @@
 <td>A wrong button was pressed, or the wrong buttons were held at the end of a phase. Every Progress Bar and Phase Bar gets <code>Fail()</code>.</td>
 </tr>
 <tr>
+<td>On Success</td>
+<td>The last right press was made. Fires just before On End.</td>
+</tr>
+<tr>
 <td>On End</td>
 <td>However it ended: win, <code>End()</code>, or after On Fail.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsRunning</code> (bool)</td>
+<td><code>IsRunning</code></td>
+<td>bool</td>
 <td>A round is in progress.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Begin()</code></td>
-<td>Host only. Sets bar Totals, empties them, fires On Begin, lights a pair.</td>
+<td>Yes</td>
+<td>Sets bar Totals, empties them, fires On Begin, lights a pair.</td>
 </tr>
 <tr>
 <td><code>End()</code></td>
-<td>Host only. Stops, calls <code>Fail()</code> on every bar, fires On End.</td>
+<td>Yes</td>
+<td>Stops, calls <code>Fail()</code> on every bar, fires On End.</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Hold At End:</strong> pressing does nothing during a phase. When the time is up the lit pair's button must be held and no other, or it fails. Use Hold Buttons or Presence Sensors; a Poke Button can't be held.</p><a class="permalink" href="#press-in-order">Link to this</a></div></details><details class="card" id="hider"><summary><span class="badge">HI</span><span class="ttl">Hider</span><span class="sum">Keeps this object and everything under it only in the ticked lobby sizes.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleHider</code></p>
-<p>Keeps this object and everything under it only in the ticked lobby sizes. When the puzzle loads, the Hider switches the object on in the ticked sizes, even if you switched it off in the editor. So you can switch off the versions you aren't working on. In other sizes it is switched off and SDK components under it aren't built. Events skip the functions you wired to anything under it. Use it for 2-, 3- and 4-player versions of a room, or of the whole puzzle: put each version under its own Hider, and wire the Puzzle SDK's events to every version.</p>
+<a class="permalink" href="#press-in-order">Link to this</a></div></details><details class="card" id="hider"><summary><span class="badge">HI</span><span class="ttl">Hider</span><span class="sum">Hide object per lobby size or from miniture</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleHider</code></p>
+<p>Keeps this object only in the ticked lobby sizes. Or excluded object from miniture</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Show 2 / Show 3 / Show 4</td>
+<td>bool</td>
 <td>Show in 2-, 3- and 4-player lobbies (4 includes larger).</td>
 </tr>
 <tr>
 <td>Exclude From Miniature</td>
+<td>bool</td>
 <td>Leaves this object and everything under it out of the map miniature.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#hider">Link to this</a></div></details><details class="card" id="culling"><summary><span class="badge">CU</span><span class="ttl">Culling</span><span class="sum">Puzzles are hidden automatically for players who are far away: small parts stop being drawn first, and big ones stay visible from a distance.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleCulling</code></p>
-<p>Puzzles are hidden automatically for players who are far away: small parts stop being drawn first, and big ones stay visible from a distance. You don't need this script for that. Add it to an object to change what happens to that object and everything under it. If several are nested, the closest one above a part wins. Only the drawing changes: scripts, colliders, networking and sound keep working.</p>
+<p>Puzzles are hidden automatically for players who are far away: small parts stop being drawn first, and big ones stay visible from a distance. You don't need this script for that. Add PuzzleCulling to an object to change it's behavior. If several are nested, the closest one above a part wins.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Mode</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Default</td>
-<td>The automatic behaviour. Use it to cancel an override on a parent object.</td>
+<td>Mode</td>
+<td>PuzzleCullMode</td>
+<td>Default: Use it to cancel an override on a parent object.<br>Never Cull: Never culled by PuzzleSDK.<br>Cull Beyond Distance: Hidden when the player is farther than Distance.</td>
 </tr>
 <tr>
-<td>Never Cull</td>
-<td>Never culled by PuzzleSDK. The vanilla game still culls super far away objects.</td>
-</tr>
-<tr>
-<td>Cull Beyond Distance</td>
-<td>Hidden when the player is farther than <strong>Distance</strong>.</td>
+<td>Distance</td>
+<td>float</td>
+<td>Cull Beyond Distance only. Metres from the player to the nearest edge of this object</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#culling">Link to this</a></div></details><details class="card" id="soundproof"><summary><span class="badge">SO<img src="images/components/soundproof.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Soundproof</span><span class="sum">Makes the colliders on this object and its children block voices, like the game&#x27;s soundproof rooms.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSoundProof</code></p>
+</table></div>
+<a class="permalink" href="#culling">Link to this</a></div></details><details class="card" id="soundproof"><summary><span class="badge">SO<img src="images/components/soundproof.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Soundproof</span><span class="sum">Block voices</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSoundProof</code></p>
 <figure class="shot" data-path="images/components/soundproof.png"><img src="images/components/soundproof.png" alt="Soundproof" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/soundproof.png</code></figcaption></figure>
-<p>Makes the colliders on this object and its children block voices, like the game's soundproof rooms. Put it on one wall or on the parent of a room. The host decides; everyone follows, late joiners included.</p>
+<p>Makes the colliders on this object and its children block voices, like the game's soundproof rooms. Put it on one wall or on the parent of a room.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Material</td>
-<td><code>Wood</code> or <code>Glass</code>. Both block voices.</td>
+<td>PuzzleSoundProofMaterial</td>
+<td><code>Wood</code> or <code>Glass</code>.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsBlocking</code> (bool)</td>
-<td>Blocks voices and players. Starts true: call <code>Open()</code> from On Puzzle Stop to start open.</td>
+<td><code>IsBlocking</code></td>
+<td>bool</td>
+<td>Blocks voices and players.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Open()</code></td>
-<td>Host only. Colliders off: walk and talk through.</td>
+<td>Yes</td>
+<td>Colliders off: walk and talk through.</td>
 </tr>
 <tr>
 <td><code>Close()</code></td>
-<td>Host only. Blocks again.</td>
+<td>Yes</td>
+<td>Blocks again.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#soundproof">Link to this</a></div></details><details class="card" id="radio-dead-zone"><summary><span class="badge">RD<img src="images/components/radio-dead-zone.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Radio Dead Zone</span><span class="sum">Walkie-talkies and megaphones inside the collider(s) here can&#x27;t send or receive.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleRadioDeadZone</code></p>
+</table></div><a class="permalink" href="#soundproof">Link to this</a></div></details><details class="card" id="radio-dead-zone"><summary><span class="badge">RD<img src="images/components/radio-dead-zone.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Radio Dead Zone</span><span class="sum">Block walkie talkies</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleRadioDeadZone</code></p>
 <figure class="shot" data-path="images/components/radio-dead-zone.png"><img src="images/components/radio-dead-zone.png" alt="Radio Dead Zone" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/radio-dead-zone.png</code></figcaption></figure>
-<p>Walkie-talkies and megaphones inside the collider(s) here can't send or receive. Add a Box (or other) Collider; it becomes an invisible trigger and any renderer is hidden.</p><a class="permalink" href="#radio-dead-zone">Link to this</a></div></details><details class="card" id="silent-zone"><summary><span class="badge">SZ<img src="images/components/silent-zone.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Silent Zone</span><span class="sum">The game&#x27;s own silent zone, like the bell at the top of the Silent Gauntlet.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSilentZone</code></p>
+<p>Walkie-talkies inside the collider(s) here can't send or receive.</p><a class="permalink" href="#radio-dead-zone">Link to this</a></div></details><details class="card" id="silent-zone"><summary><span class="badge">SZ<img src="images/components/silent-zone.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Silent Zone</span><span class="sum">No talking zone</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSilentZone</code></p>
 <figure class="shot" data-path="images/components/silent-zone.png"><img src="images/components/silent-zone.png" alt="Silent Zone" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/silent-zone.png</code></figcaption></figure>
-<p>The game's own silent zone, like the bell at the top of the Silent Gauntlet. Players inside it can't speak or be heard, and their view turns red, strongest inside the inner sphere and fading out towards the outer one. It is the game's own effect, copied in, so it behaves exactly like the original. Put the object where the centre of the zone should be: two spheres show its size in the editor.</p>
+<p>Players inside it can't speak or be heard. Colors are also lost.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Outer Radius</td>
-<td>How far from the centre the zone reaches, in metres (whatever this object's scale is). Players farther away aren't affected.</td>
+<td>float</td>
+<td>How far from the center the zone reaches</td>
 </tr>
 <tr>
 <td>Inner Radius</td>
+<td>float</td>
 <td>Inside this distance the effect is at full strength. Between this and the outer radius it fades out.</td>
 </tr>
 <tr>
 <td>Start On</td>
-<td>Whether the zone is on when the puzzle starts. Turn it off to switch it on later.</td>
+<td>bool</td>
+<td>Whether the zone is on when the puzzle starts.</td>
 </tr>
 </tbody>
 </table></div>
-<p>Functions (host only): <code>TurnOn()</code>, <code>TurnOff()</code>, <code>Toggle()</code>. Read-only: <code>IsOn</code>, <code>OuterRadius</code>, <code>InnerRadius</code>. Each player is affected on their own PC; the zone's on/off state is synced for you.</p><a class="permalink" href="#silent-zone">Link to this</a></div></details><details class="card" id="sound-zone"><summary><span class="badge">SZ</span><span class="ttl">Sound Zone</span><span class="sum">Sets how an area sounds while a player&#x27;s ears are inside the collider(s) here (invisible triggers in-game): an ambient sound from the game, and/or the room&#x27;s echo.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleReverbZone</code></p>
-<p>Sets how an area sounds while a player's ears are inside the collider(s) here (invisible triggers in-game): an ambient sound from the game, and/or the room's echo. Echo values you don't override are still measured by the game, which only "sees" its own world layers, including walls with Soundproof on them. Ordinary puzzle walls don't count. Each player hears the zone for themselves.</p>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IsOn</code></td>
+<td>bool</td>
+<td>The zone is on.</td>
+</tr>
+<tr>
+<td><code>InnerRadius</code></td>
+<td>float</td>
+<td>Inner radius</td>
+</tr>
+<tr>
+<td><code>OuterRadius</code></td>
+<td>float</td>
+<td>Outer radius</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Functions</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Host only</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>TurnOn()</code></td>
+<td>Yes</td>
+<td>Turns the zone on.</td>
+</tr>
+<tr>
+<td><code>TurnOff()</code></td>
+<td>Yes</td>
+<td>Turns the zone off.</td>
+</tr>
+<tr>
+<td><code>Toggle()</code></td>
+<td>Yes</td>
+<td>Switches the zone on or off.</td>
+</tr>
+</tbody>
+</table></div>
+<a class="permalink" href="#silent-zone">Link to this</a></div></details><details class="card" id="sound-zone"><summary><span class="badge">SZ</span><span class="ttl">Sound Zone</span><span class="sum">Set the ambient sound</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleReverbZone</code></p>
+<p>Sets how an area sounds while a player's ears are inside the collider(s) here (invisible triggers in-game): an ambient sound from the game, and/or the room's echo. Echo values you don't override are still measured by the game, which only "sees" its own world layers, including walls with Soundproof on them. Ordinary puzzle walls don't count. Each player hears the zone for themselves.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Ambient Sound</td>
-<td>A looping sound from the game that plays while a player is in the area: wind, a stream, trickling water, ocean rumble, the garden, or the sound of a forest, rainforest, heathland, marsh or dunes (these switch between their day and night versions by themselves, following the game's clock). None plays nothing. The sound is the same everywhere in the zone (it doesn't come from a spot).</td>
+<td>PuzzleAmbientSound</td>
+<td>A looping sound from the game that plays while a player is in the area: wind, a stream, trickling water, ocean rumble, the garden, or the sound of a forest, rainforest, heathland, marsh or dunes (these switch between their day and night versions by themselves, following the game's clock).</td>
 </tr>
 <tr>
 <td>Override Room Size / Room Size</td>
+<td>bool / float</td>
 <td>0 = tiny room, 1 = huge hall.</td>
 </tr>
 <tr>
 <td>Override Outdoorness / Outdoorness</td>
+<td>bool / float</td>
 <td>0 = enclosed, 1 = open air (no echo).</td>
 </tr>
 <tr>
 <td>Override Reverb Time / Reverb Time</td>
+<td>bool / float</td>
 <td>0 = no tail, 1 = very long.</td>
 </tr>
 <tr>
 <td>Override Diffusion / Diffusion</td>
+<td>bool / float</td>
 <td>0 = distinct echoes, 1 = smooth wash.</td>
 </tr>
 </tbody>
 </table></div>
-<hr /><a class="permalink" href="#sound-zone">Link to this</a></div></details><details class="card" id="terrain-hole"><summary><span class="badge">TH</span><span class="ttl">Terrain Hole</span><span class="sum">For underground puzzles.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleTerrainHole</code></p>
-<p>For underground puzzles. Cuts a hole in the world's terrain wherever the collider(s) here touch its surface, and removes the trees and rocks they overlap. Add a Box (or other convex) Collider sized to the hole; it becomes an invisible trigger and any renderer is hidden. Everything is put back when the puzzle unloads. Every player does this on their own, so nothing needs syncing. In the editor, the <a href="getting-started.html#bigwalk-map">BigWalk Map</a> shows the hole and hides the rocks too, as long as Cut Holes and Remove Rocks are on.</p>
+<hr /><a class="permalink" href="#sound-zone">Link to this</a></div></details><details class="card" id="terrain-hole"><summary><span class="badge">TH</span><span class="ttl">Terrain Hole</span><span class="sum">Cut a hole in the terrain or remove trees / rocks</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleTerrainHole</code></p>
+<p>Cuts a hole in the world's terrain wherever the collider(s) touch. Can also be used to just remove trees / rocks.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Cut Holes</td>
-<td>Cut a hole in the terrain where the collider touches the surface. Holes are made in small square cells, so the edge is slightly stepped.</td>
+<td>bool</td>
+<td>Remove the terrain that the collider touches.</td>
 </tr>
 <tr>
 <td>Remove Trees</td>
-<td>Remove the terrain's trees that the collider reaches.</td>
+<td>bool</td>
+<td>Remove trees that the collider touches.</td>
 </tr>
 <tr>
 <td>Remove Rocks</td>
-<td>Hide separate rock objects the collider overlaps. They are found by name (rock, boulder, stone, cliff).</td>
+<td>bool</td>
+<td>Remove rocks that the collider touches.</td>
 </tr>
 <tr>
 <td>Remove Shrubs</td>
-<td>Remove the terrain's shrubs and grass that the collider reaches, even with Cut Holes off. With Cut Holes on they disappear inside the hole anyway.</td>
+<td>bool</td>
+<td>Remove shrubs that the collider touches.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#terrain-hole">Link to this</a></div></details><details class="card" id="terrain-patch"><summary><span class="badge">TP</span><span class="ttl">Terrain Patch</span><span class="sum">Reshapes, paints and plants the world&#x27;s own terrain in a rectangle that starts at this object and extends in +X and +Z.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleTerrainPatch</code></p>
 <p>Reshapes, paints and plants the world's own terrain in a rectangle that starts at this object and extends in +X and +Z. It comes from a prefab (it is not in Add Component), and the Inspector has the tools. Ground you don't touch stays as the game has it, height changes fade out over the last few metres at the edge, and everything is put back when the puzzle unloads. The paint is stored on the component and applied when the puzzle loads. Every player does this on their own, so nothing needs syncing. The tools need the game's ground textures and plants: click Import Components in Tools &gt; Big Puzzle SDK &gt; Setup first. The plant list also has the game's seaweed (SeaNymph). Plant it on the sea floor, under the water; it is scenery with no collider, and its height follows the ground like the other plants.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Size X</td>
+<td>float</td>
 <td>Width of the area in metres (east-west). The Scene view outlines it.</td>
 </tr>
 <tr>
 <td>Size Z</td>
+<td>float</td>
 <td>Length of the area in metres (north-south).</td>
 </tr>
 <tr>
 <td>Clear Game Trees</td>
+<td>bool</td>
 <td>Remove the game's own trees and bushes inside the area, so yours replace them. Switch off to plant among them.</td>
 </tr>
 <tr>
 <td>Standalone</td>
+<td>bool</td>
 <td>Make a new terrain of its own (with its own shape) instead of reshaping the game's ground. The terrain is made on this same object, so its bottom is this object's height: it can be raised, not dug below it. It is made when the puzzle loads and removed when it unloads.</td>
 </tr>
 <tr>
 <td>Base Ground</td>
+<td>int</td>
 <td>Standalone only. The game ground layer used wherever nothing is painted.</td>
 </tr>
 </tbody>
@@ -812,41 +1123,50 @@
 </tbody>
 </table></div><a class="permalink" href="#terrain-patch">Link to this</a></div></details><details class="card" id="water-waves"><summary><span class="badge">WW</span><span class="ttl">Water Waves</span><span class="sum">Makes the game&#x27;s own rolling, breaking ocean waves along a coast you build, for example the edge of terrain you added to the sea.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleWaterWaves</code></p>
 <p>Makes the game's own rolling, breaking ocean waves along a coast you build, for example the edge of terrain you added to the sea. Put it on an empty object and add one child object per point of the shore line, in order from one end to the other (the Waves prefab starts with three; add or move them as you like). The waves run along the line through the points, with the game's own look. They are on the right-hand side of the line, going from the first point to the last and looking from above, so order the points with the land on your left (or tick Reverse). In the Scene view orange arrows on each stretch of the line point the way the waves go, away from land, and a light blue line shows where they end (Wave Distance from the points). The sea is at height 0 so the points' height doesn't matter. In the editor the line is drawn as a blue gizmo. Every player makes the waves on their own PC, and they are removed when the puzzle unloads.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Wave Distance</td>
+<td>float</td>
 <td>How far out from the shore line the waves reach, in metres, on the side the arrows point to. 70 is like the game's own shore. 0 makes no waves at all and leaves only the push (see Building a boat).</td>
 </tr>
 <tr>
 <td>Reverse</td>
+<td>bool</td>
 <td>Flips which side of the line the waves are on. Check the orange arrows in the Scene view: they should point away from the land.</td>
 </tr>
 <tr>
 <td>Wave Strength</td>
+<td>float</td>
 <td>How big the waves are, from 0 to 1. 1 is the game's full strength, which can fold over itself on small islands. The default 0.5 looks good on most.</td>
 </tr>
 <tr>
 <td>Tint Width</td>
+<td>float</td>
 <td>How far out from the line the water is tinted like shallow water, in metres, on the side the waves are on. 0 turns the tint off.</td>
 </tr>
 <tr>
 <td>Tint Color</td>
+<td>Color</td>
 <td>The shallow-water colour. Its alpha is how strong it is.</td>
 </tr>
 
 <tr>
 <td>Push Distance</td>
+<td>float</td>
 <td>Within this many metres of the shore line (on either side) a swimmer can only move towards the nearest point of it, the way the game keeps swimmers near land, except in the free strip next to it (No Push Distance). Players aren't shoved: they just can't swim away from the line. 0 leaves the game's own rules alone.</td>
 </tr>
 <tr>
 <td>No Push Distance</td>
+<td>float</td>
 <td>Only used when Push Distance is above 0. How close to the shore line, in metres, swimmers move freely, even where the water is deep: they can float next to the shore or around a boat. Further out, up to Push Distance, they can only move towards the line. 0 limits them right up to the line. Set it equal to Push Distance for no limit at all.</td>
 </tr>
 </tbody>
@@ -858,68 +1178,78 @@
 <li><strong>River</strong>: add child objects in order from the source to the mouth (the River prefab starts with three). They are the river's centre line and the water is Width wide. Each stretch is flat at the average height of its two points, so on a slope put the points close together and lower each one a little.</li>
 </ul>
 <p>In the Scene view the water is drawn as blue boxes (river) or an outline (pond).</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Water Type</td>
+<td>WaterType</td>
 <td>Pond (fills an outline of at least three child points) or River (follows a line of child points).</td>
 </tr>
 <tr>
 <td>Width</td>
+<td>float</td>
 <td>River only: how wide it is, in metres.</td>
 </tr>
 <tr>
 <td>Tint Water / Tint</td>
+<td>bool / Color</td>
 <td>Colour the water. The colour's alpha is how strongly it covers the sea's own colour. The colour fades out just past the water's edge.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#water-patch">Link to this</a></div></details></div></section><section class="cat" id="buttons-and-switches" data-cat="buttons-and-switches" style="--c:#e0792a"><header class="cat-head"><h2>Buttons and Switches</h2><span class="count"></span></header><div class="cards"><details class="card" id="hold-button"><summary><span class="badge">HB<img src="images/components/hold-button.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Hold Button</span><span class="sum">The game&#x27;s hold button.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleButton</code></p>
+</table></div><a class="permalink" href="#water-patch">Link to this</a></div></details></div></section><section class="cat" id="buttons-and-switches" data-cat="buttons-and-switches" style="--c:#e0792a"><header class="cat-head"><h2>Buttons and Switches</h2><span class="count"></span></header><div class="cards"><details class="card" id="hold-button"><summary><span class="badge">HB<img src="images/components/hold-button.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Hold Button</span><span class="sum">Hold to use</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleButton</code></p>
 <figure class="shot" data-path="images/components/hold-button.png"><img src="images/components/hold-button.png" alt="Hold Button" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/hold-button.png</code></figcaption></figure>
-<p>The game's hold button. On Pressed when pushed in, On Released when let go. Wire On Pressed to <code>HoldToOpen()</code> on a Box or Gourd Plinth for "open while held".</p>
+<p>Fires On Pressed when pushed in and On Released when let go.</p>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>On Pressed</td>
-<td>Pushed in.</td>
+<td>Button is pressed</td>
 </tr>
 <tr>
 <td>On Released</td>
-<td>Let go.</td>
+<td>Button is released</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#hold-button">Link to this</a></div></details><details class="card" id="n-hold-button"><summary><span class="badge">NH<img src="images/components/n-hold-button.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">N-Hold Button</span><span class="sum">The game&#x27;s N-hold button (Black Tower).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleButtonNHold</code></p>
+</table></div><a class="permalink" href="#hold-button">Link to this</a></div></details><details class="card" id="n-hold-button"><summary><span class="badge">NH<img src="images/components/n-hold-button.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">N-Hold Button</span><span class="sum">Hold all in group to use</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleButtonNHold</code></p>
 <figure class="shot" data-path="images/components/n-hold-button.png"><img src="images/components/n-hold-button.png" alt="N-Hold Button" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/n-hold-button.png</code></figcaption></figure>
-<p>The game's N-hold button (Black Tower). Every button with the same Group must be held at once. The case shows 2, 3 or 4 dots for the group size and a dot lights per held button. Every button in the group fires its events, so wire them on only one.</p>
+<p>Fires OnAllHeld when all buttons in the group are held.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Group</td>
-<td>Buttons in this puzzle with the same group are held together.</td>
+<td>string</td>
+<td>Switches in this puzzle with the same Group are linked.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -934,118 +1264,140 @@
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsHeld</code> (bool)</td>
+<td><code>IsHeld</code></td>
+<td>bool</td>
 <td>This button is held.</td>
 </tr>
 <tr>
-<td><code>AllHeld</code> (bool)</td>
+<td><code>AllHeld</code></td>
+<td>bool</td>
 <td>The whole group is held.</td>
 </tr>
 <tr>
-<td><code>GroupSize</code> (int)</td>
+<td><code>GroupSize</code></td>
+<td>int</td>
 <td>Switched-on buttons in the group.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#n-hold-button">Link to this</a></div></details><details class="card" id="poke-button"><summary><span class="badge">PB<img src="images/components/poke-button.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Poke Button</span><span class="sum">The game&#x27;s one-click button.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePokeButton</code></p>
+</table></div><a class="permalink" href="#n-hold-button">Link to this</a></div></details><details class="card" id="poke-button"><summary><span class="badge">PB<img src="images/components/poke-button.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Poke Button</span><span class="sum">Can be disabled</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePokeButton</code></p>
 <figure class="shot" data-path="images/components/poke-button.png"><img src="images/components/poke-button.png" alt="Poke Button" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/poke-button.png</code></figcaption></figure>
-<p>The game's one-click button. After a press it stays off until re-armed.</p>
+<p>After a press it stays off until re-armed.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Auto Enable Seconds</td>
-<td>How long the button stays pressed, and can't be pressed again, after a press. 0 = stays off until <code>SetClickable(true)</code>.</td>
+<td>float</td>
+<td>How long the button stays not click-able after a press. 0 keeps it off until <code>SetClickable(true)</code>.</td>
 </tr>
 <tr>
 <td>Saves On Reload</td>
-<td>Saved with the game, like a switch: a button that was pressed comes back pressed in after a reload, and On Pressed fires for it again, so it can open doors for good. Turning it on locks Auto Enable Seconds at 0 (never re-arm by itself). It is greyed out when the button is linked to a screen. <code>SetClickable(true)</code> re-arms the button and forgets the press.</td>
+<td>bool</td>
+<td>Saves as pressed and runs OnPressed when lobby loads after it's been pressed once.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>On Pressed</td>
-<td>Poked.</td>
+<td>Button is pressed</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsClickable</code> (bool)</td>
-<td>Can be poked. Always starts true: call <code>SetClickable(false)</code> from On Puzzle Stop to start it off.</td>
+<td><code>IsClickable</code></td>
+<td>bool</td>
+<td>If button is click-able</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>SetClickable(bool value)</code></td>
-<td>Host only. true also re-arms a button just pressed.</td>
+<td>Yes</td>
+<td>Makes button click-able or not.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#poke-button">Link to this</a></div></details><details class="card" id="sim-press-switch"><summary><span class="badge">SP<img src="images/components/sim-press-switch.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Sim Press Switch</span><span class="sum">The game&#x27;s &quot;press together&quot; lever.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSimPressSwitch</code></p>
+</table></div><a class="permalink" href="#poke-button">Link to this</a></div></details><details class="card" id="sim-press-switch"><summary><span class="badge">SP<img src="images/components/sim-press-switch.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Sim Press Switch</span><span class="sum">Press together</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSimPressSwitch</code></p>
 <figure class="shot" data-path="images/components/sim-press-switch.png"><img src="images/components/sim-press-switch.png" alt="Sim Press Switch" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/sim-press-switch.png</code></figcaption></figure>
-<p>The game's "press together" lever. Pressed, it goes yellow, then red, then off. If every switch in the Group is yellow at once, all go green and fire On Success.</p>
+<p>If every switch in the Group is yellow at once, they all go green and fire On Success.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Active Seconds</td>
-<td>Yellow: the window for the others to be pressed.</td>
+<td>float</td>
+<td>Yellow: how long the others have to be pressed.</td>
 </tr>
 <tr>
 <td>Timeout Seconds</td>
+<td>float</td>
 <td>Red (or green after success): time before it can be pressed again.</td>
 </tr>
 <tr>
 <td>Group</td>
-<td>Switches in this puzzle with the same group are linked.</td>
+<td>string</td>
+<td>Switches in this puzzle with the same Group are linked.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -1055,64 +1407,103 @@
 <td>Every switch in the group was pressed in time.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#sim-press-switch">Link to this</a></div></details><details class="card" id="switch"><summary><span class="badge">SW<img src="images/components/switch.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Switch</span><span class="sum">The game&#x27;s light switch.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSwitch</code></p>
+</table></div><a class="permalink" href="#sim-press-switch">Link to this</a></div></details><details class="card" id="switch"><summary><span class="badge">SW<img src="images/components/switch.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Switch</span><span class="sum">Toggle things</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSwitch</code></p>
 <figure class="shot" data-path="images/components/switch.png"><img src="images/components/switch.png" alt="Switch" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/switch.png</code></figcaption></figure>
-<p>The game's light switch.</p>
-<p>Always starts off. Its position is saved with the game, so after the lobby restarts it comes back as it was (and the matching event fires).</p>
+<p>Turn things on / off</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Saves On Reload</td>
+<td>bool</td>
+<td>Saves the position and restores it after the lobby restarts.</td>
+</tr>
+<tr>
+<td>Default State</td>
+<td>bool</td>
+<td>Position the switch starts in (true = on)</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Inspector Events</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>On Turned On / On Turned Off</td>
-<td>Flipped on / off.</td>
+<td>On Turned On</td>
+<td>Flipped on.</td>
+</tr>
+<tr>
+<td>On Turned Off</td>
+<td>Flipped off.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsOn</code> (bool)</td>
+<td><code>IsOn</code></td>
+<td>bool</td>
 <td>Flipped on.</td>
 </tr>
 </tbody>
 </table></div>
-<hr />
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>TurnOn(callFunc)</code> / <code>TurnOff(callFunc)</code></td>
-<td>Host only. Flips the switch for every player. <code>callFunc</code> (default true): also fire On Turned On / On Turned Off.</td>
+<td><code>TurnOn(bool callFunc = true)</code></td>
+<td>Yes</td>
+<td>Flips the switch on.</td>
+</tr>
+<tr>
+<td><code>TurnOff(bool callFunc = true)</code></td>
+<td>Yes</td>
+<td>Flips the switch off.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#switch">Link to this</a></div></details></div></section><section class="cat" id="pegs" data-cat="pegs" style="--c:#d6457b"><header class="cat-head"><h2>Pegs</h2><span class="count"></span></header><div class="cards"><details class="card" id="circle-peg"><summary><span class="badge">CP<img src="images/components/circle-peg.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Circle Peg</span><span class="sum">The game&#x27;s round peg (Egg Hunt), a grabbable prop for the circle peg board.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleCirclePeg</code></p>
 <figure class="shot" data-path="images/components/circle-peg.png"><img src="images/components/circle-peg.png" alt="Circle Peg" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/circle-peg.png</code></figcaption></figure>
 <p>The game's round peg (Egg Hunt), a grabbable prop for the circle peg board.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>Color</td>
 <td>Color</td>
 <td>White = the game's own (red).</td>
 </tr>
@@ -1120,10 +1511,11 @@
 </table></div><a class="permalink" href="#circle-peg">Link to this</a></div></details><details class="card" id="circle-peg-board"><summary><span class="badge">CP<img src="images/components/circle-peg-board.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Circle Peg Board</span><span class="sum">The game&#x27;s round peg board (Egg Hunt).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleCirclePegBoard</code></p>
 <figure class="shot" data-path="images/components/circle-peg-board.png"><img src="images/components/circle-peg-board.png" alt="Circle Peg Board" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/circle-peg-board.png</code></figcaption></figure>
 <p>The game's round peg board (Egg Hunt).</p>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -1138,108 +1530,142 @@
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SlotCount</code> / <code>FilledCount</code> (int)</td>
-<td>Slots, and slots with a peg.</td>
+<td><code>SlotCount</code></td>
+<td>int</td>
+<td>Slots on the board.</td>
 </tr>
 <tr>
-<td><code>IsFull</code> (bool)</td>
+<td><code>FilledCount</code></td>
+<td>int</td>
+<td>Slots with a peg.</td>
+</tr>
+<tr>
+<td><code>IsFull</code></td>
+<td>bool</td>
 <td>Every slot has a peg.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#circle-peg-board">Link to this</a></div></details><details class="card" id="display"><summary><span class="badge">DI<img src="images/components/display.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Display</span><span class="sum">Displays images from tiles in the puzzle.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleDisplay</code></p>
 <figure class="shot" data-path="images/components/display.png"><img src="images/components/display.png" alt="Display" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/display.png</code></figcaption></figure>
 <p>Displays images from tiles in the puzzle.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Size</td>
+<td>PuzzleDisplaySize</td>
 <td>1, 2, 3, 5, Static One, Static Four, Static Five</td>
 </tr>
 <tr>
 <td>Random On Start</td>
+<td>bool</td>
 <td>When on: Randomize() runs when the puzzle starts</td>
 </tr>
 <tr>
 <td>Clear On Stop</td>
+<td>bool</td>
 <td>When on: Clear() runs when the puzzle stops</td>
 </tr>
 <tr>
 <td>Copy Display</td>
+<td>PuzzleDisplay</td>
 <td>Optional. Shows whatever the other display shows</td>
+</tr>
+<tr>
+<td>Start Marker</td>
+<td>bool</td>
+<td>Static frames only (including a copy of one): shows the small marker at the start of the frame. Off by default.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Image</code> (int)</td>
+<td><code>Image</code></td>
+<td>int</td>
 <td>Image on the flap 1</td>
 </tr>
 <tr>
-<td><code>ImageSet</code> (PuzzleImageSet)</td>
+<td><code>ImageSet</code></td>
+<td>PuzzleImageSet</td>
 <td>Image set on the flap 1</td>
 </tr>
 <tr>
-<td><code>FlapCount</code> (int)</td>
+<td><code>FlapCount</code></td>
+<td>int</td>
 <td>How many flaps it has (1, 2, 3 or 5)</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>GetImage(int flap)</code></td>
+<td>No</td>
 <td>Image on the flap (1 is the far left)</td>
 </tr>
 <tr>
 <td><code>GetImageSet(int flap)</code></td>
+<td>No</td>
 <td>Image set on the flap (1 is the far left)</td>
 </tr>
 <tr>
 <td><code>SetImage(int flap, int image)</code></td>
+<td>No</td>
 <td>Change displayed image</td>
 </tr>
 <tr>
 <td><code>SetImage(int flap, PuzzleImageSet set, int image)</code></td>
+<td>No</td>
 <td>Change displayed image and set (custom not supported)</td>
 </tr>
 <tr>
 <td><code>Randomize()</code></td>
+<td>No</td>
 <td>Displays random tile from PegTiles in the puzzle. No duplicates</td>
 </tr>
 <tr>
 <td><code>Clear()</code></td>
+<td>No</td>
 <td>Every flap goes blank</td>
 </tr>
 <tr>
 <td><code>Clear(int flap)</code></td>
+<td>No</td>
 <td>One flap goes blank</td>
 </tr>
 </tbody>
@@ -1247,36 +1673,48 @@
 <figure class="shot" data-path="images/components/peg-board.png"><img src="images/components/peg-board.png" alt="Peg Board" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/peg-board.png</code></figcaption></figure>
 <p>The game's peg board, 1 to 6 slots or 12 (two rows of six). Checks hung tiles against the answer, set per slot with Answer From.</p>
 <p><strong>Slots 12 Hoister</strong> is the secret zone's hoist: a 12 slot board on a tower that slides up and down. Its knob, beside the tower, lifts and lowers it.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Size</td>
+<td>PuzzlePegBoardSize</td>
 <td>Slots. 12 = two rows of six. 12 Hoister = the same on the secret zone's hoist, raised and lowered with its knob.</td>
 </tr>
 <tr>
 <td>Start Marker</td>
+<td>bool</td>
 <td>Marker at the first slot's end. Looks only. Not used by 12 Hoister.</td>
 </tr>
 <tr>
 <td>Answer From</td>
+<td>List&lt;MonoBehaviour&gt;</td>
 <td>One dropdown per slot listing the Displays and Sound Peg Answers in the puzzle. For a Display with more than one flap, pick the flap too (flap 1 is the far left). If the puzzle has only one Peg Board and only one Display with as many flaps as the board has slots, this fills itself in (slot 1 follows flap 1, and so on). The answer follows them. A slot left on None can never be correct.</td>
 </tr>
 <tr>
 <td>Validator</td>
+<td>PuzzleValidator</td>
 <td>Optional. Left empty, the puzzle's only Validator (not counting copies) is used. Kept up to date for you: correct = <code>SetCorrect(true)</code> + <code>TurnOn()</code>, wrong = <code>SetCorrect(false)</code> + <code>TurnOn()</code>, pegs missing = <code>SetCorrect(false)</code> + <code>TurnOff()</code>.</td>
+</tr>
+<tr>
+<td>Answer From Flap</td>
+<td>List&lt;int&gt;</td>
+<td>Per slot: which flap of a multi-flap Display the slot follows (1 is the far left). Set from the Answer From dropdowns.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -1295,34 +1733,41 @@
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SlotCount</code> (int)</td>
+<td><code>SlotCount</code></td>
+<td>int</td>
 <td>Slots on the board.</td>
 </tr>
 <tr>
-<td><code>IsCorrect</code> (bool)</td>
+<td><code>IsCorrect</code></td>
+<td>bool</td>
 <td>Matches the answer now.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>GetSlot(int slot) → PegSlot</code></td>
+<td>No</td>
 <td>What is in a slot (0 is the first).</td>
 </tr>
 </tbody>
@@ -1333,121 +1778,181 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </code></pre><a class="permalink" href="#peg-board">Link to this</a></div></details><details class="card" id="peg-rack"><summary><span class="badge">PR<img src="images/components/peg-rack.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Peg Rack</span><span class="sum">Holds Peg Tiles on a rack, lined up exactly like the game&#x27;s racks.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePegRack</code></p>
 <figure class="shot" data-path="images/components/peg-rack.png"><img src="images/components/peg-rack.png" alt="Peg Rack" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/peg-rack.png</code></figcaption></figure>
 <p>Holds <a href="#peg-tile">Peg Tiles</a> on a rack, lined up exactly like the game's racks. Add it to a rack object (the <code>PegtileRack</code>, <code>PegtileRack_semiwide</code> or <code>PegtileRack_wide</code> object from the Objects folder), choose the matching Size and drag your Peg Tiles into the list. They fill the slots left to right, top row first. In the editor they snap into place as soon as you add them (or press <strong>Snap Tiles To Rack</strong>), and in the game the real tiles spawn there. If the rack object has no collider, the game's collision shape for that size is added so the tiles rest on it.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Field</th><th>What it does</th></tr></thead>
-<tbody>
-<tr><td>Size</td><td>Normal (3 columns, 9 slots), Semi Wide (4 columns, 12 slots) or Wide (9 columns, 36 slots). Pick the one that matches the rack object.</td></tr>
-<tr><td>Tiles</td><td>The Peg Tiles to hold, in slot order. Extra tiles beyond the slot count are left where they are.</td></tr>
-</tbody>
-</table></div>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Size</td>
+<td>PuzzlePegRackSize</td>
+<td>Normal (3 columns, 9 slots), Semi Wide (4 columns, 12 slots) or Wide (9 columns, 36 slots). Pick the one that matches the rack object.</td>
+</tr>
+<tr>
+<td>Tiles</td>
+<td>List&lt;PuzzlePegTile&gt;</td>
+<td>The Peg Tiles to hold, in slot order. Extra tiles beyond the slot count are left where they are.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SlotCount</code> (int)</td>
+<td><code>SlotCount</code></td>
+<td>int</td>
 <td>How many slots the rack has for its Size.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#peg-rack">Link to this</a></div></details><details class="card" id="peg-tile"><summary><span class="badge">PT<img src="images/components/peg-tile.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Peg Tile</span><span class="sum">A game peg tile showing one picture.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePegTile</code></p>
 <figure class="shot" data-path="images/components/peg-tile.png"><img src="images/components/peg-tile.png" alt="Peg Tile" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/peg-tile.png</code></figcaption></figure>
 <p>A game peg tile showing one picture. Players carry it and hang it on a Peg Board.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Image Set</td>
+<td>PuzzlePegSet</td>
 <td><code>Shapes</code>, <code>Peg</code>, <code>Emotes</code>, <code>Scribbles</code>, <code>Custom Black and White</code>, <code>Custom Color</code></td>
 </tr>
 <tr>
 <td>Image</td>
+<td>int</td>
 <td>Picture number in the set. Custom sets start at 0; Vanilla sets start at 1 due to compatibility with old SDK versions</td>
 </tr>
 <tr>
 <td>Invisible Ink View</td>
+<td>bool</td>
 <td>Only shows through Invisible Ink View telescope</td>
 </tr>
 <tr>
 <td>Grid Size</td>
+<td>PuzzleGridSize</td>
 <td>How many cells the custom sheet has across and down</td>
 </tr>
 <tr>
 <td>Custom Sheet</td>
+<td>Texture2D</td>
 <td>The texture for the custom image set</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#peg-tile">Link to this</a></div></details><details class="card" id="sound-peg"><summary><span class="badge">SP<img src="images/components/sound-peg.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Sound Peg</span><span class="sum">The game&#x27;s speaker peg tile: a grabbable tile that plays a tune.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSoundPeg</code></p>
-<figure class="shot" data-path="images/components/sound-peg.png"><img src="images/components/sound-peg.png" alt="Sound Peg" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/sound-peg.png</code></figcaption></figure>
-<p>The game's speaker peg tile: a grabbable tile that plays a tune.</p>
+</table></div><h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ImageSet</code></td>
+<td>PuzzlePegSet</td>
+<td>The set the picture comes from.</td>
+</tr>
+<tr>
+<td><code>Image</code></td>
+<td>int</td>
+<td>Picture number in the set.</td>
+</tr>
+</tbody>
+</table></div>
+<a class="permalink" href="#peg-tile">Link to this</a></div></details><details class="card" id="sound-peg"><summary><span class="badge">SP<img src="images/components/sound-peg.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Sound Peg</span><span class="sum">The game&#x27;s speaker peg tile: a grabbable tile that plays a tune.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSoundPeg</code></p>
+<figure class="shot" data-path="images/components/sound-peg.png"><img src="images/components/sound-peg.png" alt="Sound Peg" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/sound-peg.png</code></figcaption></figure>
+<p>The game's speaker peg tile: a grabbable tile that plays a tune.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Sound</td>
+<td>PuzzleSoundTrack</td>
 <td>One of nine tracks, looping in sync: <code>Sound1</code> to <code>Sound9</code>.</td>
 </tr>
 <tr>
 <td>Custom Clip</td>
+<td>AudioClip</td>
 <td>Plays instead of the track. Won't stay in step with the tracks.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Sound</code> (PuzzleSoundTrack)</td>
+<td><code>Sound</code></td>
+<td>PuzzleSoundTrack</td>
 <td>The track it plays.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#sound-peg">Link to this</a></div></details><details class="card" id="sound-peg-answer"><summary><span class="badge">SP<img src="images/components/sound-peg-answer.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Sound Peg Answer</span><span class="sum">The game&#x27;s fixed speaker that plays the tune to match.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSoundPegAnswer</code></p>
 <figure class="shot" data-path="images/components/sound-peg-answer.png"><img src="images/components/sound-peg-answer.png" alt="Sound Peg Answer" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/sound-peg-answer.png</code></figcaption></figure>
 <p>The game's fixed speaker that plays the tune to match. Every time the puzzle starts it plays the sound of a different Sound Peg from the puzzle (a sound only repeats if the puzzle has more than one peg with it), and it is silent while the puzzle is off. With fewer Sound Pegs than speakers, the extra speakers stay silent (the editor warns about this when the puzzle has a Peg Board). A Peg Board can use it as its answer. It has no fields.</p>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>CurrentSound</code> (string)</td>
+<td><code>CurrentSound</code></td>
+<td>string</td>
 <td>What it plays: <code>sound_1</code> to <code>sound_9</code>, or <code>sound_</code> and a custom name; empty while silent.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#sound-peg-answer">Link to this</a></div></details><details class="card" id="telescope"><summary><span class="badge">TE<img src="images/components/telescope.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Telescope</span><span class="sum">Just the scope of the game&#x27;s fixed telescope, not its stand or the swivel it turns on.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleTelescope</code></p>
 <figure class="shot" data-path="images/components/telescope.png"><img src="images/components/telescope.png" alt="Telescope" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/telescope.png</code></figcaption></figure>
 <p>Just the scope of the game's fixed telescope, not its stand or the swivel it turns on. Players step up and look through it. Add the stand and the swivel as separate Vanilla Objects (<code>telescope</code> and <code>telescope_swivel</code>), then turn the swivel in the Scene view and put the scope under it: nothing is aimed by the mod, so the scope points however you set it up.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Invisible Ink View</td>
+<td>bool</td>
 <td>On: the Invisible Ink challenge's filter, which shows peg tiles that have Invisible Ink View on. Off (the default): a plain telescope.</td>
 </tr>
 </tbody>
@@ -1455,10 +1960,11 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <hr /><a class="permalink" href="#telescope">Link to this</a></div></details></div></section><section class="cat" id="feedback" data-cat="feedback" style="--c:#2f9e44"><header class="cat-head"><h2>Feedback</h2><span class="count"></span></header><div class="cards"><details class="card" id="count-input"><summary><span class="badge">CI<img src="images/components/count-input.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Count Input</span><span class="sum">The game&#x27;s counter with + and - buttons (Perspective Counting), 0 to 99.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleCountInput</code></p>
 <figure class="shot" data-path="images/components/count-input.png"><img src="images/components/count-input.png" alt="Count Input" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/count-input.png</code></figcaption></figure>
 <p>The game's counter with + and - buttons (Perspective Counting), 0 to 99. Point a Count Validator's Input at it, or use On Value Changed.</p>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -1469,70 +1975,89 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Value</code> (int)</td>
+<td><code>Value</code></td>
+<td>int</td>
 <td>The number.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>SetValue(int value)</code></td>
-<td>Host only. Kept between 0 and 99.</td>
+<td>Yes</td>
+<td>Kept between 0 and 99.</td>
 </tr>
 <tr>
-<td><code>Increment()</code> / <code>Decrement()</code></td>
-<td>Host only. +1 / -1, kept between 0 and 99.</td>
+<td><code>Increment()</code></td>
+<td>Yes</td>
+<td>+1, kept between 0 and 99.</td>
+</tr>
+<tr>
+<td><code>Decrement()</code></td>
+<td>Yes</td>
+<td>-1, kept between 0 and 99.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#count-input">Link to this</a></div></details><details class="card" id="count-validator"><summary><span class="badge">CV<img src="images/components/count-validator.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Count Validator</span><span class="sum">The game&#x27;s counter validator (Perspective Counting).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleCountValidator</code></p>
 <figure class="shot" data-path="images/components/count-validator.png"><img src="images/components/count-validator.png" alt="Count Validator" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/count-validator.png</code></figcaption></figure>
 <p>The game's counter validator (Perspective Counting). Shows 00 until <code>Check()</code>, then its dials count up to the answer a script sets with <code>SetAnswer</code> (never right until it is set) and it shows a tick or cross. Changing the counter afterwards resets it to 00.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Input</td>
+<td>PuzzleCountInput</td>
 <td>The counter it checks. Left empty, the puzzle's only Count Input is used.</td>
 </tr>
 <tr>
 <td>Poke Button</td>
+<td>PuzzlePokeButton</td>
 <td>Optional. Pressing it calls <code>Check()</code>; it turns on and off with the screen and re-arms after each result (Auto Enable Seconds is locked at 0).</td>
 </tr>
 <tr>
 <td>Copy Validator</td>
+<td>PuzzleCountValidator</td>
 <td>Optional. Another Count Validator to copy. This one has no logic of its own: it shows what that one shows, and <code>SetAnswer</code>, <code>Check</code>, <code>TurnOn</code>, <code>TurnOff</code>, <code>Answer</code>, <code>IsCorrect</code>, <code>IsChecking</code> and <code>IsOn</code> are passed on to it. Its Poke Button works too. Input, Use Counter Total and On Incorrect are only used on the validator being copied. A loop of copies gets a warning and the link is cut.</td>
 </tr>
 <tr>
 <td>Use Counter Total</td>
+<td>bool</td>
 <td>The answer is the total blinks of every <a href="#counter">Counter</a> in the puzzle, and follows them when they pick new numbers. <code>SetAnswer</code> still works and replaces it until a Counter changes again. A warning shows if there are no Counters or their Max values add up to more than 99.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -1543,242 +2068,315 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Answer</code> (int)</td>
+<td><code>Answer</code></td>
+<td>int</td>
 <td>The number <code>Check()</code> wants; -1 until <code>SetAnswer</code> is called.</td>
 </tr>
 <tr>
-<td><code>IsCorrect</code> (bool)</td>
+<td><code>IsCorrect</code></td>
+<td>bool</td>
 <td>The Input matched at the last check.</td>
 </tr>
 <tr>
-<td><code>IsChecking</code> (bool)</td>
+<td><code>IsChecking</code></td>
+<td>bool</td>
 <td>Dials counting, result not shown yet.</td>
 </tr>
 <tr>
-<td><code>IsOn</code> (bool)</td>
+<td><code>IsOn</code></td>
+<td>bool</td>
 <td>The screen is on.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Check()</code></td>
-<td>Host only.</td>
+<td>Yes</td>
+<td>Runs the check.</td>
 </tr>
 <tr>
 <td><code>SetAnswer(int value)</code></td>
-<td>Host only. Sets the answer (0 to 99); back to 00 (an off screen stays off).</td>
+<td>Yes</td>
+<td>Sets the answer (0 to 99); back to 00 (an off screen stays off).</td>
 </tr>
 <tr>
-<td><code>TurnOn()</code> / <code>TurnOff()</code></td>
-<td>Host only. <code>Check()</code> does nothing while off. The screen is always off while the puzzle is switched off; these are remembered and applied when it starts.</td>
+<td><code>TurnOn()</code></td>
+<td>Yes</td>
+<td>Turns the screen on. While the puzzle is switched off the screen stays off; this is remembered and applied when it starts.</td>
+</tr>
+<tr>
+<td><code>TurnOff()</code></td>
+<td>Yes</td>
+<td>Turns the screen off. <code>Check()</code> does nothing while off.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#count-validator">Link to this</a></div></details><details class="card" id="counter"><summary><span class="badge">CO<img src="images/components/counter.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Counter</span><span class="sum">One of the game&#x27;s blinking boxes on a pole (Perspective Counting).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleCounter</code></p>
 <figure class="shot" data-path="images/components/counter.png"><img src="images/components/counter.png" alt="Counter" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/counter.png</code></figcaption></figure>
 <p>One of the game's blinking boxes on a pole (Perspective Counting). It blinks a number of times and players add up the blinks of every box. Put one down for each box. Turn on <a href="#count-validator">Count Validator</a>'s Use Counter Total to make the sum the answer. It does nothing until the puzzle starts or you call a blink function; it never blinks just because it loaded.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Min</td>
+<td>int</td>
 <td>The fewest blinks it can pick.</td>
 </tr>
 <tr>
 <td>Max</td>
+<td>int</td>
 <td>The most blinks it can pick. Blinks are at least 1.5 seconds apart, so a Max that does not fit in Count Seconds is cut to what fits (20 in 30 seconds) and a warning shows.</td>
 </tr>
 <tr>
 <td>Count Seconds</td>
+<td>float</td>
 <td>How long the whole count lasts, 5 to 120, after a 3 second wait at the start. The blinks land at random moments in it, like the game's own counters, and the light goes off when it ends. Default 30, the same as the game. Counters that start together go dark together only if they use the same number.</td>
 </tr>
 <tr>
 <td>Run On Puzzle Start</td>
+<td>bool</td>
 <td>On by default. When the puzzle starts it blinks a random number of times between Min and Max (both included), like <code>BlinkRandom()</code>, and stops when the puzzle stops. Off: you do it yourself with <code>Blink(int)</code>, <code>BlinkRandom()</code>, <code>BlinkSame()</code> and <code>StopBlink()</code>.</td>
 </tr>
 <tr>
+<td>Color</td>
 <td>Color</td>
 <td>The colour of the box. The pole gets a darker shade of it. The game's blue is the default.</td>
 </tr>
 <tr>
 <td>Stripe Color</td>
+<td>Color</td>
 <td>The colour of the stripe round the pole. The game's brown is the default. Shows in the Unity preview and in game.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
-<th>What it does</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>Blink(int)</code></td>
-<td>Host only. Blinks exactly that many times (0 or more) and sets Count to it. Starts again if it is already blinking.</td>
-</tr>
-<tr>
-<td><code>BlinkRandom()</code></td>
-<td>Host only. Picks a number from Min to Max (both included), sets Count to it and blinks that many times.</td>
-</tr>
-<tr>
-<td><code>BlinkSame()</code></td>
-<td>Host only. Blinks Count times again: the number of the last blink. Use it for a replay button.</td>
-</tr>
-<tr>
-<td><code>StopBlink()</code></td>
-<td>Host only. Stops blinking and turns the light off.</td>
-</tr>
-</tbody>
-</table></div>
-<div class="table-wrap"><table>
-<thead>
-<tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Count</code> (int)</td>
+<td><code>Count</code></td>
+<td>int</td>
 <td>The number of blinks last started. 0 until the first blink.</td>
 </tr>
 <tr>
-<td><code>Min</code>, <code>Max</code> (int)</td>
-<td>The range it picks from.</td>
+<td><code>Min</code></td>
+<td>int</td>
+<td>The lowest number it picks.</td>
 </tr>
 <tr>
-<td><code>IsBlinking</code> (bool)</td>
+<td><code>Max</code></td>
+<td>int</td>
+<td>The highest number it picks.</td>
+</tr>
+<tr>
+<td><code>IsBlinking</code></td>
+<td>bool</td>
 <td>It is blinking right now.</td>
 </tr>
+<tr>
+<td><code>CountSeconds</code></td>
+<td>float</td>
+<td>How long the whole count lasts, in seconds (kept between 5 and 120).</td>
+</tr>
 </tbody>
-</table></div><a class="permalink" href="#counter">Link to this</a></div></details><details class="card" id="light"><summary><span class="badge">LI<img src="images/components/light.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Light</span><span class="sum">A game lamp (Conductor is the small panel light).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleLight</code></p>
-<figure class="shot" data-path="images/components/light.png"><img src="images/components/light.png" alt="Light" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/light.png</code></figcaption></figure>
-<p>A game lamp (Conductor is the small panel light). Starts off: call <code>TurnOn()</code> from On Puzzle Stop to start it on. With it selected in Unity, the Scene view draws its Range and Spot Angle (spotlights show the beam stopping at the first collider). It's only a guide.</p>
+</table></div><h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Host only</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Blink(int times)</code></td>
+<td>Yes</td>
+<td>Blinks exactly that many times (0 or more) and sets Count to it. Starts again if it is already blinking.</td>
+</tr>
+<tr>
+<td><code>BlinkRandom()</code></td>
+<td>Yes</td>
+<td>Picks a number from Min to Max (both included), sets Count to it and blinks that many times.</td>
+</tr>
+<tr>
+<td><code>BlinkSame()</code></td>
+<td>Yes</td>
+<td>Blinks Count times again: the number of the last blink. Use it for a replay button.</td>
+</tr>
+<tr>
+<td><code>StopBlink()</code></td>
+<td>Yes</td>
+<td>Stops blinking and turns the light off.</td>
+</tr>
+</tbody>
+</table></div>
+<a class="permalink" href="#counter">Link to this</a></div></details><details class="card" id="light"><summary><span class="badge">LI<img src="images/components/light.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Light</span><span class="sum">A game lamp (Conductor is the small panel light).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleLight</code></p>
+<figure class="shot" data-path="images/components/light.png"><img src="images/components/light.png" alt="Light" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/light.png</code></figcaption></figure>
+<p>A game lamp (Conductor is the small panel light). Starts off: call <code>TurnOn()</code> from On Puzzle Stop to start it on. With it selected in Unity, the Scene view draws its Range and Spot Angle (spotlights show the beam stopping at the first collider). It's only a guide.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Type</td>
+<td>PuzzleLightType</td>
 <td><code>TableRed</code>, <code>Pendant</code>, <code>Spotlight_Black</code>, <code>Spotlight_Red</code>, <code>Tube</code>, <code>Circle</code> (the train's flood light), <code>Ring</code>, <code>Conductor</code>, <code>TrainBrake</code>, <code>TrainHead</code>, <code>TrainTail</code> (the train's brake, headlight and tail lamps), <code>LiveSpecial</code> (the red six-sided Ending Gate lamp, the live signal's special model).</td>
 </tr>
 <tr>
+<td>Color</td>
 <td>Color</td>
 <td>White keeps the lamp's own colour.</td>
 </tr>
 <tr>
 <td>Range</td>
+<td>float</td>
 <td>Metres. 0 = the lamp's own (the mod log lists them).</td>
 </tr>
 <tr>
 <td>Intensity</td>
+<td>float</td>
 <td>Brightness while on. 0 = the lamp's own.</td>
 </tr>
 <tr>
 <td>Spot Angle</td>
+<td>float</td>
 <td>Cone width in degrees, spotlights only. 0 = the lamp's own.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>CurrentColor</code> (Color)</td>
+<td><code>CurrentColor</code></td>
+<td>Color</td>
 <td>The lamp's colour.</td>
 </tr>
 <tr>
-<td><code>IsOn</code> (bool)</td>
+<td><code>IsOn</code></td>
+<td>bool</td>
 <td>The lamp is on.</td>
 </tr>
 <tr>
-<td><code>IsParty</code> (bool)</td>
+<td><code>IsParty</code></td>
+<td>bool</td>
 <td>Party mode is running.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>TurnOn()</code> / <code>TurnOff()</code></td>
-<td>Host only.</td>
+<td><code>TurnOn()</code></td>
+<td>Yes</td>
+<td>Turns it on.</td>
+</tr>
+<tr>
+<td><code>TurnOff()</code></td>
+<td>Yes</td>
+<td>Turns it off.</td>
 </tr>
 <tr>
 <td><code>SetColor(string hex)</code></td>
+<td>No</td>
 <td>"#FF0000", "FF0000", "#F00" or a name like "red".</td>
 </tr>
 <tr>
 <td><code>StartParty()</code></td>
-<td>Host only. Blends through random bright colours, each held 1.5 to 6 s, never fully dark, with a gentle pulse. For <code>Spotlight_Black</code>.</td>
+<td>Yes</td>
+<td>Blends through random bright colours, each held 1.5 to 6 s, never fully dark, with a gentle pulse. For <code>Spotlight_Black</code>.</td>
 </tr>
 <tr>
 <td><code>StopParty()</code></td>
-<td>Host only. Fades back to white over a second; the lamp stays on. <code>TurnOn()</code>, <code>TurnOff()</code> and <code>SetColor()</code> also end it.</td>
+<td>Yes</td>
+<td>Fades back to white over a second; the lamp stays on. <code>TurnOn()</code>, <code>TurnOff()</code> and <code>SetColor()</code> also end it.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#light">Link to this</a></div></details><details class="card" id="progress-bar"><summary><span class="badge">PB<img src="images/components/progress-bar.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Progress Bar</span><span class="sum">The game&#x27;s dot-matrix progress bar.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleProgressBar</code></p>
 <figure class="shot" data-path="images/components/progress-bar.png"><img src="images/components/progress-bar.png" alt="Progress Bar" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/progress-bar.png</code></figcaption></figure>
 <p>The game's dot-matrix progress bar. Can be scaled. Its look is automatic: a flash on <code>Increment()</code>, victory when full, failure after <code>Fail()</code>.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Style</td>
+<td>PuzzleBarStyle</td>
 <td><code>Straight</code> or <code>Spiral</code> (Memory Bombs).</td>
 </tr>
 <tr>
 <td>Total</td>
+<td>int</td>
 <td>Progress at which it is full.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -1789,86 +2387,104 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Total</code> (int)</td>
+<td><code>Total</code></td>
+<td>int</td>
 <td>Progress at which it is full.</td>
 </tr>
 <tr>
-<td><code>Progress</code> (int)</td>
+<td><code>Progress</code></td>
+<td>int</td>
 <td>Current progress. Starts at 0.</td>
 </tr>
 <tr>
-<td><code>IsFull</code> (bool)</td>
+<td><code>IsFull</code></td>
+<td>bool</td>
 <td>The bar is full.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>SetTotal(int value)</code></td>
-<td>Host only. Progress above it is cut down.</td>
+<td>Yes</td>
+<td>Progress above it is cut down.</td>
 </tr>
 <tr>
 <td><code>Increment()</code></td>
-<td>Host only. +1, nothing once full.</td>
+<td>Yes</td>
+<td>+1, nothing once full.</td>
 </tr>
 <tr>
 <td><code>Decrement()</code></td>
-<td>Host only. -1, nothing at 0. A full bar stops being full.</td>
+<td>Yes</td>
+<td>-1, nothing at 0. A full bar stops being full.</td>
 </tr>
 <tr>
 <td><code>SetProgress(int value)</code></td>
-<td>Host only. Sets the progress (0 to Total; outside is cut to it). Going up flashes the Increment look; reaching Total shows victory and fires <strong>On Full</strong> once; going down shows the normal look.</td>
+<td>Yes</td>
+<td>Sets the progress (0 to Total; outside is cut to it). Going up flashes the Increment look; reaching Total shows victory and fires <strong>On Full</strong> once; going down shows the normal look.</td>
 </tr>
 <tr>
 <td><code>Fail()</code></td>
-<td>Host only. Failure look for a second, then empties.</td>
+<td>Yes</td>
+<td>Failure look for a second, then empties.</td>
 </tr>
 <tr>
 <td><code>Reset()</code></td>
-<td>Host only. Empty, normal look.</td>
+<td>Yes</td>
+<td>Empty, normal look.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#progress-bar">Link to this</a></div></details><details class="card" id="timer"><summary><span class="badge">TI<img src="images/components/timer.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Timer</span><span class="sum">The game&#x27;s countdown clock.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleTimer</code></p>
 <figure class="shot" data-path="images/components/timer.png"><img src="images/components/timer.png" alt="Timer" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/timer.png</code></figcaption></figure>
 <p>The game's countdown clock. Can be scaled.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Duration</td>
+<td>float</td>
 <td>Seconds it counts down from.</td>
 </tr>
 <tr>
 <td>Progress Bars</td>
+<td>List&lt;PuzzleProgressBar&gt;</td>
 <td>Optional. These bars drain from full to empty as the time runs out.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -1879,78 +2495,94 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Duration</code> (float)</td>
+<td><code>Duration</code></td>
+<td>float</td>
 <td>Seconds it counts down from.</td>
 </tr>
 <tr>
-<td><code>TimeLeft</code> (float)</td>
+<td><code>TimeLeft</code></td>
+<td>float</td>
 <td>Seconds left.</td>
 </tr>
 <tr>
-<td><code>IsRunning</code> (bool)</td>
+<td><code>IsRunning</code></td>
+<td>bool</td>
 <td>Counting down.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>StartTimer()</code></td>
-<td>Host only. Starts from the full duration, or continues if paused.</td>
+<td>Yes</td>
+<td>Starts from the full duration, or continues if paused.</td>
 </tr>
 <tr>
 <td><code>PauseTimer()</code></td>
-<td>Host only.</td>
+<td>Yes</td>
+<td>Pauses the timer.</td>
 </tr>
 <tr>
 <td><code>ResetTimer()</code></td>
-<td>Host only. Stops and shows 00:00.</td>
+<td>Yes</td>
+<td>Stops and shows 00:00.</td>
 </tr>
 <tr>
 <td><code>SetDuration(float seconds)</code></td>
-<td>Host only. Used from the next start after a reset or finish.</td>
+<td>Yes</td>
+<td>Used from the next start after a reset or finish.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#timer">Link to this</a></div></details><details class="card" id="validator"><summary><span class="badge">VA<img src="images/components/validator.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Validator</span><span class="sum">The game&#x27;s check / cross screen.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleValidator</code></p>
 <figure class="shot" data-path="images/components/validator.png"><img src="images/components/validator.png" alt="Validator" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/validator.png</code></figcaption></figure>
 <p>The game's check / cross screen. Set the answer with <code>SetCorrect</code>, then <code>Check()</code> plays a 5-second animation and shows the result. It is always off while the puzzle is switched off; <code>TurnOn()</code> / <code>TurnOff()</code> are remembered and applied when the puzzle starts.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Poke Button</td>
+<td>PuzzlePokeButton</td>
 <td>Optional. Pressing it calls <code>Check()</code>; it turns on and off with the screen and re-arms after each result (Auto Enable Seconds is locked at 0).</td>
 </tr>
 <tr>
 <td>Copy Validator</td>
+<td>PuzzleValidator</td>
 <td>Optional. This validator has no logic of its own: it shows what the other one shows, and <code>SetCorrect</code>, <code>Check</code>, <code>TurnOn</code>, <code>TurnOff</code>, <code>IsCorrect</code> and <code>IsOn</code> are passed on to it. Its Poke Button works too. On Incorrect is only used on the validator being copied. A Peg Board with no Validator set links to the only validator that isn't a copy. A loop of copies gets a warning and the link is cut.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -1961,63 +2593,90 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsCorrect</code> (bool)</td>
+<td><code>IsCorrect</code></td>
+<td>bool</td>
 <td>The answer last set.</td>
 </tr>
 <tr>
-<td><code>IsOn</code> (bool)</td>
+<td><code>IsOn</code></td>
+<td>bool</td>
 <td>The screen is on.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>SetCorrect(bool value)</code></td>
-<td>Host only. Nothing shows until <code>Check()</code>.</td>
+<td>Yes</td>
+<td>Nothing shows until <code>Check()</code>.</td>
 </tr>
 <tr>
 <td><code>Check()</code></td>
-<td>Host only. Does nothing while off.</td>
+<td>Yes</td>
+<td>Does nothing while off.</td>
 </tr>
 <tr>
 <td><code>TurnOn()</code></td>
-<td>Host only. Blank, ready to check. While the puzzle is off it is only remembered and shows when the puzzle starts.</td>
+<td>Yes</td>
+<td>Blank, ready to check. While the puzzle is off it is only remembered and shows when the puzzle starts.</td>
 </tr>
 <tr>
 <td><code>TurnOff()</code></td>
-<td>Host only. Cancels a check in progress.</td>
+<td>Yes</td>
+<td>Cancels a check in progress.</td>
 </tr>
 </tbody>
 </table></div>
 <hr /><a class="permalink" href="#validator">Link to this</a></div></details></div></section><section class="cat" id="tower" data-cat="tower" style="--c:#c28a00"><header class="cat-head"><h2>Tower</h2><span class="count"></span></header><div class="cards"><details class="card" id="gourd-plinth"><summary><span class="badge">GP<img src="images/components/gourd-plinth.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Gourd Plinth</span><span class="sum">One slot of the gourd tower, or a whole tower: pick the Size.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleGourdPlinth</code></p>
 <figure class="shot" data-path="images/components/gourd-plinth.png"><img src="images/components/gourd-plinth.png" alt="Gourd Plinth" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/gourd-plinth.png</code></figcaption></figure>
 <p>One slot of the gourd tower, or a whole tower: pick the <strong>Size</strong>. Open its flap(s) and players can place gourds (they can't be taken back). Starts closed.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Field</th><th>What it does</th></tr></thead>
-<tbody>
-<tr><td>Size</td><td>One is a single plinth. Four, Five and Six are the game's whole towers with that many slots (the tower, its flaps and slots; the game's own buttons and reward are left out). <code>Open()</code>, <code>HoldToOpen()</code> and <code>Close()</code> work on every slot of the tower at once. A tower's gourds are not saved with the puzzle's progress.</td></tr>
-</tbody>
-</table></div>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Size</td>
+<td>PuzzleGourdPlinthSize</td>
+<td>One is a single plinth. Four, Five and Six are the game's whole towers with that many slots (the tower, its flaps and slots; the game's own buttons and reward are left out). <code>Open()</code>, <code>HoldToOpen()</code> and <code>Close()</code> work on every slot of the tower at once. A tower's gourds are not saved with the puzzle's progress.</td>
+</tr>
+<tr>
+<td>Base Color</td>
+<td>Color</td>
+<td>The colour of the plinth's base. White keeps the game's own colour for the size.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Inspector Events</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -2036,128 +2695,232 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsOpen</code> (bool)</td>
+<td><code>IsOpen</code></td>
+<td>bool</td>
 <td>Any flap is open.</td>
 </tr>
 <tr>
-<td><code>HasGourd</code> (bool)</td>
+<td><code>HasGourd</code></td>
+<td>bool</td>
 <td>Every slot has a gourd.</td>
 </tr>
 <tr>
-<td><code>SlotCount</code> (int)</td>
+<td><code>SlotCount</code></td>
+<td>int</td>
 <td>How many slots it has (1 for a single plinth).</td>
 </tr>
 <tr>
-<td><code>GourdCount</code> (int)</td>
+<td><code>GourdCount</code></td>
+<td>int</td>
 <td>How many slots have a gourd.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Open()</code></td>
-<td>Host only. Stays open until <code>Close()</code>.</td>
+<td>Yes</td>
+<td>Stays open until <code>Close()</code>.</td>
 </tr>
 <tr>
 <td><code>HoldToOpen()</code></td>
-<td>Host only. For a Hold Button's On Pressed: open while held.</td>
+<td>Yes</td>
+<td>For a Hold Button's On Pressed: open while held.</td>
 </tr>
 <tr>
 <td><code>Close()</code></td>
-<td>Host only.</td>
+<td>Yes</td>
+<td>Closes it.</td>
 </tr>
 <tr>
-<td><code>OpenSlot(slot)</code>, <code>HoldSlotOpen(slot)</code>, <code>CloseSlot(slot)</code></td>
-<td>Host only. The same for one slot of a tower, numbered from 1 (use 1 for a single plinth). The functions above act on every slot.</td>
+<td><code>OpenSlot(int slot)</code></td>
+<td>Yes</td>
+<td>Like <code>Open()</code> for one slot of a tower, numbered from 1 (use 1 for a single plinth).</td>
 </tr>
 <tr>
-<td><code>IsSlotOpen(slot)</code></td>
+<td><code>HoldSlotOpen(int slot)</code></td>
+<td>Yes</td>
+<td>Like <code>HoldToOpen()</code> for one slot, numbered from 1.</td>
+</tr>
+<tr>
+<td><code>CloseSlot(int slot)</code></td>
+<td>Yes</td>
+<td>Like <code>Close()</code> for one slot, numbered from 1.</td>
+</tr>
+<tr>
+<td><code>IsSlotOpen(int slot) → bool</code></td>
+<td>No</td>
 <td>Whether that slot's flap is open (slots are numbered from 1).</td>
 </tr>
 <tr>
-<td><code>IsSlotFilled(slot)</code></td>
+<td><code>IsSlotFilled(int slot) → bool</code></td>
+<td>No</td>
 <td>Whether that slot has a gourd (slots are numbered from 1).</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#gourd-plinth">Link to this</a></div></details><details class="card" id="key-dispenser"><summary><span class="badge">KD<img src="images/components/key-dispenser.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Key Dispenser</span><span class="sum">Stone that holds a key.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleKeyDispenser</code></p>
 <figure class="shot" data-path="images/components/key-dispenser.png"><img src="images/components/key-dispenser.png" alt="Key Dispenser" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/key-dispenser.png</code></figcaption></figure>
 <p>Stone that holds a key.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Field</th><th>What it does</th></tr></thead>
-<tbody>
-<tr><td>Holder Type</td><td>Big, Small, Screw</td></tr>
-<tr><td>Key Type</td><td>Normal, Big</td></tr>
-<tr><td>Base Color</td><td>The colour of the big stone's base</td></tr>
-<tr><td>Key Color</td><td>Big type only: the key's colour. </td></tr>
-<tr><td>Key Goal</td><td>Big key only: the Key Goal this key belongs in.</td></tr>
-<tr><td>First Cutter</td><td>Normal key only: the first Key Cutter.</td></tr>
-</tbody>
-</table></div>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Holder Type</td>
+<td>PuzzleKeyHolder</td>
+<td>Big, Small, Screw</td>
+</tr>
+<tr>
+<td>Key Type</td>
+<td>PuzzleKeyType</td>
+<td>Normal, Big</td>
+</tr>
+<tr>
+<td>Base Color</td>
+<td>Color</td>
+<td>The colour of the big stone's base</td>
+</tr>
+<tr>
+<td>Key Color</td>
+<td>Color</td>
+<td>Big type only: the key's colour. </td>
+</tr>
+<tr>
+<td>Key Goal</td>
+<td>PuzzleKeyGoal</td>
+<td>Big key only: the Key Goal this key belongs in.</td>
+</tr>
+<tr>
+<td>First Cutter</td>
+<td>PuzzleKeyCutter</td>
+<td>Normal key only: the first Key Cutter.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Functions</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Release()</code></td>
-<td>Host only. Lets the key out of the stone, uncut.</td>
+<td>Yes</td>
+<td>Lets the key out of the stone, uncut.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#key-dispenser">Link to this</a></div></details><details class="card" id="key-cutter"><summary><span class="badge">KC<img src="images/components/key-cutter.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Key Cutter</span><span class="sum">You should have exactly 5 Key Cutters pointing to one Key Goal.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleKeyCutter</code></p>
 <figure class="shot" data-path="images/components/key-cutter.png"><img src="images/components/key-cutter.png" alt="Key Cutter" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/key-cutter.png</code></figcaption></figure>
 <p>You should have exactly 5 Key Cutters pointing to one Key Goal.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
-<thead><tr><th>Field</th><th>What it does</th></tr></thead>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Base Color</td><td>The colour of the station's body</td></tr>
-<tr><td>Next Cutter</td><td>The cutter after this one. Leave empty on the last cutter.</td></tr>
-<tr><td>Key Goal</td><td>Set in the last cutter only</td></tr>
+<tr>
+<td>Base Color</td>
+<td>Color</td>
+<td>The colour of the station's body</td>
+</tr>
+<tr>
+<td>Next Cutter</td>
+<td>PuzzleKeyCutter</td>
+<td>The cutter after this one. Leave empty on the last cutter.</td>
+</tr>
+<tr>
+<td>Key Goal</td>
+<td>PuzzleKeyGoal</td>
+<td>Set in the last cutter only</td>
+</tr>
 </tbody>
 </table></div><a class="permalink" href="#key-cutter">Link to this</a></div></details><details class="card" id="key-goal"><summary><span class="badge">KG<img src="images/components/key-goal.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Key Goal</span><span class="sum">Big key, or fully cut normal key fits.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleKeyGoal</code></p>
 <figure class="shot" data-path="images/components/key-goal.png"><img src="images/components/key-goal.png" alt="Key Goal" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/key-goal.png</code></figcaption></figure>
 <p>Big key, or fully cut normal key fits.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Field</th><th>What it does</th></tr></thead>
-<tbody>
-<tr><td>Key Type</td><td>Set it to match the Key Dispenser's Key Type.</td></tr>
-<tr><td>Goal Type</td><td>Big key only: <code>Normal</code> is the ending gate's plinth, <code>Wall</code> is the one in the wall.</td></tr>
-</tbody>
-</table></div>
-<div class="table-wrap"><table>
-<thead><tr><th>Event</th><th>Fires when</th></tr></thead>
-<tbody>
-<tr><td>On Key Inserted</td><td>Fires when key is put in and when save is loaded with key inserted.</td></tr>
-</tbody>
-</table></div>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Key Type</td>
+<td>PuzzleKeyType</td>
+<td>Set it to match the Key Dispenser's Key Type.</td>
+</tr>
+<tr>
+<td>Goal Type</td>
+<td>PuzzleKeyGoalType</td>
+<td>Big key only: <code>Normal</code> is the ending gate's plinth, <code>Wall</code> is the one in the wall.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Inspector Events</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On Key Inserted</td>
+<td>Fires when key is put in and when save is loaded with key inserted.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>HasKey</code> (bool)</td>
+<td><code>HasKey</code></td>
+<td>bool</td>
 <td>A key is in the goal. Read-only.</td>
 </tr>
 </tbody>
@@ -2165,41 +2928,90 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <figure class="shot" data-path="images/components/directional-mic.png"><img src="images/components/directional-mic.png" alt="Directional Mic" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/directional-mic.png</code></figcaption></figure>
 <p>Stream audio to a <a href="#listening-chair">Listening Chair</a>. Whoever sits in a chair that picks it in <strong>Microphone</strong> hears what the microphone hears, so aim it where you want them to listen. Several chairs can pick the same microphone.</p><a class="permalink" href="#directional-mic">Link to this</a></div></details><details class="card" id="intercom-mic"><summary><span class="badge">IM<img src="images/components/intercom.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Intercom Mic</span><span class="sum">Hold to talk.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleIntercom</code></p>
 <figure class="shot" data-path="images/components/intercom.png"><img src="images/components/intercom.png" alt="Intercom Mic" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/intercom.png</code></figcaption></figure>
-<p>Hold to talk. Can stream audio to Intercom Speaker or Listening Chair. Only the player holding the button is heard, not players standing nearby. List where it plays to in <strong>Speakers</strong>: Intercom Speakers or Listening Chairs (through their headphones). With none it plays nowhere.</p><a class="permalink" href="#intercom-mic">Link to this</a></div></details><details class="card" id="intercom-speaker"><summary><span class="badge">IS<img src="images/components/intercom-speaker.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Intercom Speaker</span><span class="sum">Play audio from an Intercom Mic.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleIntercomSpeaker</code></p>
+<p>Hold to talk. Can stream audio to Intercom Speaker or Listening Chair. Only the player holding the button is heard, not players standing nearby. List where it plays to in <strong>Speakers</strong>: Intercom Speakers or Listening Chairs (through their headphones). With none it plays nowhere.</p><h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speakers</td>
+<td>List&lt;PuzzleIntercomListener&gt;</td>
+<td>Where this microphone plays to: Intercom Speakers, or Listening Chairs (through their headphones). Empty means it plays nowhere. Each can be listed on several microphones.</td>
+</tr>
+</tbody>
+</table></div>
+<a class="permalink" href="#intercom-mic">Link to this</a></div></details><details class="card" id="intercom-speaker"><summary><span class="badge">IS<img src="images/components/intercom-speaker.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Intercom Speaker</span><span class="sum">Play audio from an Intercom Mic.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleIntercomSpeaker</code></p>
 <figure class="shot" data-path="images/components/intercom-speaker.png"><img src="images/components/intercom-speaker.png" alt="Intercom Speaker" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/intercom-speaker.png</code></figcaption></figure>
 <p>Play audio from an <a href="#intercom-mic">Intercom Mic</a>. The mic lists the speaker in its <strong>Speakers</strong>.</p><a class="permalink" href="#intercom-speaker">Link to this</a></div></details><details class="card" id="listening-chair"><summary><span class="badge">LC<img src="images/components/listening-chair.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Listening Chair</span><span class="sum">Listen to audio from a Directional Mic or Intercom Mic.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleListeningChair</code></p>
 <figure class="shot" data-path="images/components/listening-chair.png"><img src="images/components/listening-chair.png" alt="Listening Chair" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/listening-chair.png</code></figcaption></figure>
-<p>Listen to audio from a <a href="#directional-mic">Directional Mic</a> or <a href="#intercom-mic">Intercom Mic</a>. While a player sits in it they can't hear the outside world, only what comes through the headphones: the <a href="#directional-mic">Directional Mic</a> picked in <strong>Microphone</strong>, and any <a href="#intercom-mic">Intercom Mic</a> that lists the chair in its <strong>Speakers</strong>. Only the sitter hears it. If no microphone is picked, the sitter's ears are moved far below the world, so only an Intercom Mic that lists it comes through (while its button is held).</p><a class="permalink" href="#listening-chair">Link to this</a></div></details><details class="card" id="radio-station"><summary><span class="badge">RS<img src="images/components/radio-station.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Radio Station</span><span class="sum">The game&#x27;s stationary radio: a stand with a microphone button that does not move.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleRadioStation</code></p>
+<p>Listen to audio from a <a href="#directional-mic">Directional Mic</a> or <a href="#intercom-mic">Intercom Mic</a>. While a player sits in it they can't hear the outside world, only what comes through the headphones: the <a href="#directional-mic">Directional Mic</a> picked in <strong>Microphone</strong>, and any <a href="#intercom-mic">Intercom Mic</a> that lists the chair in its <strong>Speakers</strong>. Only the sitter hears it. If no microphone is picked, the sitter's ears are moved far below the world, so only an Intercom Mic that lists it comes through (while its button is held).</p><h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Microphone</td>
+<td>PuzzleDirectionalMic</td>
+<td>The Directional Mic the sitter hears through the headphones. Several chairs can pick the same one. None means they only hear Intercom Mics that list this chair.</td>
+</tr>
+</tbody>
+</table></div>
+<a class="permalink" href="#listening-chair">Link to this</a></div></details><details class="card" id="radio-station"><summary><span class="badge">RS<img src="images/components/radio-station.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Radio Station</span><span class="sum">The game&#x27;s stationary radio: a stand with a microphone button that does not move.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleRadioStation</code></p>
 <figure class="shot" data-path="images/components/radio-station.png"><img src="images/components/radio-station.png" alt="Radio Station" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/radio-station.png</code></figcaption></figure>
 <p>The game's stationary radio: a stand with a microphone button that does not move. A player holding the button talks on the game's radio channel, heard through walkie-talkies in range. To send voice to your own speakers instead, use an <a href="#intercom-mic">Intercom Mic</a>.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
-<thead><tr><th>Field</th><th>What it does</th></tr></thead>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Color</td><td>The colour of the radio's wooden case and microphone.</td></tr>
+<tr>
+<td>Color</td>
+<td>Color</td>
+<td>The colour of the radio's wooden case and microphone.</td>
+</tr>
 </tbody>
 </table></div><a class="permalink" href="#radio-station">Link to this</a></div></details></div></section><section class="cat" id="goals-and-challenges" data-cat="goals-and-challenges" style="--c:#7a5af8"><header class="cat-head"><h2>Goals and Challenges</h2><span class="count"></span></header><div class="cards"><details class="card" id="gourd-parcel-goal"><summary><span class="badge">GP<img src="images/components/gourd-parcel-goal.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Gourd Parcel Goal</span><span class="sum">The cradle for a Gourd Parcel (a Vanilla Item type: the game&#x27;s gourd trapped in a box).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleGourdParcelGoal</code></p>
 <figure class="shot" data-path="images/components/gourd-parcel-goal.png"><img src="images/components/gourd-parcel-goal.png" alt="Gourd Parcel Goal" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/gourd-parcel-goal.png</code></figcaption></figure>
 <p>The cradle for a Gourd Parcel (a <a href="#vanilla-item">Vanilla Item</a> type: the game's gourd trapped in a box). Put a parcel in it and the parcel opens, releasing its gourd.</p>
 <p>Opening the parcel wins the puzzle, like a Gourd Vice: hook into the puzzle's <code>On Win</code>. In a <code>Puzzle</code> with no Gourd Vice and no Box, the first Gourd Parcel also holds the puzzle's gourd, which can't be taken until the parcel is open. The gourd is saved as held, in the tower, or lost, and a gourd that was lost comes back at the pillow, like any other puzzle gourd. A puzzle needs a Gourd Vice, a Box or a Gourd Parcel; if it has more than one, the vice is used first, then the box, and the parcel is empty.</p>
 <p>The win is saved with the puzzle. The parcel always loads shut, even in a puzzle that was won: it opens only when it is put in the cradle.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Win On Insert</td>
+<td>bool</td>
 <td>On by default. On: a parcel put in the cradle opens and wins the puzzle, and the game's lock opener shows. Off: the lock opener is hidden, and a parcel put in is not opened and does not win the puzzle: use On Insert for your own reaction.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -2217,64 +3029,88 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <figure class="shot" data-path="images/components/mine.png"><img src="images/components/mine.png" alt="Mine" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/mine.png</code></figcaption></figure>
 <p>A capsule from the game's memory bombs puzzle. It holds either a mine or a harmless bubble, and opening it shows which. Starts closed.</p>
 <p>The prefab comes with a <a href="#poke-button">Poke Button</a> already wired to call <code>Open()</code> when pressed, with Auto Enable Seconds at 0, so it can be pressed once. <code>Close()</code> shuts the capsule and makes the button pressable again. Use a <a href="#mine-field">Mine Field</a> to choose the mines for you, or call <code>SetMine</code> yourself, for example from On Puzzle Start.</p>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsMine</code> (bool)</td>
-<td>The capsule holds a mine. The same on every PC.</td>
+<td><code>IsMine</code></td>
+<td>bool</td>
+<td>The capsule holds a mine.</td>
 </tr>
 <tr>
-<td><code>IsOpen</code> (bool)</td>
-<td>The capsule is open: a mine has gone off, or the bubble is out. The same on every PC.</td>
+<td><code>IsOpen</code></td>
+<td>bool</td>
+<td>The capsule is open: a mine has gone off, or the bubble is out.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>SetMine(bool value)</code></td>
-<td>Host only. Sets what is inside. Can be called any time.</td>
+<td>Yes</td>
+<td>Sets what is inside. Can be called any time.</td>
 </tr>
 <tr>
 <td><code>Open()</code></td>
-<td>Host only. Opens the capsule. The Poke Button calls it when pressed.</td>
+<td>Yes</td>
+<td>Opens the capsule. The Poke Button calls it when pressed.</td>
 </tr>
 <tr>
 <td><code>Close()</code></td>
-<td>Host only. Closes the capsule and makes the Poke Button pressable again.</td>
+<td>Yes</td>
+<td>Closes the capsule and makes the Poke Button pressable again.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#mine">Link to this</a></div></details><details class="card" id="mine-field"><summary><span class="badge">MF<img src="images/components/mine-field.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Mine Field</span><span class="sum">Picks which Mines are mines, so you don&#x27;t have to set each one.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleMineField</code></p>
 <figure class="shot" data-path="images/components/mine-field.png"><img src="images/components/mine-field.png" alt="Mine Field" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/mine-field.png</code></figcaption></figure>
 <p>Picks which <a href="#mine">Mines</a> are mines, so you don't have to set each one. Put it above the Mines it should cover (any depth). Exactly the chosen share of them, rounded, are mines, picked at random when the puzzle starts. Mines outside it are left alone.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Mine Percent</td>
+<td>float</td>
 <td>The share of the Mines under it that are mines. 25 with 8 Mines makes exactly 2 mines.</td>
 </tr>
 <tr>
 <td>Progress Bars</td>
+<td>List&lt;PuzzleProgressBar&gt;</td>
 <td>Optional. Each bar's Total is set to the number of safe Mines and goes up as each one is opened. A mine opening calls <code>Fail()</code> on it.</td>
 </tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Inspector Events</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
 <tr>
 <td>On Success</td>
 <td>Every safe Mine (the ones that aren't mines) has been opened.</td>
@@ -2285,26 +3121,30 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Scramble()</code></td>
-<td>Host only. Picks the mines again, at random.</td>
+<td>Yes</td>
+<td>Picks the mines again, at random.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#mine-field">Link to this</a></div></details><details class="card" id="timer-goal"><summary><span class="badge">TG<img src="images/components/timer-goal.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Timer Goal</span><span class="sum">The game&#x27;s holder for a timer ball (Obby).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleTimerGoal</code></p>
 <figure class="shot" data-path="images/components/timer-goal.png"><img src="images/components/timer-goal.png" alt="Timer Goal" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/timer-goal.png</code></figcaption></figure>
 <p>The game's holder for a timer ball (Obby).</p>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -2321,67 +3161,90 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </table></div><a class="permalink" href="#timer-goal">Link to this</a></div></details><details class="card" id="timer-spawner"><summary><span class="badge">TS<img src="images/components/timer-spawner.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Timer Spawner</span><span class="sum">The game&#x27;s timer ball dispenser, in two styles.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleTimerSpawner</code></p>
 <figure class="shot" data-path="images/components/timer-spawner.png"><img src="images/components/timer-spawner.png" alt="Timer Spawner" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/timer-spawner.png</code></figcaption></figure>
 <p>The game's timer ball dispenser, in two styles. Picking up the ball starts its countdown; at zero it returns to the dispenser.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Style</td>
+<td>PuzzleTimerSpawnerStyle</td>
 <td><code>Obby</code>: the dispenser from the Obby. <code>Cannon</code>: the pitching cannon with a poke button, from the secret zone.</td>
 </tr>
 <tr>
 <td>Throw Strength</td>
+<td>float</td>
 <td>Cannon only: how hard the ball is shot out, in metres per second. 5 is a gentle toss; some of the game's cannons shoot much harder.</td>
 </tr>
 <tr>
 <td>Time</td>
+<td>float</td>
 <td>Seconds the ball lasts, also the wait for a new one. The game's is 10.</td>
 </tr>
-<tr>
-<td>On Timer Taken</td>
-<td>Runs when a player takes the timer ball (Cannon: when it is fired). The host decides and it runs for everyone, so you can start a Timer Display at the same moment.</td>
-</tr>
-<tr>
-<td>On Timer Respawned</td>
-<td>A new timer ball is back at the dispenser, after the last one ran out (in the holder or anywhere else). It doesn't fire for the first ball when the puzzle starts.</td>
-</tr>
 </tbody>
-</table></div><a class="permalink" href="#timer-spawner">Link to this</a></div></details></div></section><section class="cat" id="props-and-objects" data-cat="props-and-objects" style="--c:#3b6cf6"><header class="cat-head"><h2>Props and Objects</h2><span class="count"></span></header><div class="cards"><details class="card" id="firework-launcher"><summary><span class="badge">FL<img src="images/components/firework-launcher.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Firework Launcher</span><span class="sum">One of the game&#x27;s launchers.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleFireworkLauncher</code></p>
-<figure class="shot" data-path="images/components/firework-launcher.png"><img src="images/components/firework-launcher.png" alt="Firework Launcher" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/firework-launcher.png</code></figcaption></figure>
-<p>One of the game's launchers. It comes with a <a href="#poke-button">Poke Button</a> as a child object that launches it (Auto Enable Seconds 5, On Pressed calls <code>Fire()</code>). The button sits where the Firework launcher's own button is; move it, change it or delete it as you like. <strong>Flare Gun</strong> is the Flare Run's flare launcher. <strong>Firework</strong> is the stationary firework launcher from the lookouts, the hub and the peaks, which shoots straight up and cools down for 50 seconds after each launch.</p>
+</table></div><h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On Timer Taken</td>
+<td>A player took the timer ball (or the cannon fired it). Handy for starting a Timer Display at the same moment.</td>
+</tr>
+<tr>
+<td>On Timer Respawned</td>
+<td>A new timer ball is back at the dispenser (after the last one ran out, wherever it was). Doesn't fire for the first ball when the puzzle starts.</td>
+</tr>
+</tbody>
+</table></div>
+<a class="permalink" href="#timer-spawner">Link to this</a></div></details></div></section><section class="cat" id="props-and-objects" data-cat="props-and-objects" style="--c:#3b6cf6"><header class="cat-head"><h2>Props and Objects</h2><span class="count"></span></header><div class="cards"><details class="card" id="firework-launcher"><summary><span class="badge">FL<img src="images/components/firework-launcher.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Firework Launcher</span><span class="sum">One of the game&#x27;s launchers.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleFireworkLauncher</code></p>
+<figure class="shot" data-path="images/components/firework-launcher.png"><img src="images/components/firework-launcher.png" alt="Firework Launcher" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/firework-launcher.png</code></figcaption></figure>
+<p>One of the game's launchers. It comes with a <a href="#poke-button">Poke Button</a> as a child object that launches it (Auto Enable Seconds 5, On Pressed calls <code>Fire()</code>). The button sits where the Firework launcher's own button is; move it, change it or delete it as you like. <strong>Flare Gun</strong> is the Flare Run's flare launcher. <strong>Firework</strong> is the stationary firework launcher from the lookouts, the hub and the peaks, which shoots straight up and cools down for 50 seconds after each launch.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Launcher Type</td>
+<td>PuzzleFireworkLauncherType</td>
 <td><code>FlareGun</code> (default) or <code>Firework</code>.</td>
 </tr>
 <tr>
+<td>Color</td>
 <td>Color</td>
 <td>The colour of the sparks and the light. White = the game's own.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>Fire()</code></td>
-<td>Host only. Ignored while cooling down.</td>
+<td>Yes</td>
+<td>Ignored while cooling down.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#firework-launcher">Link to this</a></div></details><details class="card" id="glass"><summary><span class="badge">GL<img src="images/components/glass.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Glass</span><span class="sum">Turns this object&#x27;s mesh into the game&#x27;s puzzle glass: any mesh, any size (a scaled cube makes a pane).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleGlass</code></p>
@@ -2389,89 +3252,113 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <p>Turns this object's mesh into the game's puzzle glass: any mesh, any size (a scaled cube makes a pane). In-game it gets the game's glass material and muffles or blocks voices. Only the mesh and colliders on the same object as the script become glass, not its children: put the script on each mesh. The editor shows a preview.</p>
 <p>Three prefabs: <strong>Glass</strong> (with the wire), <strong>Glass Framed</strong> (a 1 m pane with a Painted frame) and <strong>Glass Rods</strong> (a 1.5 m pane with a Rods frame).</p>
 <p>For the look of glass alone, use a glass <a href="#game-materials">Game Material</a> instead.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Style</td>
+<td>PuzzleGlassStyle</td>
 <td><code>Window</code>, <code>Rippled</code> (gourd boxes), <code>Clear</code>.</td>
 </tr>
 <tr>
 <td>Sound</td>
+<td>PuzzleGlassSound</td>
 <td><code>Muffles</code>, <code>Thick</code> (more muffled), <code>Soundproof</code> (blocks voices).</td>
 </tr>
 <tr>
 <td>Wire</td>
+<td>bool</td>
 <td>Adds the black wire mesh of the soundproof windows.</td>
 </tr>
 <tr>
 <td>Frame</td>
+<td>bool</td>
 <td>Adds a frame around the pane. It follows the pane's size and has no collider. For mullions or brackets, add thin cubes with a <a href="#game-materials">Game Material</a>.</td>
 </tr>
 <tr>
 <td>Frame Style</td>
+<td>PuzzleGlassFrame</td>
 <td><code>Painted</code>: four bars over the pane's edges, 1 cm out from each face, like the game's window frames.<br>
 <code>Rods</code>: a metal band around the edges, with two rods out of each side to a strip about 30 cm out, like the glass wall of the game's Blindfold Catwalk.</td>
 </tr>
 <tr>
 <td>Frame Width</td>
+<td>float</td>
 <td>Painted frame only: how wide each bar is, in metres.</td>
 </tr>
 <tr>
 <td>Frame Color</td>
+<td>Color</td>
 <td>The frame's colour. White (#FFFFFF) keeps the style's usual colour: near-black for Painted, orange-yellow for Rods.</td>
+</tr>
+<tr>
+<td>One Way</td>
+<td>bool</td>
+<td>A one-way mirror, like the game's Observation Room window: from one side it is a black mirror, from the other you see straight through. Adds the game's black mirror plane against one face of the pane; rotate the glass to put the mirror on the other side.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#glass">Link to this</a></div></details><details class="card" id="hook"><summary><span class="badge">HO<img src="images/components/hook.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Hook</span><span class="sum">One of the game&#x27;s hooks that players can hang items on.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleHook</code></p>
 <figure class="shot" data-path="images/components/hook.png"><img src="images/components/hook.png" alt="Hook" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/hook.png</code></figcaption></figure>
 <p>One of the game's hooks that players can hang items on. It can start empty, or with an item already hanging on it. Hook Type picks whether it looks like the game's wall hook or its backpack hanger.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Hook Type</td>
+<td>PuzzleHookType</td>
 <td>What the hook looks like: <code>Standard</code> is the game's wall hook (the one the clock and signs hang on), <code>Backpack</code> is the hanger the backpack and belt hang on, <code>Invisible</code> hides the hook completely (items still hang where it would be). Only the look: what can hang on it is set by Accepted Vanilla and Accepted Custom.</td>
 </tr>
 <tr>
 <td>Default Item</td>
+<td>MonoBehaviour</td>
 <td>Optional. The item that hangs on the hook at the start: a <a href="#vanilla-item">Vanilla Item</a> or a <a href="#custom-item">Custom Item</a> from your puzzle. Leave it empty for an empty hook. This item can always be hung back on the hook.</td>
 </tr>
 <tr>
 <td>Accepted Vanilla</td>
+<td>PuzzleHookAccepts</td>
 <td>Which of the game's items players can hang on it: tick any of the Vanilla Item types (Clock, Spare Sign, Backpack, Belt, Kettle, ...), whatever the hook looks like. The game only made a few of them to hang, so the others hang in whatever pose the hook gives them and may look off.</td>
 </tr>
 <tr>
 <td>Accepted Custom</td>
+<td>List&lt;PuzzleItem&gt;</td>
 <td>Custom Items players can also hang on it.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#hook">Link to this</a></div></details><details class="card" id="map-marker"><summary><span class="badge">MM<img src="images/components/map-marker.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Map Marker</span><span class="sum">The little gourd marker from the game&#x27;s map room, for a map of your own.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleMapMarker</code></p>
 <figure class="shot" data-path="images/components/map-marker.png"><img src="images/components/map-marker.png" alt="Map Marker" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/map-marker.png</code></figcaption></figure>
 <p>The little gourd marker from the game's map room, for a map of your own. It does not position itself: put it where you want it. It shows the puzzle's gourd in three states: puzzle not won (gourd upright), won but the gourd not turned in (gourd on its side), and gourd turned in (a flag sticking out of the gourd).</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Miniature</td>
+<td>GameObject</td>
 <td>Optional. A small model of the puzzle, shown once the puzzle is won. The <strong>Generate Miniature</strong> button fills it in for you.</td>
 </tr>
 <tr>
 <td>Miniature Size</td>
+<td>float</td>
 <td>The longest side of the generated miniature, in metres. The game's own map miniatures are about 0.2 to 1.5 m.</td>
 </tr>
 </tbody>
@@ -2479,12 +3366,31 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <p><strong>Generate Miniature</strong> builds a tiny, very low-res copy of your puzzle out of coloured boxes (about 12 boxes along its longest side, at most 8 colours), baked into one mesh with one material, next to the marker, and fills in Miniature. Run it again after changing the puzzle. The mesh, its material and a tiny colour-palette texture are saved together in one file, <code>Assets/Miniature Materials/&lt;your puzzle's root object name&gt;.asset</code>, and running it again overwrites that file rather than adding more. A miniature you made by hand is never replaced.</p><a class="permalink" href="#map-marker">Link to this</a></div></details><details class="card" id="paint-swatch"><summary><span class="badge">PS<img src="images/components/paint-swatch.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Paint Swatch</span><span class="sum">One of the game&#x27;s colour swatches, on its own with no board.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePaintSwatch</code></p>
 <figure class="shot" data-path="images/components/paint-swatch.png"><img src="images/components/paint-swatch.png" alt="Paint Swatch" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/paint-swatch.png</code></figcaption></figure>
 <p>One of the game's colour swatches, on its own with no board. A player holding a paintbrush clicks it to dip the brush in its colour. Put several together, with a board behind them, to make your own paint station. The tile sticks out along the object's up (green) arrow, so turn it to stand it on a wall or board. Use a <a href="#vanilla-item">Vanilla Item</a> with Item Type <code>Paintbrush</code> for the brush.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
-<thead><tr><th>Field</th><th>What it does</th></tr></thead>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
 <tbody>
-<tr><td>Color</td><td>The swatch's colour, starting as the game's own. A colour the game's brush already has is used as it is; any other is added to the game's brush colours, so the brush really turns that colour. Because the list is shared, every puzzle that adds a colour makes it available to the brush everywhere.</td></tr>
-<tr><td>Shiny</td><td>Makes the colour shiny, like the game's reward swatches (the game's <code>Rewardness</code> setting on its colour material). Off gives a plain matt colour.</td></tr>
-<tr><td>Tile</td><td>The tile's shape. <code>Plain</code> is a simple bevelled tile. The <code>Cracked</code> ones are the game's own tiles from the salon wall, each with its own chips and cracks.</td></tr>
+<tr>
+<td>Color</td>
+<td>Color</td>
+<td>The swatch's colour, starting as the game's own. A colour the game's brush already has is used as it is; any other is added to the game's brush colours, so the brush really turns that colour. Because the list is shared, every puzzle that adds a colour makes it available to the brush everywhere.</td>
+</tr>
+<tr>
+<td>Shiny</td>
+<td>bool</td>
+<td>Makes the colour shiny, like the game's reward swatches (the game's <code>Rewardness</code> setting on its colour material). Off gives a plain matt colour.</td>
+</tr>
+<tr>
+<td>Tile</td>
+<td>PuzzlePaintSwatchTile</td>
+<td>The tile's shape. <code>Plain</code> is a simple bevelled tile. The <code>Cracked</code> ones are the game's own tiles from the salon wall, each with its own chips and cracks.</td>
+</tr>
 
 </tbody>
 </table></div>
@@ -2518,60 +3424,73 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </ul><a class="permalink" href="#paint-swatch">Link to this</a></div></details><details class="card" id="sign"><summary><span class="badge">SI<img src="images/components/sign.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Sign</span><span class="sum">One of the game&#x27;s signs: the wooden board, which stays where it is and can&#x27;t be changed by players.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSign</code></p>
 <figure class="shot" data-path="images/components/sign.png"><img src="images/components/sign.png" alt="Sign" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/sign.png</code></figcaption></figure>
 <p>One of the game's signs: the wooden board, which stays where it is and can't be changed by players. A <code>TextMeshPro</code> child object is made for you with the game's own text settings, so you can set the text, font, size and colour yourself like any other TextMeshPro. Delete it if you'd rather build the text another way.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Size</td>
+<td>Vector2</td>
 <td>The board's size compared to the game's sign: width and height. <code>1, 1</code> is the game's own size. Only the board changes size; the text's box is fitted to it automatically (and the Fix text to board button does it again if you've moved it).</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#sign">Link to this</a></div></details><details class="card" id="vanilla-item"><summary><span class="badge">VI<img src="images/components/vanilla-item.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Vanilla Item</span><span class="sum">One of the game&#x27;s own items, copied as it is.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleVanillaItem</code></p>
 <figure class="shot" data-path="images/components/vanilla-item.png"><img src="images/components/vanilla-item.png" alt="Vanilla Item" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/vanilla-item.png</code></figcaption></figure>
 <p>One of the game's own items, copied as it is.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Item Type</td>
+<td>PuzzleVanillaItemType</td>
 <td><code>Blindfold</code>, <code>FoldingChair</code>, <code>Torch</code>, <code>FmRadio</code>, <code>WalkieTalkie</code>, <code>Binoculars</code>, <code>XrayGoggles</code>, <code>Clock</code>, <code>Laser</code>, <code>Megaphone</code>, <code>Kettle</code>, <code>CannonBall</code>, <code>PermoSign</code>, <code>SpareSign</code>, <code>GourdHolder</code>, <code>Belt</code>, <code>Backpack</code>, <code>Gps</code>, <code>FoldingMap</code>, <code>Compass</code>, <code>FlareGun</code>, <code>CowbellBig</code>, <code>CowbellMedium</code>, <code>CowbellSmall</code>, <code>Paintbrush</code>, <code>Football</code>, <code>Buoy</code>, <code>BuoyRed</code>, <code>Laptop</code>, <code>NightVisionGoggles</code>, <code>Barrel</code>, <code>Corpse</code>, <code>CueCard</code>, <code>GourdParcel</code>.</td>
 </tr>
 <tr>
 <td>Gourd Parcel</td>
+<td>-</td>
 <td>The game's gourd trapped in a box. It opens when put in a <a href="#gourd-parcel-goal">Gourd Parcel Goal</a>. In a Puzzle with no Gourd Vice and no Box, it holds the puzzle's gourd.</td>
 </tr>
 <tr>
 <td>Include Base</td>
+<td>bool</td>
 <td>Buoy only</td>
 </tr>
 <tr>
 <td>Default Text</td>
+<td>string</td>
 <td>Signs and Cue Card only. The Cue Card shows this text as it is (fixed, like the Permo Sign).</td>
 </tr>
 <tr>
 <td>Item Color</td>
+<td>Color</td>
 <td>Kettle, Walkie Talkie, Backpack, Belt, Flare Gun, Folding Chair. White keeps the game's colour.</td>
 </tr>
 <tr>
 <td>Corpse Head Color<br>Corpse Torso Color<br>Corpse Legs Color</td>
+<td>Color<br>Color<br>Color</td>
 <td>Corpse only: the colour of its head, its body and its legs. White keeps the game's colour.</td>
 </tr>
 <tr>
 <td>Flare Color</td>
+<td>Color</td>
 <td>Flare Gun only. White keeps the game's colour.</td>
 </tr>
 <tr>
 <td>Saves On Reload</td>
+<td>bool</td>
 <td>Saved like gourds (see <a href="#custom-item">Custom Item</a>).</td>
 </tr>
 </tbody>
@@ -2582,99 +3501,144 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <p>The prefab only remembers the object's name. The game's model is shown in the editor from your copy of the game and is never saved into your puzzle; in the game the real object is used. A Vanilla Object has no behaviour and nothing to set in the Inspector.</p><a class="permalink" href="#vanilla-object">Link to this</a></div></details></div></section><section class="cat" id="players-and-gates" data-cat="players-and-gates" style="--c:#8a5cf6"><header class="cat-head"><h2>Players and Gates</h2><span class="count"></span></header><div class="cards"><details class="card" id="player-picker"><summary><span class="badge">PP<img src="images/components/player-picker.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Player Picker</span><span class="sum">Picks a random player and shows their head, body and feet colours on three lights (the game&#x27;s ending-gate sign, with its yellow frame and flaps, is built in).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePlayerPicker</code></p>
 <figure class="shot" data-path="images/components/player-picker.png"><img src="images/components/player-picker.png" alt="Player Picker" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/player-picker.png</code></figcaption></figure>
 <p>Picks a random player and shows their head, body and feet colours on three lights (the game's ending-gate sign, with its yellow frame and flaps, is built in). Add Gates to its list and only the picked player can use them. Anyone online can be picked, unless a script narrows the candidates.</p>
-<div class="table-wrap"><table>
-<thead><tr><th>Field</th><th>What it does</th></tr></thead>
-<tbody>
-<tr><td>Gates</td><td>No Items Gates that only the picked player may use.</td></tr>
-<tr><td>Reroll If Disconnected</td><td>On (default): if the picked player leaves, someone else is picked. Off: the pick is cleared.</td></tr>
-</tbody>
-</table></div>
-<div class="table-wrap"><table>
-<thead><tr><th>Event</th><th>Fires when</th></tr></thead>
-<tbody>
-<tr><td>On Player Changed</td><td>The pick changed, including re-picks and clearing.</td></tr>
-<tr><td>On Player Disconnected</td><td>The picked player left. Fires before any re-pick, whatever the checkbox says.</td></tr>
-</tbody>
-</table></div>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Gates</td>
+<td>List&lt;PuzzleNoItemsGate&gt;</td>
+<td>No Items Gates that only the picked player may use.</td>
+</tr>
+<tr>
+<td>Reroll If Disconnected</td>
+<td>bool</td>
+<td>On (default): if the picked player leaves, someone else is picked. Off: the pick is cleared.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Inspector Events</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On Player Changed</td>
+<td>The pick changed, including re-picks and clearing.</td>
+</tr>
+<tr>
+<td>On Player Disconnected</td>
+<td>The picked player left. Fires before any re-pick, whatever the checkbox says.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>SelectedPlayer</code> (player)</td>
-<td>The picked player, or null. The same on every PC.</td>
+<td><code>SelectedPlayer</code></td>
+<td>player</td>
+<td>The picked player, or null.</td>
 </tr>
 <tr>
-<td><code>HasSelection</code> (bool)</td>
+<td><code>HasSelection</code></td>
+<td>bool</td>
 <td>Someone is picked.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td><code>PickRandomPlayer()</code></td>
-<td>Host only. Picks a random player from the candidates (anyone online when there are none) and shows their colours. Call it again to choose again.</td>
+<td>Yes</td>
+<td>Picks a random player from the candidates (anyone online when there are none) and shows their colours. Call it again to choose again.</td>
 </tr>
 <tr>
-<td><code>Pick(player)</code></td>
-<td>Host only. Picks this player, who need not be a candidate.</td>
+<td><code>Pick(PuzzlePlayer player)</code></td>
+<td>Yes</td>
+<td>Picks this player, who need not be a candidate.</td>
 </tr>
 <tr>
 <td><code>ClearPick()</code></td>
-<td>Host only. Nobody is picked: the lights go dark and the gates let anyone through.</td>
+<td>Yes</td>
+<td>Nobody is picked: the lights go dark and the gates let anyone through.</td>
 </tr>
 <tr>
-<td><code>SetCandidates(players)</code></td>
-<td>Host only. Who <code>PickRandomPlayer()</code> chooses from. Empty (or null) means anyone online.</td>
+<td><code>SetCandidates(IEnumerable&lt;PuzzlePlayer&gt; players)</code></td>
+<td>Yes</td>
+<td>Who <code>PickRandomPlayer()</code> chooses from. Empty (or null) means anyone online.</td>
 </tr>
 <tr>
 <td><code>ClearCandidates()</code></td>
-<td>Host only. Back to anyone online.</td>
+<td>Yes</td>
+<td>Back to anyone online.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#player-picker">Link to this</a></div></details><details class="card" id="presence-sensor"><summary><span class="badge">PS</span><span class="ttl">Presence Sensor</span><span class="sum">A button players press by standing in it, or by items being inside it (see Type).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePresenceSensor</code></p>
 <p>A button players press by standing in it, or by items being inside it (see Type). Add a Box (or other) Collider. For players, make it at least 2 m tall and starting at the floor. It becomes an invisible trigger in-game. Works wherever a button does, including <a href="#press-in-order">Press In Order</a>.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>Type</td>
+<td>PuzzlePresenceType</td>
 <td><code>Player</code> (default): players standing inside. <code>Any Item</code>: any item a player can pick up, including vanilla items, pegs and gourds. <code>Specific Item</code>: only the items you choose in Accepted Vanilla and Accepted Custom.</td>
 </tr>
 <tr>
-<td>Num Required</td>
+<td>Required Players</td>
+<td>int</td>
 <td>Players needed inside at once. For the item types, items needed inside at once. Default 1.</td>
 </tr>
 <tr>
 <td>Accepted Vanilla</td>
+<td>PuzzleHookAccepts</td>
 <td>Specific Item only. Which Vanilla Item types count (tick as many as you like).</td>
 </tr>
 <tr>
 <td>Accepted Custom</td>
+<td>List&lt;PuzzleItem&gt;</td>
 <td>Specific Item only. Drag in the Custom Items that count.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -2705,16 +3669,19 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>PlayerCount</code> (int)</td>
+<td><code>PlayerCount</code></td>
+<td>int</td>
 <td>Players inside now.</td>
 </tr>
 </tbody>
@@ -2722,32 +3689,38 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <figure class="shot" data-path="images/components/no-items-gate.png"><img src="images/components/no-items-gate.png" alt="No Items Gate" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/no-items-gate.png</code></figcaption></figure>
 <p>The game's turnstile: players pass one at a time. It can be locked with a red slat that slides across so nobody gets through.</p>
 <p>By default anyone can use it. A player who is not allowed can't click it, and is moved out if they are standing in it. Players can't be picked in the Inspector, so use a Player Picker or a script.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Field</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>One Way</td>
+<td>bool</td>
 <td>On: front to back only (red plaques). Off: both ways (green).</td>
 </tr>
 <tr>
 <td>Blind Mask</td>
+<td>bool</td>
 <td>Off: the plain turnstile. On: the blindfold catwalk's.</td>
 </tr>
 <tr>
 <td>Default Locked</td>
+<td>bool</td>
 <td>Starts locked: the slat is across until <code>Unlock()</code> is called.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Event</th>
+<th>Name</th>
 <th>Fires when</th>
 </tr>
 </thead>
@@ -2762,63 +3735,82 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Value</th>
+<th>Name</th>
+<th>Type</th>
 <th>What it is</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>IsLocked</code> (bool)</td>
+<td><code>IsLocked</code></td>
+<td>bool</td>
 <td>The slat is across.</td>
 </tr>
 <tr>
-<td><code>allowedPlayers</code> (list of players)</td>
+<td><code>allowedPlayers</code></td>
+<td>list of players</td>
 <td>Who may use the gate. Empty means anyone.</td>
 </tr>
 <tr>
-<td><code>AllowsEveryone</code> (bool)</td>
+<td><code>AllowsEveryone</code></td>
+<td>bool</td>
 <td>Anyone may use the gate.</td>
 </tr>
 </tbody>
 </table></div>
+<h4 class="tbl-h">Functions</h4>
 <div class="table-wrap"><table>
 <thead>
 <tr>
-<th>Function</th>
+<th>Name</th>
+<th>Host only</th>
 <th>What it does</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>Lock()</code> / <code>Unlock()</code></td>
-<td>Slide the slat across / back.</td>
+<td><code>Lock()</code></td>
+<td>No</td>
+<td>Slide the slat across.</td>
 </tr>
 <tr>
-<td><code>IsAllowed(player)</code></td>
+<td><code>Unlock()</code></td>
+<td>No</td>
+<td>Slide the slat back.</td>
+</tr>
+<tr>
+<td><code>IsAllowed(PuzzlePlayer player) → bool</code></td>
+<td>No</td>
 <td>Whether that player may use the gate.</td>
 </tr>
 <tr>
-<td><code>AllowOnly(player)</code></td>
-<td>Host only. Only this player may use the gate (<code>null</code> lets everyone through again). Someone standing in the gate who is no longer allowed is moved out.</td>
+<td><code>AllowOnly(PuzzlePlayer player)</code></td>
+<td>Yes</td>
+<td>Only this player may use the gate (<code>null</code> lets everyone through again). Someone standing in the gate who is no longer allowed is moved out.</td>
 </tr>
 <tr>
-<td><code>SetAllowedPlayers(players)</code></td>
-<td>Host only. Replaces the list of players who may use the gate.</td>
+<td><code>SetAllowedPlayers(IEnumerable&lt;PuzzlePlayer&gt; players)</code></td>
+<td>Yes</td>
+<td>Replaces the list of players who may use the gate.</td>
 </tr>
 <tr>
-<td><code>AddAllowedPlayer(player)</code></td>
-<td>Host only. Adds a player to the list.</td>
+<td><code>AddAllowedPlayer(PuzzlePlayer player)</code></td>
+<td>Yes</td>
+<td>Adds a player to the list.</td>
 </tr>
 <tr>
-<td><code>RemoveAllowedPlayer(player)</code></td>
-<td>Host only. Takes a player off the list.</td>
+<td><code>RemoveAllowedPlayer(PuzzlePlayer player)</code></td>
+<td>Yes</td>
+<td>Takes a player off the list.</td>
 </tr>
 <tr>
 <td><code>AllowEveryone()</code></td>
-<td>Host only. Empties the list, so anyone may use the gate.</td>
+<td>Yes</td>
+<td>Empties the list, so anyone may use the gate.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#no-items-gate">Link to this</a></div></details></div></section><p class="empty-note" id="none" hidden>Nothing matches. Try a shorter word, or the name of the component the game calls it.</p></main></div>

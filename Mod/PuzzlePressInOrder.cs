@@ -22,6 +22,7 @@ public class PuzzlePressInOrder : MonoBehaviour {
     private float phaseSeconds = 5f;
     private PuzzleEvent onBegin;
     private PuzzleEvent onFail;
+    private PuzzleEvent onSuccess;
     private PuzzleEvent onEnd;
 
     private const float NextLightDelay = 0.5f;   // a short dark moment, so the same light twice in a row still blinks
@@ -113,6 +114,7 @@ public class PuzzlePressInOrder : MonoBehaviour {
         }
         if (full) {
             Finish();
+            if (onSuccess != null) onSuccess.Invoke();
             if (onEnd != null) onEnd.Invoke();
         } else nextAt = Time.time + NextLightDelay;
     }
