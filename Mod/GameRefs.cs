@@ -521,6 +521,11 @@ namespace BigPuzzleSDK {
                     "LandmarksNonChallenge/SecretZone/Positioner/Pegtiles/SkipAid",   // never used by players
                     "LandmarksPlayerCountAny/ScoutBombs/Positioner/SkipAid",
                     "LandmarksPlayerCountAny/Fielding/Positioner/SkipAid" },
+                ["PuzzlePegCase"] = new[] {
+                    "LandmarksNonChallenge/SecretZone/Positioner/PegTileCaseGroup/PegTileCase",   // never used by players
+                    "LandmarksPlayerCount4/Contents/TrapRoom/positioner/PegTileCase",
+                    "LandmarksPlayerCount3/Contents/TrapRoom 3Player/positioner/PegTileCase",
+                    "LandmarksPlayerCount2/Contents/TrapRoom 2Player/positioner/PegTileCase" },
                 ["PuzzleButtonNHold"] = new[] {
                     "LandmarksPlayerCount4/Contents/BlackTower/Positioner/NHoldFullSet/NHoldSet4/Pivot/ButtonNHoldFour",
                     // 3 and 2 players: the same button inside NHoldFullSet (the full set holds every size's group)

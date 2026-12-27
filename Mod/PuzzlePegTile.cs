@@ -46,6 +46,9 @@ public class PuzzlePegTile : MonoBehaviour {
     private int shownHidden = -1;          // invisibleInkView tiles: the hidden state last applied (-1 = none yet)
     private ulong netId;                   // the tile's fixed network id (see NetItems in Plugin.cs)
 
+    // The tile itself, once it is in the world (for the Peg Case)
+    internal Prop SpawnedProp => spawned && tile != null ? tile.GetComponent<Prop>() : null;
+
     // Every peg tile in the loaded puzzles (PuzzlePile deals from the ones in the puzzle)
     internal static readonly List<PuzzlePegTile> all = new List<PuzzlePegTile>();
     private void Awake() { all.Add(this); }

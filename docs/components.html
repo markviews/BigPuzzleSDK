@@ -1799,7 +1799,65 @@
 <p><code>PegSlot</code> fields: <code>Type</code> (<code>Empty</code>, <code>Image</code>, <code>Sound</code>), <code>ImageSet</code> and <code>Image</code> (Image only; -1 if unknown), <code>Sound</code> (Sound only).</p>
 <pre><code>PegSlot s = board.GetSlot(2);
 if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
-</code></pre><a class="permalink" href="#peg-board">Link to this</a></div></details><details class="card" id="peg-rack"><summary><span class="badge">PR<img src="images/components/peg-rack.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Peg Rack</span><span class="sum">Holds Peg Tiles on a rack, lined up exactly like the game&#x27;s racks.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePegRack</code></p>
+</code></pre><a class="permalink" href="#peg-board">Link to this</a></div></details><details class="card" id="peg-case"><summary><span class="badge">PC<img src="images/components/peg-case.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Peg Case</span><span class="sum">The Trap Room&#x27;s tile case, with folding glass doors.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePegCase</code></p>
+<figure class="shot" data-path="images/components/peg-case.png"><img src="images/components/peg-case.png" alt="Peg Case" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/peg-case.png</code></figcaption></figure>
+<p>The game's tile case from the Trap Room: 9 Peg Tiles behind folding glass doors. It starts shut. While it is shut, players can't take tiles out or put them in.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tiles</td>
+<td>List&lt;PuzzlePegTile&gt;</td>
+<td>The tiles in the case, left to right, top row first, seen from the front. Drag Peg Tiles from the scene into this list. An empty entry leaves its slot empty.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IsOpen</code></td>
+<td>bool</td>
+<td>Whether the doors are open.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Functions</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Host only</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Open()</code></td>
+<td>Yes</td>
+<td>Opens the doors for every player.</td>
+</tr>
+<tr>
+<td><code>Close()</code></td>
+<td>Yes</td>
+<td>Shuts the doors for every player.</td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#peg-case">Link to this</a></div></details><details class="card" id="peg-rack"><summary><span class="badge">PR<img src="images/components/peg-rack.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Peg Rack</span><span class="sum">Holds Peg Tiles on a rack, lined up exactly like the game&#x27;s racks.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePegRack</code></p>
 <figure class="shot" data-path="images/components/peg-rack.png"><img src="images/components/peg-rack.png" alt="Peg Rack" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/peg-rack.png</code></figcaption></figure>
 <p>Holds <a href="#peg-tile">Peg Tiles</a> on a rack, lined up exactly like the game's racks. Add it to a rack object (the <code>PegtileRack</code>, <code>PegtileRack_semiwide</code> or <code>PegtileRack_wide</code> object from the Objects folder), choose the matching Size and drag your Peg Tiles into the list. They fill the slots left to right, top row first. In the editor they snap into place as soon as you add them (or press <strong>Snap Tiles To Rack</strong>), and in the game the real tiles spawn there. If the rack object has no collider, the game's collision shape for that size is added so the tiles rest on it.</p>
 <h4 class="tbl-h">Inspector Settings</h4>

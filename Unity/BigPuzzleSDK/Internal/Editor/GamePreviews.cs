@@ -23,7 +23,7 @@ public static class GamePreviews {
     // SDK components that copy a vanilla object (PuzzleLight picks its template by its 'type')
     private static readonly HashSet<string> Components = new HashSet<string> {
         "PuzzleButton", "PuzzleSwitch", "PuzzleBox", "PuzzleDoor", "PuzzleGourdPlinth", "PuzzleGourdVice", "PuzzleMapMarker",
-        "PuzzleLiveSignal", "PuzzlePegBoard", "PuzzlePegTile", "PuzzleStartSwitch", "PuzzleValidator",
+        "PuzzleLiveSignal", "PuzzlePegBoard", "PuzzlePegCase", "PuzzlePegTile", "PuzzleStartSwitch", "PuzzleValidator",
         "PuzzleDisplay", "PuzzlePokeButton", "PuzzleProgressBar", "PuzzleSimPressSwitch", "PuzzleLight", "PuzzleTimer", "PuzzleConfetti",
         "PuzzleGlass", "PuzzlePillow", "PuzzleSkipBoard", "PuzzleTelescope", "PuzzleMine", "PuzzleCounter",
         // Batch scan (low-priority components)

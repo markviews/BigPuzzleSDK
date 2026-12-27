@@ -148,6 +148,13 @@ internal static partial class PreviewTable {
             new Part("Button-nHold-Button", 247, new V3(0f, -0.015f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // Button-nHold-Four/Button-nHold-Button
             new Part("Button-nHold-Case-Four", 980, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // Button-nHold-Four/Button-nHold-Case-Four
         }),
+        new Template("PuzzlePegCase", new V3(1f, 1f, 1f), new Part[] {
+            new Part("tilebox_box", 1510, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.VertexColor }),   // tilebox/tilebox
+            new Part("tilebox_door1", 1636, new V3(-0.795f, 0f, 0.137f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // tilebox/tilebox/tilebox_door1_right
+            new Part("tilebox_door2", 1182, new V3(-0.395f, 0f, 0.101f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // tilebox/tilebox/tilebox_door1_right/tilebox_door2
+            new Part("tilebox_door1", 1636, new V3(0.795f, 0f, 0.137f), new Q(0f, 0.707107f, -0.707107f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // tilebox/tilebox/tilebox_door1_left
+            new Part("tilebox_door2", 1182, new V3(0.395f, 0f, 0.101f), new Q(0f, 0.707107f, -0.707107f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // tilebox/tilebox/tilebox_door1_left/tilebox_door2
+        }),
         new Template("PuzzlePegTile", new V3(1f, 1f, 1f), new Part[] {
             new Part("pegtile", 134, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.PegTileFace }),   // Kernal/model
         }),

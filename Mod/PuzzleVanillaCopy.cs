@@ -63,7 +63,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
     private string Kind => GetType().Name;
 
     // Pegs and peg boards work with the game's own boards and pegs too (see ModGourd)
-    private bool CrossesWithGame { get { return this is PuzzleCirclePeg || this is PuzzleCirclePegBoard || this is PuzzleSoundPeg || this is PuzzleSoundPegAnswer; } }
+    private bool CrossesWithGame { get { return this is PuzzleCirclePeg || this is PuzzleCirclePegBoard || this is PuzzleSoundPeg || this is PuzzleSoundPegAnswer || this is PuzzlePegCase; } }
 
     // Which template: some components have a variant chosen in the Inspector
     private string TemplateKey {
@@ -169,6 +169,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleCountInput counter) counter.SetupCounter(copy);
         if (this is PuzzleButtonNHold nhold) nhold.SetupButton(copy);
         if (this is PuzzleSkipBoard skipBoard) skipBoard.SetupBoard(copy);
+        if (this is PuzzlePegCase pegCase) pegCase.SetupCase(copy);
         if (this is PuzzleItem item) item.SetupItem(copy);
         if (this is PuzzleHook hookCopy) hookCopy.SetupHook(copy);
         if (this is PuzzleSign signCopy) signCopy.SetupSign(copy);
@@ -438,6 +439,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleCountInput countInput) countInput.Watch();
         if (this is PuzzleButtonNHold nhold) nhold.Watch();
         if (this is PuzzleSkipBoard skipBoard) skipBoard.Watch();
+        if (this is PuzzlePegCase pegCase) pegCase.Watch();
         if (this is PuzzleItem item) item.Watch();
         if (this is PuzzleHook hookWatch) hookWatch.Watch();
         if (this is PuzzleTimerSpawner cannonWatch) { cannonWatch.WatchCannon(); cannonWatch.WatchTaken(); }
