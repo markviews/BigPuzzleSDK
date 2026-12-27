@@ -114,6 +114,7 @@ public class PuzzleItem : PuzzleVanillaCopy, ISavedHeld {
             any = true;
         } else {
             bellRenderer.enabled = false;   // nothing of its own to show: only the children
+            bellFilter.sharedMesh = null;
         }
 
         // Children keep their place; any colliders on them are removed (the item has its own box)
