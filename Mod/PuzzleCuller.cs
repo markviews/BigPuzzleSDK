@@ -191,7 +191,7 @@ namespace BigPuzzleSDK {
                 p.group = GroupOf(r.transform, s);
                 p.center = center;
                 // a huge one (a sky, a long trail) would be hidden at the wrong time: treat it as always worth drawing
-                p.radius = radius > 250f ? float.MaxValue : radius;
+                p.radius = radius > 250f || r.TryCast<ParticleSystemRenderer>() != null ? float.MaxValue : radius;
                 // The group's box counts only parts that are really there: not zero-sized ones (they sit at the world origin), not parked
                 // or switched-off ones (templates kept out of sight), and not huge ones
                 if (radius > 0.001f && radius <= 250f && r.enabled && r.gameObject.activeInHierarchy) { Vector3 half = size * 0.5f; Grow(p.group, center - half, center + half); }

@@ -1,4 +1,5 @@
-// The Generate Miniature button on PuzzleMapMarker: a tiny low-res copy of the puzzle made of coloured boxes.
+// The buttons on PuzzleMapMarker: Snap To Map Room puts it at the puzzle's place on the game's map, and Generate Miniature makes
+// a tiny low-res copy of the puzzle out of coloured boxes.
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -16,11 +17,34 @@ internal class PuzzleMapMarkerEditor : PuzzleComponentEditor {
     public override void OnInspectorGUI() {
         base.OnInspectorGUI();
         EditorGUILayout.Space();
+        if (GUILayout.Button("Snap To Map Room")) SnapToMap((PuzzleMapMarker)target);
+        EditorGUILayout.HelpBox("Moves the marker to this puzzle's place on the big map in the game's map room. Press it again after moving the puzzle.", MessageType.None);
         if (GUILayout.Button("Generate Miniature")) Generate((PuzzleMapMarker)target);
         EditorGUILayout.HelpBox("Builds a tiny, blocky copy of this puzzle from coloured boxes, baked into one mesh next to the marker, and fills in Miniature. Run it again after changing the puzzle. Move or edit the result freely; a miniature you made by hand is never replaced.", MessageType.None);
     }
 
     private class Part { public Renderer renderer; public Color32 color; public int index; }
+
+    // The map room's map is the world, unturned and 1:69: this is where the world's zero point is on it, at the height of the game's
+    // own markers (worked out from where those stand and where their gourds are)
+    private static readonly Vector3 MapOrigin = new Vector3(-113.68f, 45.30f, -482.11f);
+    private const float MapScale = 0.01448f;
+    private const float WorldEdge = 1024f;   // the game's terrain, and so its map, goes this far from zero
+
+    // The puzzle's place is its Gourd Vice if it has one, else its root object
+    private static void SnapToMap(PuzzleMapMarker marker) {
+        Transform root = marker.transform.root;
+        if (root == marker.transform) { EditorUtility.DisplayDialog("Snap To Map Room", "The marker is on the puzzle's root object, so moving it would move the whole puzzle. Put the Map Marker on a child object.", "OK"); return; }
+        PuzzleGourdVice vice = root.GetComponentInChildren<PuzzleGourdVice>(true);
+        Vector3 place = vice != null ? vice.transform.position : root.position;
+        if (Mathf.Abs(place.x) > WorldEdge || Mathf.Abs(place.z) > WorldEdge) {
+            EditorUtility.DisplayDialog("Snap To Map Room", "This puzzle is outside the area the game's map shows.", "OK");
+            return;
+        }
+        Undo.RecordObject(marker.transform, "Snap To Map Room");
+        marker.transform.SetPositionAndRotation(MapOrigin + place * MapScale, Quaternion.identity);
+        PrefabUtility.RecordPrefabInstancePropertyModifications(marker.transform);
+    }
 
     // Under a Hider that has Exclude From Miniature ticked
     private static bool Excluded(Transform t) {

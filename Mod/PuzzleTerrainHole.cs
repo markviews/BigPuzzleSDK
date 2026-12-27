@@ -39,6 +39,8 @@ public class PuzzleTerrainHole : MonoBehaviour {
     private readonly List<DetailCut> detailCuts = new List<DetailCut>();
     private readonly List<GameObject> hiddenRocks = new List<GameObject>();
 
+    private const int PropZoneLayer = 21;   // "PropZone" in the game's layer list
+
     private Collider[] colliders;
     private bool applied;
     private Cut verifying;
@@ -56,6 +58,8 @@ public class PuzzleTerrainHole : MonoBehaviour {
                 return;
             }
             foreach (Collider c in colliders) c.isTrigger = true;
+            // A layer clicks ignore, like the other zones. A Radio Dead Zone or prop sensor on the same object keeps its own (clicks ignore that too)
+            if (gameObject.layer != PropZoneLayer) gameObject.layer = LayerHelper.PlayerZoneLayer;
             Renderer r = GetComponent<Renderer>();
             if (r != null) r.enabled = false;   // the placeholder shape is only for the editor
         } catch (Exception ex) {
