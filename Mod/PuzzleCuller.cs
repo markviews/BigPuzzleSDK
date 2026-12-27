@@ -178,11 +178,13 @@ namespace BigPuzzleSDK {
                 Renderer r = c != null ? c.TryCast<Renderer>() : null;
                 if (r == null) continue;
                 int id = r.GetInstanceID();
-                seen.Add(id);
                 Bounds b = r.bounds;
                 Vector3 size = b.size;
                 Vector3 center = b.center;
                 float radius = 0.5f * (float)Math.Sqrt(size.x * size.x + size.y * size.y + size.z * size.z);
+                // Switched off or empty: no size yet, and Unity puts it at the world origin, so it can't be judged
+                if (radius < 0.001f || !r.gameObject.activeInHierarchy) continue;
+                seen.Add(id);
                 if (!s.parts.TryGetValue(id, out Part p)) {
                     if (r.forceRenderingOff) continue;   // already off for some other reason: not ours to manage
                     p = new Part { renderer = r };
@@ -214,7 +216,13 @@ namespace BigPuzzleSDK {
             }
             var gone = new List<int>();
             foreach (var kv in s.parts) if (!seen.Contains(kv.Key)) gone.Add(kv.Key);
-            foreach (int id in gone) s.parts.Remove(id);
+            foreach (int id in gone) {
+                // It left the puzzle (an item goes out into the world when it spawns): nobody else would show it again
+                Part p = s.parts[id];
+                if (p.hidden && p.renderer != null) p.renderer.forceRenderingOff = false;
+                if (p.hidden && p.light != null) p.light.enabled = true;
+                s.parts.Remove(id);
+            }
         }
     }
 }
