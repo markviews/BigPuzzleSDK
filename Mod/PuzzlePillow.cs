@@ -21,6 +21,7 @@ public class PuzzlePillow : MonoBehaviour {
     // lost last time, see PuzzleSave). Shown to every player, late joiners included.
     private SyncedValue syncShown;
     private GameObject copyObject;
+    private PuzzleDustPuff puff;   // the dust and sound of a skipped puzzle's gourd appearing
 
     private void Start() {
         if (syncShown == null) return;
@@ -39,11 +40,19 @@ public class PuzzlePillow : MonoBehaviour {
         if (syncShown != null) syncShown.Push(1);
     }
 
+    // Host only: the dust and its sound, for everyone
+    internal void Puff() { if (puff != null) puff.Fire(); }
+
     // Called by the loader while the puzzle is still inactive
     internal void SetupPillow() {
         var log = Plugin.log;
         // Made here, during setup, so every PC hands out the same network ids in order
         syncShown = new SyncedValue(transform, "pillow " + name);
+        var puffObject = new GameObject("Puff");
+        puffObject.transform.SetParent(transform, false);
+        puffObject.transform.position = transform.position + transform.up * -0.53f;   // where the game's sits under its pillow
+        puff = puffObject.AddComponent<PuzzleDustPuff>();
+        puff.SetupPuff();
 
         GameObject template = Templates.Find(ExactPath);
         if (template == null) {

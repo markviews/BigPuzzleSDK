@@ -249,6 +249,12 @@ namespace BigPuzzleSDK {
             public const string PreferredPath = "GourdValet/gourdValetPillowModel";
         }
 
+        // ---- Dust puff ----
+        internal static class DustPuff {
+            public const string ExactPath = "LandmarksNonChallenge/SecretZone/Positioner/Pegtiles/GourdValet/ApparitionPuff";
+            public const string TemplateName = "ApparitionPuff";
+        }
+
         // ---- Mine ----
         internal static class Mine {
             public const string ExactPath = "LandmarksPlayerCountAny/MemoryBombs/Positioner/Mines/Mine";
@@ -511,6 +517,10 @@ namespace BigPuzzleSDK {
                     "LandmarksPlayerCountAny/CannonBallCarry/buoypedestal_Full_Red",
                     "LandmarksNonChallenge/LooseBuoyPedestals/buoypedestal_Full_Red",
                     "LandmarksNonChallenge/LooseBuoyPedestals/Anywhere/buoypedestal_Full_Red" },
+                ["PuzzleSkipBoard"] = new[] {
+                    "LandmarksNonChallenge/SecretZone/Positioner/Pegtiles/SkipAid",   // never used by players
+                    "LandmarksPlayerCountAny/ScoutBombs/Positioner/SkipAid",
+                    "LandmarksPlayerCountAny/Fielding/Positioner/SkipAid" },
                 ["PuzzleButtonNHold"] = new[] {
                     "LandmarksPlayerCount4/Contents/BlackTower/Positioner/NHoldFullSet/NHoldSet4/Pivot/ButtonNHoldFour",
                     // 3 and 2 players: the same button inside NHoldFullSet (the full set holds every size's group)

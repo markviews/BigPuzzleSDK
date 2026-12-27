@@ -740,6 +740,7 @@ internal class PuzzleComponentEditor : Editor {
 [CustomEditor(typeof(PuzzleMineField))] internal class PuzzleMineFieldEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleConfetti))] internal class PuzzleConfettiEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzlePillow))] internal class PuzzlePillowEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleSkipBoard))] internal class PuzzleSkipBoardEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleTelescope))] internal class PuzzleTelescopeEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleSeat))] internal class PuzzleSeatEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleItem))] internal class PuzzleItemEditor : PuzzleComponentEditor { }

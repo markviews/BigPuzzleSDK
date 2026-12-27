@@ -299,8 +299,9 @@ namespace BigPuzzleSDK {
             all.Add(this);
             AssignTickets(true);
             if (syncReleased != null) {
-                // other players: 1 = the host released its vice, 2 = the host's save says it was already won
+                // other players: 1 = the host released its vice, 2 = the host's save says it was already won, 3 = the puzzle was skipped
                 syncReleased.onChanged = v => {
+                    if (v == 3) { StayShutEmpty(); return; }
                     // a value that arrives right after joining is the host's current state: already open, no animation
                     if (Time.time - startedAt < JoinWindow) instantOpen = true;
                     if (v == 1) hostReleased = true; else if (v == 2) hostRestoredEmpty = true;
@@ -672,6 +673,21 @@ namespace BigPuzzleSDK {
             if (!NetworkServer.active || realGourd == null || realGourd.activeSelf) return false;
             launched = true;
             return SpawnRealGourd(position, Quaternion.identity, false);
+        }
+
+        // Host: the puzzle was skipped: the gourd goes straight to the pillow and the vice stays shut and empty
+        internal bool SkipTo(Vector3 position) {
+            if (released || !PlaceGourdAt(position)) return false;
+            StayShutEmpty();
+            if (syncReleased != null) syncReleased.Push(3);
+            return true;
+        }
+
+        // Counts as released, so Win() doesn't open it
+        private void StayShutEmpty() {
+            released = true;
+            launched = true;
+            HideDisplayGourd();
         }
 
         // Host: wakes the gourd straight into a plinth's slot (the tower)

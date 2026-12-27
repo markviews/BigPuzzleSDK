@@ -168,6 +168,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleSoundPegAnswer answer) { SoundPegAudio.Apply(this, copy, PuzzleSoundTrack.Sound1, null); answer.SetupSound(copy); }
         if (this is PuzzleCountInput counter) counter.SetupCounter(copy);
         if (this is PuzzleButtonNHold nhold) nhold.SetupButton(copy);
+        if (this is PuzzleSkipBoard skipBoard) skipBoard.SetupBoard(copy);
         if (this is PuzzleItem item) item.SetupItem(copy);
         if (this is PuzzleHook hookCopy) hookCopy.SetupHook(copy);
         if (this is PuzzleSign signCopy) signCopy.SetupSign(copy);
@@ -436,6 +437,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleCounter blinkerWatch) blinkerWatch.Watch();
         if (this is PuzzleCountInput countInput) countInput.Watch();
         if (this is PuzzleButtonNHold nhold) nhold.Watch();
+        if (this is PuzzleSkipBoard skipBoard) skipBoard.Watch();
         if (this is PuzzleItem item) item.Watch();
         if (this is PuzzleHook hookWatch) hookWatch.Watch();
         if (this is PuzzleTimerSpawner cannonWatch) { cannonWatch.WatchCannon(); cannonWatch.WatchTaken(); }

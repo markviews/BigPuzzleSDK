@@ -394,6 +394,19 @@ public class PuzzleBox : MonoBehaviour {
         return Spawn(position, Quaternion.identity, true);
     }
 
+    // Host: the puzzle was skipped: the gourd leaves the box for the pillow, unless a player already took it
+    internal bool SkipTo(Vector3 position) {
+        if (gourdTaken || realGourd == null) return false;
+        if (!realGourd.activeSelf) return PlaceGourdAt(position);
+        gourdTaken = true;
+        holdGourd = false;
+        PuzzleGourdVice.FreeGourd(realGourd);
+        realGourd.transform.position = position;
+        Rigidbody body = realGourd.GetComponent<Rigidbody>();   // held still in the box: let it move again
+        if (body != null) { body.isKinematic = false; body.position = position; body.rotation = Quaternion.identity; body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; }
+        return true;
+    }
+
     // Host: wakes a gourd that was already taken, straight into a plinth's slot (the tower)
     internal bool PlaceGourdIn(PuzzleGourdPlinth plinth, int slot = 0) {
         PropHome home = plinth != null ? plinth.HomeAt(slot) : null;

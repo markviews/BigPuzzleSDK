@@ -300,6 +300,15 @@ internal static partial class PreviewTable {
             new Part("telescope_scope_lv", 951, new V3(0f, 0f, 0f), new Q(0f, 0f, 0f, 1f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // swiveler/telescope_swivel_lv/telescope_scope_lv
         }),
         // The pillow keeps its own upright turn (270 on X, like the game's); the mod copies it the same way
+        new Template("PuzzleSkipBoard", new V3(1f, 1f, 1f), new Part[] {
+            new Part("SkipAid", 853, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.VertexColor }),   // SkipAidContents/SkipAid/SkipAid
+            new Part("SkipAid_buttonslot_1", 64, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // SkipAidContents/SkipAid/SkipAid_buttonslot_1
+            new Part("SkipAid_buttonslot_2", 120, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // SkipAidContents/SkipAid/SkipAid_buttonslot_2
+            new Part("Button-nHold-Button", 247, new V3(0.4f, 0.915f, 0.044002f), new Q(0.83147f, 0f, 0f, -0.55557f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // SkipAidContents/NHoldPole2/Anchor Forward/ButtonNHoldTwo/Button-nHold-Four/Button-nHold-Button
+            new Part("Button-nHold-Case-Two", 800, new V3(0.4f, 0.915f, 0.044002f), new Q(0.83147f, 0f, 0f, -0.55557f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // SkipAidContents/NHoldPole2/Anchor Forward/ButtonNHoldTwo/Button-nHold-Four/Button-nHold-Case-Two
+            new Part("Button-nHold-Button", 247, new V3(-0.4f, 0.915f, 0.044002f), new Q(0.83147f, 0f, 0f, -0.55557f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // SkipAidContents/NHoldPole2/Anchor Back/ButtonNHoldTwo/Button-nHold-Four/Button-nHold-Button
+            new Part("Button-nHold-Case-Two", 800, new V3(-0.4f, 0.915f, 0.044002f), new Q(0.83147f, 0f, 0f, -0.55557f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // SkipAidContents/NHoldPole2/Anchor Back/ButtonNHoldTwo/Button-nHold-Four/Button-nHold-Case-Two
+        }),
         new Template("PuzzlePillow", new V3(1f, 1f, 1f), new Part[] {
             new Part("pillow_alltogether", 2198, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // gourdValetPillowModel
         }),

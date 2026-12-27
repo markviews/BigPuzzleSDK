@@ -246,6 +246,8 @@ public partial class PuzzleVanillaItem {
         PuzzleGourdVice.FreeGourd(parcelGourd);
         PuzzleGourdVice.ShowMesh(parcelGourd);
         parcelGourd.transform.position = position;
+        Rigidbody body = parcelGourd.GetComponent<Rigidbody>();   // or physics puts it back beside the parcel
+        if (body != null) { body.isKinematic = false; body.position = position; body.rotation = Quaternion.identity; body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; }
         return true;
     }
 

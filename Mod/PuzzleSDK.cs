@@ -184,7 +184,9 @@ public class PuzzleSDK : MonoBehaviour {
 
     // The puzzle is solved: release every gourd vice and fire every confetti in this puzzle,
     // then fire onWin. The puzzle keeps running: players stop it themselves by flipping the start switch back.
-    public void Win() {
+    public void Win() { Win(true); }
+
+    internal void Win(bool celebrate) {   // without confetti: a skipped puzzle
         if (!IsHost) return;   // the host wins for everyone
         if (won) return;
         won = true;
@@ -196,7 +198,7 @@ public class PuzzleSDK : MonoBehaviour {
             vice.Release();
             count++;
         }
-        foreach (PuzzleConfetti confetti in PuzzleConfetti.all.ToArray()) {
+        if (celebrate) foreach (PuzzleConfetti confetti in PuzzleConfetti.all.ToArray()) {
             if (confetti == null || confetti.transform.root.GetInstanceID() != myRoot) continue;
             confetti.Fire();
         }

@@ -64,7 +64,7 @@
 </tr>
 <tr>
 <td>On Win</td>
-<td><code>Win()</code> was called.</td>
+<td><code>Win()</code> was called, or players skipped the puzzle with a Skip Board.</td>
 </tr>
 </tbody>
 </table></div>
@@ -464,8 +464,26 @@
 </tbody>
 </table></div><a class="permalink" href="#door">Link to this</a></div></details><details class="card" id="pillow"><summary><span class="badge">PI<img src="images/components/pillow.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Pillow</span><span class="sum">Where gourd appears when lost</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePillow</code></p>
 <figure class="shot" data-path="images/components/pillow.png"><img src="images/components/pillow.png" alt="Pillow" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/pillow.png</code></figcaption></figure>
-<p>Gourd appears at the pillow when a puzzle has been beaten but a gourd was not turned in or held when the session was restarted.</p>
-<hr /><a class="permalink" href="#pillow">Link to this</a></div></details></div></section><section class="cat" id="game-materials" data-cat="game-materials" style="--c:#8a5cf6"><header class="cat-head"><h2>Game Materials</h2><span class="count"></span></header><div class="cards"><details class="card" id="game-materials"><summary><span class="badge">GM<img src="images/components/game-materials.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Game Materials</span><span class="sum">These are materials, not components.</span><span class="chev"></span></summary><div class="card-body"><figure class="shot" data-path="images/components/game-materials.png"><img src="images/components/game-materials.png" alt="Game Materials" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/game-materials.png</code></figcaption></figure>
+<p>Gourd appears at the pillow when a puzzle has been beaten but a gourd was not turned in or held when the session was restarted. Also appears there when the puzzle was skipped with a <a href="#skip-board">Skip Board</a>.</p>
+<hr /><a class="permalink" href="#pillow">Link to this</a></div></details><details class="card" id="skip-board"><summary><span class="badge">SB<img src="images/components/skip-board.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Skip Board</span><span class="sum">The game&#x27;s &quot;Skip this one?&quot; board.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSkipBoard</code></p>
+<figure class="shot" data-path="images/components/skip-board.png"><img src="images/components/skip-board.png" alt="Skip Board" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/skip-board.png</code></figcaption></figure>
+<p>The game's "Skip this one?" board. Two players hold its two buttons at once to skip the puzzle. A skipped puzzle counts as won: <strong>On Win</strong> fires, without confetti, and it is saved as won. The gourd appears on the <a href="#pillow">Pillow</a>, whether it was in a Gourd Vice, a Box or a Gourd Parcel. If players have already taken it, it stays where it is. Without a Pillow, the vice releases the gourd as usual.</p>
+<p>Like the game's own boards, players only see it when skip boards are switched on in the host's game.</p>
+<h4 class="tbl-h">Inspector Events</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On Skipped</td>
+<td>The puzzle was skipped. Fires after the puzzle's On Win.</td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#skip-board">Link to this</a></div></details></div></section><section class="cat" id="game-materials" data-cat="game-materials" style="--c:#8a5cf6"><header class="cat-head"><h2>Game Materials</h2><span class="count"></span></header><div class="cards"><details class="card" id="game-materials"><summary><span class="badge">GM<img src="images/components/game-materials.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Game Materials</span><span class="sum">These are materials, not components.</span><span class="chev"></span></summary><div class="card-body"><figure class="shot" data-path="images/components/game-materials.png"><img src="images/components/game-materials.png" alt="Game Materials" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/game-materials.png</code></figcaption></figure>
 <p>These are materials, not components. <code>BigPuzzleSDK/Materials</code> has one for each material the game builds its structures with, and for its glass. Drag one onto any Mesh Renderer, like any Unity material. A mesh with several material slots can mix them.</p>
 <p>In-game each one becomes the game's own material, taken from the player's own game, so nothing of the game's is in your puzzle. The editor shows a preview with the game's textures, read from your Big Walk install.</p>
 <p>To paint one another colour, duplicate it (Ctrl+D) and set its <strong>Paint</strong> in the Inspector. White (#FFFFFF) keeps the game's usual colour. You can also change which game material a duplicate stands for, with its <strong>Game Material</strong> field.</p>

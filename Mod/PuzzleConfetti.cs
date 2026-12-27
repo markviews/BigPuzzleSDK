@@ -235,7 +235,8 @@ public class PuzzleConfetti : MonoBehaviour {
     private void FindClips(Il2CppSystem.Object asset, string assetName) {
         knownClips.RemoveAll(c => c == null);   // unloaded since
         if (knownClips.Count == 0) {
-            CollectClips(asset, assetName);
+            CollectClips(asset, assetName, clips);
+            if (clips.Count == 0) CollectNamed("confetti", clips);
             knownClips.AddRange(clips);
             return;
         }
@@ -244,7 +245,7 @@ public class PuzzleConfetti : MonoBehaviour {
 
     // Finds the audio clips behind the game's sound asset. First looks inside the asset itself;
     // if that finds nothing, falls back to loaded clips whose name matches the asset's name.
-    private void CollectClips(Il2CppSystem.Object asset, string assetName) {
+    internal static void CollectClips(Il2CppSystem.Object asset, string assetName, List<AudioClip> clips) {
         var seen = new List<string>();
         foreach (PropertyInfo prop in asset.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)) {
             if (!prop.CanRead || prop.GetIndexParameters().Length != 0) continue;
@@ -275,11 +276,14 @@ public class PuzzleConfetti : MonoBehaviour {
         string key = assetName.ToLowerInvariant();
         if (key.StartsWith("sfx_")) key = key.Substring(4);
         if (key.EndsWith("_random")) key = key.Substring(0, key.Length - 7);
+        if (key.EndsWith("_cue")) key = key.Substring(0, key.Length - 4);
+        CollectNamed(key, clips);
+    }
+
+    private static void CollectNamed(string key, List<AudioClip> clips) {
         foreach (UnityEngine.Object obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<AudioClip>())) {
             AudioClip clip = obj.TryCast<AudioClip>();
-            if (clip == null) continue;
-            string clipName = clip.name.ToLowerInvariant();
-            if (clipName.Contains(key) || clipName.Contains("confetti")) clips.Add(clip);
+            if (clip != null && clip.name.ToLowerInvariant().Contains(key)) clips.Add(clip);
         }
     }
 

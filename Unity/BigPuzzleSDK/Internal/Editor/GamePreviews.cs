@@ -25,7 +25,7 @@ public static class GamePreviews {
         "PuzzleButton", "PuzzleSwitch", "PuzzleBox", "PuzzleDoor", "PuzzleGourdPlinth", "PuzzleGourdVice", "PuzzleMapMarker",
         "PuzzleLiveSignal", "PuzzlePegBoard", "PuzzlePegTile", "PuzzleStartSwitch", "PuzzleValidator",
         "PuzzleDisplay", "PuzzlePokeButton", "PuzzleProgressBar", "PuzzleSimPressSwitch", "PuzzleLight", "PuzzleTimer", "PuzzleConfetti",
-        "PuzzleGlass", "PuzzlePillow", "PuzzleTelescope", "PuzzleMine", "PuzzleCounter",
+        "PuzzleGlass", "PuzzlePillow", "PuzzleSkipBoard", "PuzzleTelescope", "PuzzleMine", "PuzzleCounter",
         // Batch scan (low-priority components)
         "PuzzleVanillaItem", "PuzzleCountInput", "PuzzleCountValidator", "PuzzleIntercom", "PuzzleIntercomSpeaker", "PuzzleListeningChair", "PuzzleDirectionalMic",
         "PuzzleSoundPeg", "PuzzleSoundPegAnswer", "PuzzleNoItemsGate", "PuzzleCirclePeg",
