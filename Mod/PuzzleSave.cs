@@ -20,6 +20,7 @@ public class SavedPuzzle {
     public Dictionary<string, string> items { get; set; }   // Grabbable Items that save: "name [id]" -> "held"
     public Dictionary<string, string> texts { get; set; }   // Spare Signs a player wrote on: "name [id]" -> the text
     public Dictionary<string, string> switches { get; set; }   // Switches: where each is in the hierarchy -> "on" or "off"
+    public Dictionary<string, string> paints { get; set; }   // Paintables: where each is in the hierarchy -> its paint's colour
     public string key { get; set; }     // the puzzle's key system: "goal" (turned in), "held" (a player had it) or "released" (out of the stone, lying somewhere); one word per Key Dispenser, comma separated
 }
 
@@ -379,6 +380,16 @@ internal static class PuzzleSave {
     // The same for a Poke Button that saves on reload: true = it had been pressed (and not re-armed)
     internal static bool? SavedPokeButton(PuzzlePokeButton b) { return SavedPosition(b.transform, PokeKey(b)); }
 
+    // The paint a Paintable that saves on reload had on it, null = none
+    internal static string SavedPaint(PuzzlePaintable p) {
+        if (!NetworkServer.active || !applied || entries == null) return null;
+        int root = p.transform.root.GetInstanceID();
+        foreach (PuzzleSDK sdk in LoadedPuzzles())
+            if (sdk.transform.root.GetInstanceID() == root && entries.TryGetValue(sdk.packId, out SavedPuzzle saved)
+                && saved?.paints != null && saved.paints.TryGetValue(SwitchKey(p.transform), out string paint)) return paint;
+        return null;
+    }
+
     private static bool? SavedPosition(Transform t, string key) {
         if (!NetworkServer.active || !applied || entries == null) return null;
         try {
@@ -485,6 +496,15 @@ internal static class PuzzleSave {
                 if (!button.Settled) { if (before == null || !before.TryGetValue(key, out value)) continue; }
                 if (saved.switches == null) saved.switches = new Dictionary<string, string>();
                 saved.switches[key] = value;
+            }
+            foreach (PuzzleVanillaCopy c in PuzzleVanillaCopy.all) {
+                PuzzlePaintable paintable = c as PuzzlePaintable;
+                if (paintable == null || !paintable.SavesOnReload || paintable.transform.root.GetInstanceID() != root) continue;
+                string key = SwitchKey(paintable.transform), paint = paintable.SavedText;
+                if (!paintable.Settled) old?.paints?.TryGetValue(key, out paint);
+                if (paint == null) continue;
+                if (saved.paints == null) saved.paints = new Dictionary<string, string>();
+                saved.paints[key] = paint;
             }
             saved.key = KeyStateOf(root);
             result[sdk.packId] = saved;

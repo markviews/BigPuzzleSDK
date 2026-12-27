@@ -3503,7 +3503,86 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <li><span class="chip" style="background:#FFA300"></span><code>#FFA300</code> <em>shiny</em></li>
 <li><span class="chip" style="background:#ECFAFF"></span><code>#ECFAFF</code> <em>shiny</em></li>
 <li><span class="chip" style="background:#9F500E"></span><code>#9F500E</code> <em>shiny</em></li>
-</ul><a class="permalink" href="#paint-swatch">Link to this</a></div></details><details class="card" id="sign"><summary><span class="badge">SI<img src="images/components/sign.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Sign</span><span class="sum">One of the game&#x27;s signs: the wooden board, which stays where it is and can&#x27;t be changed by players.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSign</code></p>
+</ul><a class="permalink" href="#paint-swatch">Link to this</a></div></details><details class="card" id="paintable"><summary><span class="badge">PA<img src="images/components/paintable.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Paintable</span><span class="sum">Lets players paint your own object with the game&#x27;s paintbrush.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePaintable</code></p>
+<figure class="shot" data-path="images/components/paintable.png"><img src="images/components/paintable.png" alt="Paintable" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/paintable.png</code></figcaption></figure>
+<p>Add it to any object to let players paint it with a paintbbrush. The object needs a collider.</p>
+<p>A Game Material with a Paint setting keeps its texture and only its Paint changes. Any other material is replaced by a flat colour.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paint Children</td>
+<td>bool</td>
+<td>Also paints the models on child objects.</td>
+</tr>
+<tr>
+<td>Saves On Reload</td>
+<td>bool</td>
+<td>The paint comes back after a reload, and On Painted fires for it again.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Inspector Events</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On Painted</td>
+<td>A player painted it.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IsPainted</code></td>
+<td>bool</td>
+<td>Whether it has paint on it.</td>
+</tr>
+<tr>
+<td><code>PaintColor</code></td>
+<td>Color</td>
+<td>The paint's colour, or clear when it has none.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Functions</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Host only</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Clear()</code></td>
+<td>Yes</td>
+<td>Reset color.</td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#paintable">Link to this</a></div></details><details class="card" id="sign"><summary><span class="badge">SI<img src="images/components/sign.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Sign</span><span class="sum">One of the game&#x27;s signs: the wooden board, which stays where it is and can&#x27;t be changed by players.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSign</code></p>
 <figure class="shot" data-path="images/components/sign.png"><img src="images/components/sign.png" alt="Sign" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/sign.png</code></figcaption></figure>
 <p>One of the game's signs: the wooden board, which stays where it is and can't be changed by players. A <code>TextMeshPro</code> child object is made for you with the game's own text settings, so you can set the text, font, size and colour yourself like any other TextMeshPro. Delete it if you'd rather build the text another way.</p>
 <h4 class="tbl-h">Inspector Settings</h4>

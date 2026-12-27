@@ -470,6 +470,7 @@ namespace BigPuzzleSDK {
                 ["PuzzleIntercomSpeaker"] = new[] { "LandmarksPlayerCountAny/SingerAndSelecter/Positioner/Intercoms/Intercom(listening) (2)" },
                 ["PuzzleListeningChair"] = new[] { "LandmarksNonChallenge/SecretZone/Positioner/Listening/ListeningChair" },
                 ["PuzzlePaintSwatch"] = new[] { "LandmarksNonChallenge/Salon_Secret/Positioner/RewardSwatches/SalonSwatch", "LandmarksNonChallenge/SecretZone/Positioner/RewardSwatches/SalonSwatch" },
+                ["PuzzlePaintable"] = new[] { "LandmarksNonChallenge/SecretZone/Positioner/RewardSwatches/SalonSwatch", "LandmarksNonChallenge/Salon_Secret/Positioner/RewardSwatches/SalonSwatch" },
                 ["PuzzleRadioStation"] = new[] { "LandmarksNonChallenge/PeakMarker/Positioner/FixedRadio" },
                 ["PuzzleDirectionalMic"] = new[] { "LandmarksNonChallenge/SecretZone/Positioner/Listening/DirectionalMic" },
                 ["PuzzleSoundPeg"] = new[] { "LandmarksPlayerCountAny/SingerAndSelecter/Positioner/SelecterBuilding/PegTileSetSpeaker/PegTileProp Speaker" },

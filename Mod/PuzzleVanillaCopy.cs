@@ -170,6 +170,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleButtonNHold nhold) nhold.SetupButton(copy);
         if (this is PuzzleSkipBoard skipBoard) skipBoard.SetupBoard(copy);
         if (this is PuzzlePegCase pegCase) pegCase.SetupCase(copy);
+        if (this is PuzzlePaintable paintable) paintable.SetupPaintable(copy);
         if (this is PuzzleItem item) item.SetupItem(copy);
         if (this is PuzzleHook hookCopy) hookCopy.SetupHook(copy);
         if (this is PuzzleSign signCopy) signCopy.SetupSign(copy);
@@ -225,11 +226,13 @@ public class PuzzleVanillaCopy : MonoBehaviour {
             if (r != null) r.enabled = true;
         }
 
-        // Hide the creator's placeholder
-        Renderer placeholder = GetComponent<Renderer>();
-        if (placeholder != null) placeholder.enabled = false;
-        Collider placeholderCollider = GetComponent<Collider>();
-        if (placeholderCollider != null) placeholderCollider.enabled = false;
+        // Hide the creator's placeholder (a paintable is the creator's own object, so it stays)
+        if (!(this is PuzzlePaintable)) {
+            Renderer placeholder = GetComponent<Renderer>();
+            if (placeholder != null) placeholder.enabled = false;
+            Collider placeholderCollider = GetComponent<Collider>();
+            if (placeholderCollider != null) placeholderCollider.enabled = false;
+        }
 
         // Own network ids for everything that has one (props included: their states and holders)
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<PeckSwitch>(), true)) {
@@ -440,6 +443,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleButtonNHold nhold) nhold.Watch();
         if (this is PuzzleSkipBoard skipBoard) skipBoard.Watch();
         if (this is PuzzlePegCase pegCase) pegCase.Watch();
+        if (this is PuzzlePaintable paintable) paintable.Watch();
         if (this is PuzzleItem item) item.Watch();
         if (this is PuzzleHook hookWatch) hookWatch.Watch();
         if (this is PuzzleTimerSpawner cannonWatch) { cannonWatch.WatchCannon(); cannonWatch.WatchTaken(); }
@@ -496,6 +500,7 @@ public class PuzzleVanillaCopy : MonoBehaviour {
     // The props live outside the puzzle once spawned, so they go when the puzzle does
     private void OnDestroy() {
         all.Remove(this);
+        if (this is PuzzlePaintable paintable) paintable.DropPaint();
         foreach (HeldProp p in props) if (p.go != null && p.isProp) UnityEngine.Object.Destroy(p.go);
     }
 
@@ -1705,6 +1710,17 @@ public class PuzzlePaintSwatch : PuzzleVanillaCopy {
     }
     private static float ReadFloat(IntPtr at, int offset) => BitConverter.Int32BitsToSingle(System.Runtime.InteropServices.Marshal.ReadInt32(at, offset));
     private static void WriteFloat(IntPtr at, int offset, float value) => System.Runtime.InteropServices.Marshal.WriteInt32(at, offset, BitConverter.SingleToInt32Bits(value));
+
+    // The colour a brush with this colour id has on it
+    internal static bool TryReadPalette(PlayerLookSet set, int id, out Color color, out bool shiny) {
+        color = Color.white; shiny = false;
+        var palette = set.colors;
+        if (palette == null || id < 0 || id >= palette.Length) return false;
+        IntPtr array = Il2CppInterop.Runtime.IL2CPP.Il2CppObjectBaseToPtr(palette);
+        color = ReadEntry(array, id);
+        shiny = System.Runtime.InteropServices.Marshal.ReadByte(array + DataOffset + id * EntryBytes, 20) != 0;
+        return true;
+    }
 
     // The id of the brush colour with this colour: the game's own if it has it, else a new one added to the end of its list.
     internal static int PaletteId(PlayerLookSet set, Color wanted, bool shiny) {

@@ -23,6 +23,17 @@ internal static class GameMaterials {
         return null;
     }
 
+    // Whether this is one of the game's materials that a Game Material's Paint colours (through the mesh's vertex colours)
+    internal static bool HasPaint(Material m) {
+        if (m == null) return false;
+        string name = m.name;
+        for (int i = 0; i < GameMaterialLooks.Count; i++) {
+            GameMaterialLook look = GameMaterialLooks.Of((GameMaterialType)i);
+            if (look.paints && look.usesColor && look.material == name) return true;
+        }
+        return false;
+    }
+
     // Swaps every Game Material on the creator's renderers under 'root' for the game's material. A mesh with
     // a Game Material that paints gets a copy with the game's vertex colours and UVs (GameMaterialLooks.Paint).
     // The loader calls it before it adds any of the game's objects to the puzzle.
