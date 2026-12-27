@@ -259,6 +259,10 @@ internal static class TestPlayers {
     // sound listener and the footstep scheduler only in the body this PC started in, so the rig and the listener
     // move along here.
     private static bool Control(int index) {
+        // Leaving a telescope takes its zoom and mask off this PC's screen
+        PlayerPose pose = bodies[controlled].GetComponent<PlayerCharacter>().poser.currentPose;
+        if (pose != null && pose.GetComponent<PeckEffectTelescope>() != null) pose.Evict();
+
         if (!NetworkServer.ReplacePlayerForConnection(NetworkServer.localConnection, bodies[index], false)) {
             Plugin.log.LogError($"[Test players] The game refused to give you '{bodies[index].name}'.");
             return false;
@@ -282,7 +286,8 @@ internal static class TestPlayers {
             Plugin.log.LogWarning($"[Test players] could not switch the first-person look: {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
         }
 
-        bodies[0].GetComponentInChildren<FootstepSoundJobScheduler>(true).enabled = index == 0;
+        // Through kernal: a player in a pose isn't under their own body object
+        bodies[0].GetComponent<PlayerCharacter>().kernal.GetComponentInChildren<FootstepSoundJobScheduler>(true).enabled = index == 0;
         controlled = index;
         return true;
     }

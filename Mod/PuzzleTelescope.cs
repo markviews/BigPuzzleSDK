@@ -53,16 +53,12 @@ public class PuzzleTelescope : MonoBehaviour {
             return;
         }
 
-        // which way the scope's tube points: in the game's telescope the players look along the pose's forward, which is the scope's own
-        // direction, so that is read off it (in the scope's space) rather than worked out from the mesh. Players look out of the wide end.
-        Vector3 aimLocal = Vector3.down;
         TelescopeRotator rotator = null;
         try { Component rc = copy.GetComponent(Il2CppType.Of<TelescopeRotator>()); rotator = rc != null ? rc.TryCast<TelescopeRotator>() : null; } catch (Exception) { }
-        Vector3 look = pose.forward;
-        if (look.sqrMagnitude > 0.5f) aimLocal = Quaternion.Inverse(scope.rotation) * look.normalized;
         if (rotator != null) rotator.enabled = false;
 
-        float scopeAboveSwivel = scope.position.y - swivel.position.y;   // the scope's pivot sits this far above the swivel
+        // How far the scope's pivot sits above the swivel, in the telescope's own space: the creator's object can be turned any way
+        float scopeAboveSwivel = (Quaternion.Inverse(root.rotation) * (scope.position - swivel.position)).y;
         // the scope is the one part kept as it is, so it carries its size across and its click target comes along
         Vector3 scopeScale = scope.lossyScale;
         if (pillar != null) pillar.SetParent(scope, true);
@@ -87,7 +83,7 @@ public class PuzzleTelescope : MonoBehaviour {
 
         // the view: players face along the swivel and look up or down by the camera angle, so give them the scope's direction.
         // It is redone while the puzzle runs (ApplyView), in case the puzzle is placed or turned after this.
-        viewScope = scope; viewSwivel = swivel; viewAim = aimLocal; viewHeight = scopeAboveSwivel;
+        viewScope = scope; viewSwivel = swivel; viewHeight = scopeAboveSwivel;
         try {
             Component pe = pose.GetComponent(Il2CppType.Of<PeckEffectTelescope>());
             viewEffect = pe != null ? pe.TryCast<PeckEffectTelescope>() : null;
@@ -98,7 +94,6 @@ public class PuzzleTelescope : MonoBehaviour {
     }
 
     private Transform viewScope, viewSwivel;
-    private Vector3 viewAim;
     private float viewHeight;
     private PeckEffectTelescope viewEffect;
     private Quaternion viewSeen = Quaternion.identity;
@@ -108,7 +103,7 @@ public class PuzzleTelescope : MonoBehaviour {
     private void ApplyView(bool log) {
         if (viewScope == null || viewSwivel == null) return;
         viewSeen = viewScope.rotation;
-        Vector3 dir = viewScope.rotation * viewAim;
+        Vector3 dir = viewScope.rotation * Vector3.down;   // the tube points along its own down axis
         float yaw = Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg;
         float elevation = Mathf.Asin(Mathf.Clamp(dir.y, -1f, 1f)) * Mathf.Rad2Deg;   // up is positive
         viewSwivel.rotation = Quaternion.Euler(0f, yaw, 0f);
