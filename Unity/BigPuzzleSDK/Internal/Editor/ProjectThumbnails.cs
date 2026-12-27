@@ -108,8 +108,9 @@ public static class ProjectThumbnails {
             if (!GamePreviews.IsSdkComponent(c)) continue;
             hasSdk = true;
             if (c.GetType().Name != "PuzzleGlass") onlyGlass = false;
-            if (c is PuzzleGlass glass) {   // as the Scene view shows it
-                foreach (GamePreviews.Cover cover in GamePreviews.GlassCovers(glass, GamePreviews.GlassMeshes(glass), made)) {
+            if (c is PuzzleGlass || c is PuzzleMirror) {   // as the Scene view shows it
+                List<MeshFilter> meshes = GamePreviews.GlassMeshes(c);
+                foreach (GamePreviews.Cover cover in c is PuzzleGlass glass ? GamePreviews.GlassCovers(glass, meshes, made) : GamePreviews.MirrorCovers(meshes)) {
                     covered.Add(cover.target.gameObject);
                     Matrix4x4 at = cover.target.transform.localToWorldMatrix;
                     foreach (GamePreviews.CoverDraw d in cover.draws)
@@ -148,7 +149,7 @@ public static class ProjectThumbnails {
                 var mats = new Material[mesh.subMeshCount];
                 for (int s = 0; s < mats.Length; s++) {
                     Kind kind = s < part.kinds.Length ? part.kinds[s] : Kind.VertexColor;
-                    mats[s] = kind == Kind.PegTileFace ? GamePreviews.TileMaterial(tile) : GamePreviews.MaterialFor(kind);
+                    mats[s] = kind == Kind.PegTileFace ? GamePreviews.TileMaterial(tile) : kind == Kind.BrushPaint ? GamePreviews.CorpseMaterial(GamePreviews.BrushTint(c)) : GamePreviews.MaterialFor(kind);
                 }
                 draws.Add(new Draw { mesh = mesh, matrix = partMatrix, materials = mats });
             }

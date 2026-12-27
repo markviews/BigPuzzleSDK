@@ -7,13 +7,24 @@ using System.Collections.Generic;
 
 namespace BigPuzzleSDK {
 
-// The game's hold button: onPressed when pushed in, onReleased when let go.
+public enum PuzzleButtonStyle { Button, BrakeLever }
+
+// The game's hold button, or the train's brake lever: onPressed when pushed in, onReleased when let go.
 // Wire onPressed to PuzzleBox/PuzzleGourdPlinth.HoldToOpen() for "open while held".
-[PuzzleInfo("On Pressed fires when it's pushed in, On Released when it's let go.")]
+[PuzzleInfo("On Pressed fires when it's pushed in or pulled, On Released when it's let go.")]
 [AddComponentMenu("")]   // hidden from Add Component: comes from the prefab
 public class PuzzleButton : PuzzleButtonBase {
+    [Tooltip("Button: the game's push button.\nBrake Lever: the lever that stops the train. It comes with its stand and is pulled towards the blue arrow.")]
+    [SerializeField] private PuzzleButtonStyle style;
+
+    [Tooltip("The colour of the Brake Lever's stand. The game's trains use yellow (#FFD23A), red (#BA3103) and green (#497737).")]
+    [SerializeField] private Color standColor = new Color(1f, 0.824f, 0.227f, 1f);
+
     [SerializeField] private UnityEvent onPressed;
     [SerializeField] private UnityEvent onReleased;
+
+    // Read-only for scripts
+    public bool IsHeld => false;     // a player is holding it
 }
 
 }

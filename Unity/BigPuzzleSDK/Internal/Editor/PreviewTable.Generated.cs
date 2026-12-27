@@ -9,6 +9,10 @@ internal static partial class PreviewTable {
             new Part("BasicPushButton", 247, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // BasicPushButton/BasicPushButton
             new Part("BasicPushButtonCase", 706, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // BasicPushButton/BasicPushButtonCase
         }),
+        new Template("PuzzleButton BrakeLever", new V3(1f, 1f, 1f), new Part[] {
+            new Part("BrakeLeverStand", 1027, new V3(0f, -0.05f, -2.01f), new Q(0f, 0.707107f, 0.707107f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.Tinted, Kind.Plain }),   // cut from Carriage_front_dashboard (see BrakeLeverStand)
+            new Part("Carriage_front_dashboard_brakelever", 226, new V3(0f, 0.53f, 0f), new Q(0f, 0.819152f, 0.573576f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // CustomPushButton - brakes/Carriage_front_dashboard_brakelever_forward
+        }),
         new Template("PuzzleSwitch", new V3(1f, 1f, 1f), new Part[] {
             new Part("LightSwitch_Backing", 1208, new V3(0f, 0f, -0.052f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // BasicLightSwitch/LightSwitch_Backing
             new Part("LightSwitch_Switch", 274, new V3(0f, -0.025f, -0.007f), new Q(-0.573576f, 0f, 0f, 0.819152f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // BasicLightSwitch/LightSwitch_Switch_State1
@@ -343,6 +347,16 @@ internal static partial class PreviewTable {
         new Template("PuzzleIntercomSpeaker", new V3(1f, 1f, 1f), new Part[] {
             new Part("Speaker-wallmounted", 1469, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.VertexColor, Kind.VertexColor }),   // speaker-wallmounted
         }),
+        new Template("PuzzleRadioDock", new V3(1f, 1f, 1f), new Part[] {
+            new Part("SpeakerStage_table", 3718, new V3(0f, 0.7f, 0f), new Q(0f, 0.707107f, 0.707107f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.VertexColor }),   // SpeakerStage/SpeakerStage_table
+            new Part("SpeakerStage_cord_aux_out", 1758, new V3(0f, 0f, 1f), new Q(0f, 0.707107f, 0.707107f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // SpeakerStage/SpeakerStage_cord_aux_out
+        }),
+        new Template("PuzzleRadioDock NoCable", new V3(1f, 1f, 1f), new Part[] {
+            new Part("SpeakerStage_table", 3718, new V3(0f, 0.7f, 0f), new Q(0f, 0.707107f, 0.707107f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.VertexColor }),   // SpeakerStage/SpeakerStage_table
+        }),
+        new Template("PuzzleCueCardPrinter", new V3(1f, 1f, 1f), new Part[] {
+            new Part("CueCardPrinter", 756, new V3(0f, 0.1f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(0.1f, 0.1f, 0.1f), new[] { Kind.VertexColor }),   // CueCardPrinter
+        }),
         new Template("PuzzleListeningChair", new V3(1f, 1f, 1f), new Part[] {
             new Part("amplifier", 2120, new V3(-0.8f, 0.495f, -0.05f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.VertexColor }),   // chair_tall/amplifier
             new Part("chair_tall", 1044, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.VertexColor }),   // chair_tall/chair_tall
@@ -526,7 +540,7 @@ internal static partial class PreviewTable {
             new Part("cowbell_large_clapper", 185, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // Kernal/cowbell/cowbell_large_bell/cowbell_large_clapper
         }),
         new Template("PuzzleVanillaItem Paintbrush", new V3(1f, 1f, 1f), new Part[] {
-            new Part("salonbrush", 133, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.Plain, Kind.VertexColor, Kind.Plain }),   // Kernal/salonbrush
+            new Part("salonbrush", 133, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.Plain, Kind.VertexColor, Kind.BrushPaint }),   // Kernal/salonbrush
         }),
         new Template("PuzzleVanillaItem CowbellMedium", new V3(1f, 1f, 1f), new Part[] {
             new Part("cowbell_medium_bell", 1248, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // Kernal/cowbell/cowbell_medium_bell

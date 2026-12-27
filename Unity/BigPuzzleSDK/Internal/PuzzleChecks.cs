@@ -63,9 +63,9 @@ internal static class PuzzleChecks {
 
         if (c is PuzzleHider) {
             var so = new SerializedObject(c);
-            bool s2 = Bool(so, "show2"), s3 = Bool(so, "show3"), s4 = Bool(so, "show4");
-            if (!s2 && !s3 && !s4) list.Add("This will always be hidden. This script is not needed.");
-            else if (s2 && s3 && s4 && Bool(so, "showAccessibility")) list.Add("This will always be shown. This script is not needed.");
+            bool s2 = Bool(so, "show2"), s3 = Bool(so, "show3"), s4 = Bool(so, "show4"), on = Bool(so, "accessibilityModeOn"), off = Bool(so, "accessibilityModeOff");
+            if ((!s2 && !s3 && !s4) || (!on && !off)) list.Add("This will always be hidden. This script is not needed.");
+            else if (s2 && s3 && s4 && on && off) list.Add("This will always be shown. This script is not needed.");
         }
 
         if (c is PuzzleWaterWaves && c.transform.childCount < 2)
@@ -119,19 +119,35 @@ internal static class PuzzleChecks {
                     list.Add("The vanilla game does not color size 1 gourd plinths. Set Base Color back to #FFFFFF to use default color.");
             }
         }
+        if (c is PuzzleSoundEffect effect && string.IsNullOrWhiteSpace(effect.Sound))
+            list.Add("No sound picked, so Play does nothing.");
         if (c is PuzzleRadioDeadZone && c.GetComponents<Collider>().Length == 0)
             list.Add("No collider, so the dead zone covers nothing. Add a Box (or other) Collider sized to the area.");
         if (c is PuzzlePickupBlocker && c.GetComponents<Collider>().Length == 0)
             list.Add("No collider, so it blocks nothing. Add a Box (or other) Collider that fills the opening.");
         if (c is PuzzlePresenceSensor && c.GetComponents<Collider>().Length == 0)
             list.Add("No collider, so it never detects anyone. Add a Box (or other) Collider sized to the area.");
+        if (c is PuzzleLightingZone) {
+            foreach (Collider zc in c.GetComponents<Collider>())
+                if (!zc.isTrigger) list.Add("The collider isn't a trigger, so players bump into it instead of walking in. Tick Is Trigger.");
+            foreach (MeshCollider mc in c.GetComponents<MeshCollider>())
+                if (!mc.convex) list.Add("The Mesh Collider isn't Convex, so it can't tell who is inside. Tick Convex, or use a Box Collider.");
+        }
         if (c is PuzzlePresenceSensor) {
             foreach (MeshCollider mc in c.GetComponents<MeshCollider>())
                 if (!mc.convex) list.Add("The Mesh Collider isn't Convex, so it can't tell who is inside. Tick Convex, or use a Box Collider.");
         }
         if (c is PuzzleSoundProof && c.GetComponentsInChildren<Collider>(true).Length == 0)
             list.Add("No collider on this object or its children, so it blocks nothing. Add colliders that cover the walls.");
-        if (c is PuzzleGlass && c.GetComponents<Collider>().Length == 0)
+        if (c is PuzzleMirror) {
+            var mirrorSo = new SerializedObject(c);
+            if (!Bool(mirrorSo, "playersAndItems") && !Bool(mirrorSo, "world") && !Bool(mirrorSo, "skybox"))
+                list.Add("Nothing is ticked under Reflects, so the mirror stays empty.");
+            MeshFilter flat = c.GetComponent<MeshFilter>();
+            if (flat == null || flat.sharedMesh == null || c.GetComponent<MeshRenderer>() == null)
+                list.Add("No mesh on this object, so the mirror can't be seen here in the editor. Add a Mesh Filter with a Quad, and a Mesh Renderer.");
+        }
+        if ((c is PuzzleGlass || c is PuzzleMirror) && c.GetComponents<Collider>().Length == 0)
             list.Add("No collider on this object, so players walk straight through. Add a Box Collider to it.");
         if (c is PuzzleGlass) {
             var glassSo = new SerializedObject(c);
@@ -237,6 +253,16 @@ internal static class PuzzleChecks {
                     list.Add("A Normal key needs exactly 5 Key Cutters in a row (First Cutter, then each cutter's Next Cutter), but " + count + " are linked. The key won't work unless it is fully cut.");
             }
         }
+        if (c is PuzzleCueCardPrinter) {
+            SerializedProperty cards = new SerializedObject(c).FindProperty("cards");
+            for (int i = 0; i < cards.arraySize; i++) {
+                Component card = cards.GetArrayElementAtIndex(i).objectReferenceValue as Component;
+                if (card == null) continue;
+                if (new SerializedObject(card).FindProperty("itemType").intValue != (int)PuzzleVanillaItemType.CueCard) list.Add("'" + card.name + "' isn't a Cue Card. Set its Item to Cue Card, other items don't fit in the printer.");
+                else if (PuzzleOf(c) != PuzzleOf(card)) list.Add("Card '" + card.name + "' is in another puzzle, so it can't be printed here.");
+            }
+        }
+
         if (c is PuzzleHook) {
             var so = new SerializedObject(c);
             SerializedProperty hung = so.FindProperty("defaultItem");
@@ -699,7 +725,21 @@ internal class PuzzleComponentEditor : Editor {
 [CustomEditor(typeof(PuzzleStartSwitch))] internal class PuzzleStartSwitchEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleLiveSignal))] internal class PuzzleLiveSignalEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleVanillaObject))] internal class PuzzleVanillaObjectEditor : PuzzleComponentEditor { }
-[CustomEditor(typeof(PuzzleButton))] internal class PuzzleButtonEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleButton))] internal class PuzzleButtonEditor : PuzzleComponentEditor {
+    public override void OnInspectorGUI() {
+        PuzzleChecks.DrawInfo((Component)target);
+        serializedObject.Update();
+        SerializedProperty style = serializedObject.FindProperty("style");
+        EditorGUILayout.PropertyField(style);
+        if (style.enumValueIndex == (int)PuzzleButtonStyle.BrakeLever) {
+            SerializedProperty color = serializedObject.FindProperty("standColor");
+            EditorGUILayout.PropertyField(color, new GUIContent("Color", color.tooltip));
+        }
+        DrawPropertiesExcluding(serializedObject, "m_Script", "style", "standColor");
+        serializedObject.ApplyModifiedProperties();
+        PuzzleChecks.DrawHelpBoxes((Component)target);
+    }
+}
 // Shows which screens use this button as their Poke Button (they call Check() on a press and switch it on and off)
 [CustomEditor(typeof(PuzzlePokeButton))] internal class PuzzlePokeButtonEditor : PuzzleComponentEditor {
     public override void OnInspectorGUI() {
@@ -1337,6 +1377,11 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
         if (kind == "SpareSign" || kind == "PermoSign" || kind == "CueCard") EditorGUILayout.PropertyField(serializedObject.FindProperty("defaultText"));
         if (kind == "Kettle" || kind == "WalkieTalkie" || kind == "Backpack" || kind == "Belt" || kind == "FlareGun" || kind == "FoldingChair") EditorGUILayout.PropertyField(serializedObject.FindProperty("itemColor"));
         if (kind == "FlareGun") EditorGUILayout.PropertyField(serializedObject.FindProperty("flareColor"));
+        if (kind == "Paintbrush") {
+            SerializedProperty brush = serializedObject.FindProperty("brushColor");
+            EditorGUILayout.PropertyField(brush, new GUIContent("Color", brush.tooltip));
+            if (brush.enumValueIndex == (int)BrushColor.Custom) EditorGUILayout.PropertyField(serializedObject.FindProperty("customBrushColor"), new GUIContent("Custom Color"));
+        }
         if (kind == "Buoy" || kind == "BuoyRed") EditorGUILayout.PropertyField(serializedObject.FindProperty("includeBase"));
         if (kind == "Corpse") {
             EditorGUILayout.PropertyField(serializedObject.FindProperty("corpseHeadColor"));
@@ -1371,6 +1416,9 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
 [CustomEditor(typeof(PuzzlePaintSwatch))] internal class PuzzlePaintSwatchEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleRadioStation))] internal class PuzzleRadioStationEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleListeningChair))] internal class PuzzleListeningChairEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleMirror))] internal class PuzzleMirrorEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleRadioDock))] internal class PuzzleRadioDockEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleCueCardPrinter))] internal class PuzzleCueCardPrinterEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleDirectionalMic))] internal class PuzzleDirectionalMicEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleSoundPeg))] internal class PuzzleSoundPegEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleSoundPegAnswer))] internal class PuzzleSoundPegAnswerEditor : PuzzleComponentEditor { }
@@ -1481,6 +1529,7 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
 [CustomEditor(typeof(PuzzlePickupBlocker))] internal class PuzzlePickupBlockerEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleSilentZone))] internal class PuzzleSilentZoneEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleReverbZone))] internal class PuzzleReverbZoneEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleLightingZone))] internal class PuzzleLightingZoneEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleSurfaceMaterial))] internal class PuzzleSurfaceMaterialEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleTerrainHole))] internal class PuzzleTerrainHoleEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleWaterWaves))] internal class PuzzleWaterWavesEditor : PuzzleComponentEditor { }

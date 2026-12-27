@@ -7,8 +7,8 @@ using UnityEngine;
 namespace BigPuzzleSDK {
 
 // The game's "Skip this one?" board. Two players hold its two buttons at once and the puzzle is skipped: it counts as
-// won, and its gourd lies on the Pillow. Like the game's boards it only shows when the save has skip boards switched on
-// (the game tells every player when they join). The buttons and their lights are the game's own.
+// won, and its gourd lies on the Pillow. The buttons and their lights are the game's own. The prefab has a Hider that keeps it
+// to lobbies with accessibility mode on, as the game does with its own boards.
 public class PuzzleSkipBoard : PuzzleVanillaCopy {
     public PuzzleSkipBoard(IntPtr ptr) : base(ptr) { }
 
@@ -16,12 +16,15 @@ public class PuzzleSkipBoard : PuzzleVanillaCopy {
     private PuzzleEvent onSkipped;
 
     private readonly List<TrackedPeckState> buttons = new List<TrackedPeckState>();
-    private Transform contents;      // everything you see of the board
-    private bool started, shown;
     private float nextCheck;
 
     internal void SetupBoard(GameObject copy) {
-        contents = copy.transform.Find("SkipAidContents");
+        // The game keeps the board switched off until accessibility mode is on; here the Hider decides
+        SkipAidToggler toggler = copy.GetComponentInChildren<SkipAidToggler>(true);
+        if (toggler != null) UnityEngine.Object.DestroyImmediate(toggler);
+        Transform contents = copy.transform.Find("SkipAidContents");
+        if (contents != null) contents.gameObject.SetActive(true);
+
         // This one sends the game's own gourd to the game's own pillow
         var doomed = new List<Component>();
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<PeckEffectPropToHome>(), true)) if (c != null) doomed.Add(c);
@@ -36,20 +39,10 @@ public class PuzzleSkipBoard : PuzzleVanillaCopy {
         if (buttons.Count != 2) Plugin.log.LogWarning($"[PuzzleSkipBoard] '{name}': expected 2 buttons on the game's skip board, found {buttons.Count}. It can't skip the puzzle.");
     }
 
-    private void Show(bool on) {
-        shown = on;
-        if (contents != null) contents.gameObject.SetActive(on);
-    }
-
     internal void Watch() {
-        if (!started) {
-            started = true;
-            Show(SkipAidToggler.skipAidsActive);
-        }
         if (Time.time < nextCheck) return;
         nextCheck = Time.time + 0.05f;
-        if (SkipAidToggler.skipAidsActive != shown) Show(SkipAidToggler.skipAidsActive);
-        if (!PuzzleSDK.IsHost || !shown || buttons.Count != 2) return;
+        if (!PuzzleSDK.IsHost || buttons.Count != 2) return;
         foreach (TrackedPeckState b in buttons)
             if (b == null || !PeckValue.TryRead(b, out int v) || v != 1) return;
         nextCheck = Time.time + 1f;

@@ -387,12 +387,18 @@ namespace BigPuzzleSDK {
         private const int Cycle = 100;      // the counter goes 1..100 and round again
         private const int MaxCatchUp = 5;   // at most this many runs for one arrival
         private SyncedValue channel;
+        private SyncedEvent<int> numbers;   // instead of the counter, for an event that passes its number on
         private int fired;                  // host: the counter
         private int lastSeen = -1;          // other players: the last counter that arrived
 
         // Called by the loader for every event that has something wired to it. Every PC builds
         // the puzzle the same way, so the counters get the same network ids everywhere.
         internal void AttachChannel(Transform parent, string label) {
+            if (calls.Exists(c => c.dynamicInt)) {   // the counter's hidden state is too small to carry a number as well
+                numbers = new SyncedEvent<int>("event " + label);
+                numbers.Fired += n => RunCalls(1, n);
+                return;
+            }
             channel = new SyncedValue(parent, "event " + label, oneShot: true);
             if (!channel.Ready) { channel = null; return; }
             channel.onChanged = OnHostFired;
@@ -401,14 +407,14 @@ namespace BigPuzzleSDK {
 
         public void Invoke() { Invoke(0); }
 
-        // An event that carries a number (a UnityEvent<int>): functions set to "Dynamic int" get it. It travels with the host's bump.
+        // An event that carries a number (a UnityEvent<int>): functions set to "Dynamic int" get it
         public void Invoke(int number) {
             if (!RunsHere) return;   // other players run it when the host's bump arrives
-            number = Mathf.Clamp(number, 0, 100000);
+            if (numbers != null) { numbers.Fire(number); return; }   // runs it here too
             RunCalls(1, number);
             if (channel != null && NetworkServer.active) {
                 fired = fired % Cycle + 1;
-                channel.Push(number * 1000 + fired);
+                channel.Push(fired);
             }
         }
 
@@ -420,12 +426,11 @@ namespace BigPuzzleSDK {
         }
 
         // Other players: the host fired this event (maybe several times since the last arrival)
-        private void OnHostFired(int packed) {
-            int value = packed % 1000, number = packed / 1000;
+        private void OnHostFired(int value) {
             int times = 1;
             if (lastSeen >= 0) times = Mathf.Clamp(((value - lastSeen) % Cycle + Cycle) % Cycle, 1, MaxCatchUp);
             lastSeen = value;
-            RunCalls(times, number);
+            RunCalls(times);
         }
 
         // A call to an object that a PuzzleHider switched off for this lobby size doesn't run: nothing under it was set up

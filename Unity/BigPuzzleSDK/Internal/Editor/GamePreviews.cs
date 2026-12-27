@@ -27,7 +27,7 @@ public static class GamePreviews {
         "PuzzleDisplay", "PuzzlePokeButton", "PuzzleProgressBar", "PuzzleSimPressSwitch", "PuzzleLight", "PuzzleTimer", "PuzzleConfetti",
         "PuzzleGlass", "PuzzlePillow", "PuzzleSkipBoard", "PuzzleTelescope", "PuzzleMine", "PuzzleCounter",
         // Batch scan (low-priority components)
-        "PuzzleVanillaItem", "PuzzleCountInput", "PuzzleCountValidator", "PuzzleIntercom", "PuzzleIntercomSpeaker", "PuzzleListeningChair", "PuzzleDirectionalMic",
+        "PuzzleVanillaItem", "PuzzleCountInput", "PuzzleCountValidator", "PuzzleIntercom", "PuzzleIntercomSpeaker", "PuzzleListeningChair", "PuzzleMirror", "PuzzleRadioDock", "PuzzleCueCardPrinter", "PuzzleDirectionalMic",
         "PuzzleSoundPeg", "PuzzleSoundPegAnswer", "PuzzleNoItemsGate", "PuzzleCirclePeg",
         "PuzzleCirclePegBoard", "PuzzleTimerSpawner", "PuzzleTimerGoal", "PuzzleGourdParcelGoal",
         "PuzzleFireworkLauncher", "PuzzleButtonNHold", "PuzzleHook", "PuzzleSign", "PuzzleKeyDispenser", "PuzzleKeyCutter", "PuzzleKeyGoal", "PuzzlePlayerPicker", "PuzzleVanillaObject", "PuzzleRadioStation", "PuzzlePaintSwatch",
@@ -44,7 +44,7 @@ public static class GamePreviews {
     }
 
     // Components whose copy follows the creator's scale; all others keep the game's own size
-    internal static readonly HashSet<string> Scalable = new HashSet<string> { "PuzzleTimer", "PuzzleProgressBar", "PuzzleGlass", "PuzzleVanillaObject" };
+    internal static readonly HashSet<string> Scalable = new HashSet<string> { "PuzzleTimer", "PuzzleProgressBar", "PuzzleGlass", "PuzzleMirror", "PuzzleVanillaObject" };
     private static readonly Dictionary<MonoBehaviour, Preview> previews = new Dictionary<MonoBehaviour, Preview>();
 
     private static double nextTick;
@@ -102,7 +102,7 @@ public static class GamePreviews {
 
     // Most components always use the game's own size in-game, so their object's scale is kept
     // at 1,1,1 to avoid a placeholder that looks bigger or smaller than what players will see.
-    // Only the timer, the progress bar and the glass can be scaled.
+    // Only the timer, the progress bar, the glass and the mirror can be scaled.
     private static readonly HashSet<int> toldAboutScale = new HashSet<int>();
 
     private static void KeepUnscaled(MonoBehaviour c) {
@@ -113,7 +113,7 @@ public static class GamePreviews {
         EditorUtility.SetDirty(t);
         if (toldAboutScale.Add(c.GetInstanceID()))
             Debug.Log($"[PuzzleSDK] '{c.name}': {c.GetType().Name} always uses the game's own size, so its scale stays at 1,1,1. " +
-                      "(Only PuzzleTimer, PuzzleProgressBar and PuzzleGlass can be scaled; the Puzzle Sign has a Size field.)", c);
+                      "(Only PuzzleTimer, PuzzleProgressBar, PuzzleGlass and PuzzleMirror can be scaled; the Puzzle Sign has a Size field.)", c);
     }
 
     // Moves every preview to where its component is now
@@ -178,6 +178,14 @@ public static class GamePreviews {
         if (type == "PuzzleGourdParcelGoal") {   // Win On Insert off: no lock opener
             SerializedProperty wi = new SerializedObject(c).FindProperty("winOnInsert");
             return wi != null && wi.propertyType == SerializedPropertyType.Boolean && !wi.boolValue ? "PuzzleGourdParcelGoal NoLockOpener" : type;
+        }
+        if (type == "PuzzleButton") {   // Style: the push button, or the train's brake lever
+            SerializedProperty st = new SerializedObject(c).FindProperty("style");
+            return st != null && st.propertyType == SerializedPropertyType.Enum && st.enumValueIndex == 1 ? "PuzzleButton BrakeLever" : type;
+        }
+        if (type == "PuzzleRadioDock") {   // Show Cable
+            SerializedProperty cable = new SerializedObject(c).FindProperty("showCable");
+            return cable != null && !cable.boolValue ? "PuzzleRadioDock NoCable" : type;
         }
         if (type == "PuzzleBox") {   // Box Type: the glass box, or the camouflaged one
             SerializedProperty bt = new SerializedObject(c).FindProperty("boxType");
@@ -288,6 +296,7 @@ public static class GamePreviews {
 
     private static void Refresh(MonoBehaviour c) {
         if (c is PuzzleGlass glass) { RefreshGlass(glass); return; }
+        if (c is PuzzleMirror mirror) { RefreshMirror(mirror); return; }
         if (!BigWalkGameModels.Ready) { Remove(c); return; }
         string label = LabelFor(c);
         string key = label;
@@ -310,6 +319,11 @@ public static class GamePreviews {
         }
         if (c.GetType().Name == "PuzzleMapMarker") {   // the gourd: the puzzle's Gourd Color (PuzzleSDK)
             tint = PuzzleGourdColor(c);
+            key += "|" + ColorUtility.ToHtmlStringRGB(tint);
+        }
+        if (label == "PuzzleButton BrakeLever") {   // the stand
+            Color chosen = new SerializedObject(c).FindProperty("standColor").colorValue;
+            tint = new Color(chosen.r, chosen.g, chosen.b, 1f);
             key += "|" + ColorUtility.ToHtmlStringRGB(tint);
         }
         if (c.GetType().Name == "PuzzleCounter") {   // the case and pole: the chosen Color
@@ -396,8 +410,20 @@ public static class GamePreviews {
     private static readonly Color RadioOwn = new Color(0.365f, 0.275f, 0.204f, 1f);   // the game's radio wood
     internal static readonly Color KeyBaseOwn = new Color(0.765f, 0.286f, 0.255f, 1f);
 
+    // The game's brush colours, in the order of BrushColor
+    private static readonly int[] BrushColors = { 0x4B72AF, 0xBB3102, 0xF4CC48, 0x4895A8, 0x264186, 0xFF2C2B, 0xEAAA32, 0x295B35, 0x4A1538, 0x2B2B2B, 0xD55701, 0xF9B8BE, 0xCFE190, 0x8F8A84, 0x962550, 0x1C9063, 0x60361D, 0x7A021B, 0xEDE3D9, 0x00A996, 0xB29672, 0xFFA300, 0xECFAFF, 0x9F500E };
+
+    internal static Color BrushTint(MonoBehaviour c) {
+        var so = new SerializedObject(c);
+        int i = so.FindProperty("brushColor").enumValueIndex;
+        if (i >= 0 && i < BrushColors.Length) return new Color32((byte)(BrushColors[i] >> 16), (byte)(BrushColors[i] >> 8), (byte)BrushColors[i], 255);
+        Color custom = so.FindProperty("customBrushColor").colorValue;
+        return new Color(custom.r, custom.g, custom.b, 1f);
+    }
+
     // White keeps the game's own colour: a yellow kettle, a blue walkie talkie
     private static Color ItemTint(MonoBehaviour c, string label) {
+        if (label.EndsWith("Paintbrush")) return BrushTint(c);
         Color own = label.EndsWith("Kettle") ? new Color(1f, 0.786f, 0.089f) : label.EndsWith("WalkieTalkie") ? new Color(0.251f, 0.6f, 0.878f)
             : label.EndsWith("Backpack") ? new Color(0f, 0.663f, 0.588f)
             : label.EndsWith("Belt") ? new Color(0.29f, 0.082f, 0.22f) : label.EndsWith("FlareGun") ? new Color(0.745f, 0.278f, 0.193f) : Color.white;
@@ -497,7 +523,7 @@ public static class GamePreviews {
             var mats = new Material[mesh.subMeshCount];
             for (int s = 0; s < mats.Length; s++) {
                 Kind kind = s < part.kinds.Length ? part.kinds[s] : Kind.VertexColor;
-                mats[s] = kind == Kind.PegTileFace ? TileMaterial(tileImage) : kind == Kind.Tinted ? TintMaterial(tint) : kind == Kind.KeyTinted ? TintMaterial(keyTint)
+                mats[s] = kind == Kind.PegTileFace ? TileMaterial(tileImage) : kind == Kind.Tinted ? TintMaterial(tint) : kind == Kind.KeyTinted ? TintMaterial(keyTint) : kind == Kind.BrushPaint ? CorpseMaterial(tint)   // without the vertex colours: the bristles' are nearly black
                     : kind == Kind.CorpseHead ? CorpseMaterial(corpseColors[0]) : kind == Kind.CorpseTorso ? CorpseMaterial(corpseColors[1]) : kind == Kind.CorpseLegs ? CorpseMaterial(corpseColors[2]) : MaterialFor(kind);
             }
             if (key.EndsWith(" Camo")) for (int s = 0; s < mats.Length; s++) mats[s] = TintMaterial(CamoColor);   // the camo box has no glass: every part is the camouflage
@@ -579,7 +605,7 @@ public static class GamePreviews {
     }
 
     // The creator's meshes the Glass changes in-game (the active ones: the editor shows no others)
-    internal static List<MeshFilter> GlassMeshes(PuzzleGlass glass) {
+    internal static List<MeshFilter> GlassMeshes(MonoBehaviour glass) {
         var list = new List<MeshFilter>();
         foreach (MeshFilter mf in glass.GetComponents<MeshFilter>())
             if (mf.sharedMesh != null && mf.GetComponent<Renderer>() != null) list.Add(mf);
@@ -649,7 +675,28 @@ public static class GamePreviews {
 
     private static void RefreshGlass(PuzzleGlass c) {
         List<MeshFilter> meshes = GlassMeshes(c);
-        string key = GlassKey(new GlassLook(c), meshes);
+        ShowCovers(c, GlassKey(new GlassLook(c), meshes), meshes, made => GlassCovers(c, meshes, made));
+    }
+
+    private static void RefreshMirror(PuzzleMirror c) {
+        List<MeshFilter> meshes = GlassMeshes(c);
+        string key = "PuzzleMirror";
+        foreach (MeshFilter mf in meshes) key += "|" + mf.sharedMesh.GetInstanceID() + ":" + mf.transform.lossyScale.ToString("F3");
+        ShowCovers(c, key, meshes, made => MirrorCovers(meshes));
+    }
+
+    // Same as the mod: only the side the mesh shows is a mirror (a Quad's faces away from Z, a Plane's faces Y)
+    internal static List<Cover> MirrorCovers(List<MeshFilter> meshes) {
+        var covers = new List<Cover>();
+        foreach (MeshFilter mf in meshes) {
+            var cover = new Cover(mf);
+            cover.draws.Add(FaceDraw(mf, thin => thin == 2 ? -1f : 1f, 0f, TintMaterial(new Color(0.8f, 0.78f, 0.72f, 1f))));
+            covers.Add(cover);
+        }
+        return covers;
+    }
+
+    private static void ShowCovers(MonoBehaviour c, string key, List<MeshFilter> meshes, Func<List<UnityEngine.Object>, List<Cover>> covers) {
         if (previews.TryGetValue(c, out Preview existing)) {
             if (existing.key == key && existing.root != null) return;
             Remove(c);
@@ -662,7 +709,7 @@ public static class GamePreviews {
         else if (c.gameObject.scene.IsValid()) SceneManager.MoveGameObjectToScene(root, c.gameObject.scene);
         var preview = new Preview { root = root, key = key, worldScale = Vector3.one,
             followers = new List<(Transform, Transform)>(), hidden = new List<Renderer>(), made = new List<UnityEngine.Object>() };
-        foreach (Cover cover in GlassCovers(c, meshes, preview.made)) {
+        foreach (Cover cover in covers(preview.made)) {
             var copy = new GameObject(Prefix + " " + cover.target.name) { hideFlags = HideFlags.HideAndDontSave, layer = cover.target.gameObject.layer };
             copy.transform.SetParent(root.transform, false);
             foreach (CoverDraw draw in cover.draws) {
@@ -707,17 +754,21 @@ public static class GamePreviews {
 
     // Same as the mod: the game's black mirror plane against one face of the pane (single-sided: seen from the face it looks out of)
     private static CoverDraw OneWayDraw(MeshFilter mf) {
+        return FaceDraw(mf, thin => 1f, 0.002f, TintMaterial(new Color(0.03f, 0.03f, 0.035f, 1f)));
+    }
+
+    // A rectangle over one big face of a flat mesh; 'side' says which, from the axis it is thin along
+    private static CoverDraw FaceDraw(MeshFilter mf, Func<int, float> side, float gap, Material m) {
         Bounds b = mf.sharedMesh.bounds;
         Vector3 world = Vector3.Scale(b.size, mf.transform.lossyScale);
         world = new Vector3(Mathf.Abs(world.x), Mathf.Abs(world.y), Mathf.Abs(world.z));
         int thin = world.x <= world.y && world.x <= world.z ? 0 : (world.y <= world.z ? 1 : 2);
         int a = (thin + 1) % 3, c = (thin + 2) % 3;
-        Vector3 normal = Vector3.zero; normal[thin] = 1f;
+        Vector3 normal = Vector3.zero; normal[thin] = side(thin);
         Vector3 up = Vector3.zero; up[a] = 1f;
         float scale = Mathf.Max(0.0001f, Mathf.Abs(mf.transform.lossyScale[thin]));
-        Material m = TintMaterial(new Color(0.03f, 0.03f, 0.035f, 1f));
         return new CoverDraw(BuiltinQuad(), new[] { m }) {
-            localPosition = b.center + normal * (b.extents[thin] + 0.002f / scale),
+            localPosition = b.center + normal * (b.extents[thin] + gap / scale),
             localRotation = Quaternion.LookRotation(-normal, up),
             localScale = new Vector3(b.size[c], b.size[a], 1f),
         };
@@ -1056,6 +1107,7 @@ public static class GamePreviews {
             case Kind.Screen: return screen;
             case Kind.RedTint: return redTint;
             case Kind.Rock: return RockMaterial() ?? plain;
+            case Kind.BrushPaint: return CorpseMaterial(new Color32(0x4B, 0x72, 0xAF, 255));
             case Kind.CorpseEye: return CorpseMaterial(Color.white);
             case Kind.CorpseHead: return CorpseMaterial(CorpseOwn[0]);
             case Kind.CorpseTorso: return CorpseMaterial(CorpseOwn[1]);

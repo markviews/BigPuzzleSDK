@@ -35,6 +35,16 @@ namespace BigPuzzleSDK {
         // ---- Button ----
         internal static class Button {
             public const string TemplatePath = "LandmarksNonChallenge/SpawnCourtyardandHubPlatform/Positioner/TeachingArea/Positioner/ObjectsTeaching/Switch/PushButton/BasicPushButton";
+            public static readonly string[] LeverPaths = {
+                "TrainSystem/TrainNew/TrainCarNew C(10)/CarriageBody/CarriageContentsFront/CustomPushButton - brakes",   // the only one with its sound
+                "TrainSystem/TrainNew/TrainCarNew/CarriageBody/CarriageContentsFront/CustomPushButton - brakes",
+                "TrainSystem/TrainNew/TrainCarNew B(5)/CarriageBody/CarriageContentsFront/CustomPushButton - brakes" };
+            public const string LeverUp = "Carriage_front_dashboard_brakelever_forward";    // shown while let go
+            public const string LeverPulled = "Carriage_front_dashboard_brakelever_back";   // shown while held
+            // Beside the lever in the same carriage: the dashboard its stand is part of, and the stand's own colliders
+            public const string LeverDashboard = "TrainCarriages_revision/Carriage_Front/Carriage_front_dashboard";
+            public const string LeverColliders = "Colliders", LeverColliderPrefix = "Collider_Brake";
+            public const float LeverHeight = 0.53f;   // of the lever's pivot above the bottom of the stand
         }
 
         // ---- Confetti ----
@@ -527,6 +537,12 @@ namespace BigPuzzleSDK {
                     "LandmarksPlayerCount4/Contents/TrapRoom/positioner/PegTileCase",
                     "LandmarksPlayerCount3/Contents/TrapRoom 3Player/positioner/PegTileCase",
                     "LandmarksPlayerCount2/Contents/TrapRoom 2Player/positioner/PegTileCase" },
+                ["PuzzleMirror"] = new[] {
+                    "LandmarksNonChallenge/SecretZone/Positioner/Salon/FixedMirrorSalon",
+                    "LandmarksNonChallenge/Salon/Positioner/SalonBuilding/FixedMirrorSalon",
+                    "LandmarksNonChallenge/Salon_Secret/Positioner/SalonBuilding/FixedMirrorSalon" },
+                ["PuzzleRadioDock"] = new[] { "LandmarksNonChallenge/SpeakerStage/Positioner" },
+                ["PuzzleCueCardPrinter"] = new[] { "LandmarksPlayerCount2/Contents/SecondGoodbye PlayerCount2/Positioner/GoodbyePrinter", "LandmarksPlayerCount3/Contents/SecondGoodbye PlayerCount3/Positioner/GoodbyePrinter", "LandmarksPlayerCount4/Contents/SecondGoodbye/Positioner/GoodbyePrinter" },
                 ["PuzzleButtonNHold"] = new[] {
                     "LandmarksPlayerCount4/Contents/BlackTower/Positioner/NHoldFullSet/NHoldSet4/Pivot/ButtonNHoldFour",
                     // 3 and 2 players: the same button inside NHoldFullSet (the full set holds every size's group)

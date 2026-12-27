@@ -71,6 +71,7 @@
     <Compile Include="..\Unity\BigPuzzleSDK\Internal\GameMaterialLooks.cs" Link="Shared\GameMaterialLooks.cs" />
     <Compile Include="..\Unity\BigPuzzleSDK\Internal\GlassFrames.cs" Link="Shared\GlassFrames.cs" />
     <Compile Include="..\Unity\BigPuzzleSDK\Internal\SdkVersion.cs" Link="Shared\SdkVersion.cs" />
+    <Compile Include="..\Unity\BigPuzzleSDK\Internal\Editor\GameAssetReader.cs" Link="Shared\GameAssetReader.cs" />
   </ItemGroup>
 
   <!-- Copy the built mod to the appropriate BepInEx plugins folder using `dotnet build <SLN_FILE> -c Deploy` -->

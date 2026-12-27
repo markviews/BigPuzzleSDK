@@ -1,7 +1,8 @@
 // BigPuzzleSDK: reads meshes and textures straight out of Big Walk's data.unity3d, on the
 // creator's own computer, for the editor previews. Nothing it reads is ever exported.
 //
-// Plain C# (no UnityEngine), so the same file is used by the Unity editor and by tests.
+// Plain C# (no UnityEngine), so the same file is used by the Unity editor and by the mod (Mod/BigPuzzleSDK.csproj links it;
+// it reads the brake lever's stand from the player's own game).
 // Handles: UnityFS bundles (uncompressed or LZ4/LZ4HC blocks), serialized files format 14-23+,
 // Mesh and Texture2D objects (read with the Unity 6000.3 layouts embedded below, checked
 // byte-for-byte so a future Unity update is reported instead of producing garbage).
@@ -624,6 +625,19 @@ internal static class MeshReader {
 // ---------------------------------------------------------------------------------------------
 // Cuts one object back out of a scene's combined (static-batched) mesh
 // ---------------------------------------------------------------------------------------------
+// A mesh the game merged into a scene's combined mesh, cut back out by the ripper
+internal sealed class Slice {
+    public readonly string name;          // the name the previews ask for
+    public readonly string source;        // the combined mesh
+    public readonly int sourceVertices;   // to pick the right one if several share the name
+    public readonly int firstSubMesh, subMeshCount;
+    public readonly float[] toLocal;      // 3 rows of 4: world space -> the object's own space
+    public Slice(string name, string source, int sourceVertices, int firstSubMesh, int subMeshCount, float[] toLocal) {
+        this.name = name; this.source = source; this.sourceVertices = sourceVertices;
+        this.firstSubMesh = firstSubMesh; this.subMeshCount = subMeshCount; this.toLocal = toLocal;
+    }
+}
+
 internal static class MeshSlicer {
     public static RippedMesh Cut(RippedMesh combined, Slice slice) {
         if (slice.firstSubMesh + slice.subMeshCount > combined.subMeshes.Count)
@@ -669,6 +683,66 @@ internal static class MeshSlicer {
         for (int i = 0; i < result.positions.Length; i++) extent = Math.Max(extent, Math.Abs(result.positions[i]));
         if (extent > 20f) throw new GameAssetException($"'{slice.name}' cut from '{combined.name}' is {extent:0}m from its origin; the game has probably changed.");
         return result;
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// The stand of the train's brake lever. In the game it is part of the dashboard's mesh, as loose pieces well behind the
+// control panel, so keeping only what is behind this line leaves exactly the stand. It stays in the dashboard's own space.
+// ---------------------------------------------------------------------------------------------
+internal static class BrakeLeverStand {
+    internal const string Name = "BrakeLeverStand", Source = "Carriage_front_dashboard";
+    internal const int SourceVertices = 2215;
+    private const float Behind = 1.5f;   // Y: the panel ends at 0.93, the stand starts at 1.79
+
+    internal static RippedMesh Cut(RippedMesh dashboard) {
+        float[] p = dashboard.positions;
+        var map = new Dictionary<int, int>();
+        var kept = new List<int>();
+        var result = new RippedMesh { name = Name, sourceFile = dashboard.sourceFile, pathId = dashboard.pathId };
+        foreach (RippedSubMesh sub in dashboard.subMeshes) {
+            var indices = new List<int>();
+            for (int i = 0; i + 2 < sub.indices.Length; i += 3) {
+                if (p[sub.indices[i] * 3 + 1] < Behind || p[sub.indices[i + 1] * 3 + 1] < Behind || p[sub.indices[i + 2] * 3 + 1] < Behind) continue;
+                for (int k = 0; k < 3; k++) {
+                    int old = sub.indices[i + k];
+                    if (!map.TryGetValue(old, out int now)) { now = kept.Count; map[old] = now; kept.Add(old); }
+                    indices.Add(now);
+                }
+            }
+            result.subMeshes.Add(new RippedSubMesh { indices = indices.ToArray(), topology = sub.topology });
+        }
+        if (kept.Count == 0) throw new GameAssetException("The brake lever's stand is no longer in '" + dashboard.name + "'.");
+        result.vertexCount = kept.Count;
+        result.positions = Pick(p, kept, 3);
+        result.normals = Pick(dashboard.normals, kept, 3);
+        result.colors = Pick(dashboard.colors, kept, 4);
+        result.uv0 = Pick(dashboard.uv0, kept, 2);
+        return result;
+    }
+
+    private static float[] Pick(float[] all, List<int> kept, int size) {
+        if (all == null) return null;
+        var picked = new float[kept.Count * size];
+        for (int i = 0; i < kept.Count; i++) Array.Copy(all, kept[i] * size, picked, i * size, size);
+        return picked;
+    }
+
+    // Reads it from the game's data.unity3d, without listing the whole game first
+    internal static RippedMesh Read(string dataUnity3dPath) {
+        using (var bundle = new UnityBundle(dataUnity3dPath)) {
+            var nodes = bundle.nodes.FindAll(n => n.path.EndsWith(".assets", StringComparison.OrdinalIgnoreCase));
+            nodes.Sort((a, b) => a.path.EndsWith("sharedassets2.assets").CompareTo(b.path.EndsWith("sharedassets2.assets")) * -1);   // where it is now
+            foreach (UnityBundle.Node node in nodes) {
+                var file = new SerializedFile(bundle, node);
+                foreach (SerializedFile.ObjectInfo o in file.objects) {
+                    if (o.classId != 43 || file.PeekName(o) != Source) continue;
+                    RippedMesh mesh = MeshReader.Read(new AssetEntry { name = Source, classId = 43, file = file, pathId = o.pathId, byteStart = o.byteStart, byteSize = o.byteSize });
+                    if (mesh.vertexCount == SourceVertices) return Cut(mesh);
+                }
+            }
+        }
+        throw new GameAssetException("The game no longer has the mesh '" + Source + "' as the SDK knows it.");
     }
 }
 

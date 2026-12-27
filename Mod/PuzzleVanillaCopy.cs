@@ -194,6 +194,8 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleKeyGoal keyGoal) keyGoal.SetupKeyGoal(copy);
         if (this is PuzzleGourdParcelGoal parcelGoalCopy) parcelGoalCopy.RemoveBatchedScenery(copy);
         if (this is PuzzleSilentZone silentZone) silentZone.SetupZone(copy);
+        if (this is PuzzleRadioDock radioDock) radioDock.SetupDock(copy);
+        if (this is PuzzleCueCardPrinter printer) printer.SetupPrinter(copy);
         if (this is PuzzleRadioStation radio) { radio.RemoveFurniture(copy); radio.ApplyColor(copy); radio.RegisterDisplay(copy); }
 
         // Grabbable props: kept asleep, with a fixed network id, and cut off from the original's holder
@@ -395,26 +397,58 @@ public class PuzzleVanillaCopy : MonoBehaviour {
                 ResetIdentity(p.go);
                 NetItems.Prepare(p.go, p.id);
                 if (!NetworkServer.active) continue;
-                if (!NetItems.Spawn(p.go)) continue;
-                p.spawned = true;
-                Detach(p.go);
-                Prop prop = p.go.GetComponent<Prop>();
-                if (prop != null) {
-                    try { prop.ServerSetUnpinned(); } catch (Exception) { }
-                    if (p.home != null) {
-                        try { prop.ServerSetPinned(p.home); }   // back in its holder inside the copy
-                        catch (Exception ex) { Plugin.log.LogWarning($"[{Kind}] '{name}' could not put '{p.go.name}' back in its holder: {ex.GetType().Name}: {ex.Message}"); }
-                    } else {
-                        try { prop.SetLoose(); } catch (Exception) { }
-                    }
-                }
-                p.go.transform.position = position;
-                p.go.transform.rotation = rotation;
-                ShowRenderers(p.go); RefreshRepaint();
+                if (!inPrinter) SpawnProp(p, p.home);
             } catch (Exception ex) {
                 Exception inner = ex.InnerException ?? ex;
                 Plugin.log.LogWarning($"[{Kind}] '{name}' could not spawn '{p.go.name}': {inner.GetType().Name}: {inner.Message}");
             }
+        }
+    }
+
+    // Host: the prop appears for everyone, in a holder or loose where it is
+    [Il2CppInterop.Runtime.Attributes.HideFromIl2Cpp]
+    private bool SpawnProp(HeldProp p, PropHome home) {
+        Vector3 position = p.go.transform.position;
+        Quaternion rotation = p.go.transform.rotation;
+        if (!NetItems.Spawn(p.go)) return false;
+        p.spawned = true;
+        Detach(p.go);
+        Prop prop = p.go.GetComponent<Prop>();
+        if (prop != null) {
+            try { prop.ServerSetUnpinned(); } catch (Exception) { }
+            if (home != null) {
+                try { prop.ServerSetPinned(home); }   // e.g. back in its holder inside the copy
+                catch (Exception ex) { Plugin.log.LogWarning($"[{Kind}] '{name}' could not put '{p.go.name}' back in its holder: {ex.GetType().Name}: {ex.Message}"); }
+            } else {
+                try { prop.SetLoose(); } catch (Exception) { }
+            }
+        }
+        p.go.transform.position = position;
+        p.go.transform.rotation = rotation;
+        ShowRenderers(p.go); RefreshRepaint();
+        return true;
+    }
+
+    // ---- Cards of a Cue Card Printer: not spawned until they are printed ----
+    internal bool inPrinter;
+    internal bool Printed { get { return props.Count > 0 && props[0].spawned; } }
+
+    // Host: into the printer's slot
+    protected bool PutPropIn(PropHome slot) {
+        if (props.Count == 0 || props[0].go == null) return false;
+        HeldProp p = props[0];
+        try {
+            if (!p.spawned) {
+                p.go.transform.SetPositionAndRotation(slot.transform.position, slot.transform.rotation);
+                return SpawnProp(p, slot);
+            }
+            Prop prop = p.go.GetComponent<Prop>();
+            try { prop.ServerSetUnpinned(); } catch (Exception) { }
+            prop.ServerSetPinned(slot);
+            return true;
+        } catch (Exception ex) {
+            Plugin.log.LogWarning($"[{Kind}] '{name}' could not be printed: {ex.GetType().Name}: {ex.Message}");
+            return false;
         }
     }
 
@@ -454,6 +488,8 @@ public class PuzzleVanillaCopy : MonoBehaviour {
         if (this is PuzzleKeyDispenser keyDispenserWatch) keyDispenserWatch.Watch();
         if (this is PuzzleKeyGoal keyGoalWatch) keyGoalWatch.Watch();
         if (this is PuzzleGourdParcelGoal parcelGoalWatch) parcelGoalWatch.Watch();
+        if (this is PuzzleRadioDock radioDockWatch) radioDockWatch.Watch();
+        if (this is PuzzleCueCardPrinter printerWatch) printerWatch.Watch();
         FlareSweep.Tick();
 
         // Other players: a prop woke because the host's spawn message arrived
@@ -533,6 +569,9 @@ public class PuzzleVanillaCopy : MonoBehaviour {
 // ---- The components (each only names its template, in TemplatePaths above) ----
 // Which game item a Vanilla Item is. The order must match the Unity-side enum.
 public enum PuzzleVanillaItemType { Blindfold, FoldingChair, Torch, FmRadio, WalkieTalkie, Binoculars, XrayGoggles, Clock, Laser, Megaphone, Kettle, CannonBall, PermoSign, SpareSign, GourdHolder, Belt, Backpack, Gps, FoldingMap, Compass, FlareGun, CowbellBig, CowbellMedium, CowbellSmall, Paintbrush, Football, Buoy, BuoyRed, Laptop, NightVisionGoggles, Barrel, Corpse, CueCard, GourdParcel }
+// The game's own brush colours: each one's number is its id in the game's list. The order matches the Unity-side enum.
+public enum BrushColor { Blue, Rust, Yellow, LightBlue, DarkBlue, Red, Amber, DarkGreen, Plum, Black, Orange, Pink, Lime, Grey, Magenta, Green, Brown, Maroon, White, Turquoise, Tan, ShinyGold, ShinySilver, ShinyBronze, Custom }
+
 // Any of the game's items, copied as it is; the creator picks which. Held items can be saved like
 // Grabbable Items (see PuzzleSave); the Spare Sign also has a default text and saves what players write.
 public partial class PuzzleVanillaItem : PuzzleVanillaCopy, ISavedHeld {
@@ -542,6 +581,8 @@ public partial class PuzzleVanillaItem : PuzzleVanillaCopy, ISavedHeld {
     private string defaultText = "";      // Spare Sign: the text until a player writes something
     private Color itemColor = Color.white;   // Kettle, Walkie Talkie, Backpack, Belt, Flare Gun, Folding Chair: white keeps the game's own colour
     private Color flareColor = Color.white;  // Flare Gun: the flare's colour (white = the game's own)
+    private BrushColor brushColor = BrushColor.Blue;   // Paintbrush: the paint it starts with
+    private Color customBrushColor = Color.white;
     private Color corpseHeadColor = Color.white;    // Corpse: white keeps the game's own colour
     private Color corpseTorsoColor = Color.white;
     private Color corpseLegsColor = Color.white;
@@ -588,7 +629,7 @@ public partial class PuzzleVanillaItem : PuzzleVanillaCopy, ISavedHeld {
     }
 
     public void SendTo(Vector3 position) {
-        if (!Find()) return;
+        if (inPrinter || !Find()) return;   // a printer's cards all start in the printer again
         try {
             fromSave = true;
             spawnCenter = position;
@@ -600,6 +641,11 @@ public partial class PuzzleVanillaItem : PuzzleVanillaCopy, ISavedHeld {
         } catch (Exception ex) {
             Plugin.log.LogWarning($"[PuzzleVanillaItem] '{name}': could not move it to the spawn area: {ex.GetType().Name}: {ex.Message}");
         }
+    }
+
+    // Cue Card Printer, host. False while a player carries it.
+    internal bool PutIn(PropHome slot) {
+        return Find() && !(Printed && IsCarried()) && PutPropIn(slot);
     }
 
     // Host: taken out of the spawn area and put down elsewhere: from then on it only counts when held
@@ -845,12 +891,21 @@ public partial class PuzzleVanillaItem : PuzzleVanillaCopy, ISavedHeld {
     private string pendingText;           // host: a saved text to put on the sign once it exists
     private float pendingUntil, pendingNext;
 
+    // The brush colours itself from this id when it wakes
+    private void SetupBrush(GameObject copy) {
+        SalonBrush brush = copy.GetComponentInChildren<SalonBrush>(true);
+        if (brush == null || brush.lookSet == null) { Plugin.log.LogWarning($"[PuzzleVanillaItem] '{name}': the game's brush isn't as expected, so Color does nothing."); return; }
+        int id = brushColor == BrushColor.Custom ? PuzzlePaintSwatch.PaletteId(brush.lookSet, customBrushColor, false) : (int)brushColor;
+        if (id >= 0) brush.currentColorId = id;
+    }
+
     // Called while the copy is still asleep: the sign starts with the default text, not the "hi"
     // the vanilla one had when it was copied
     internal void SetupItem(GameObject copy) {
         if (itemType == PuzzleVanillaItemType.Torch) { ResetTorch(copy); return; }
         if (itemType == PuzzleVanillaItemType.PermoSign) { SetupPermoSign(copy); return; }
         if (itemType == PuzzleVanillaItemType.CueCard) { SetupCueCard(copy); return; }
+        if (itemType == PuzzleVanillaItemType.Paintbrush) { SetupBrush(copy); return; }
         if (itemType == PuzzleVanillaItemType.GourdParcel) { SetupParcel(copy); return; }
         if (itemType == PuzzleVanillaItemType.Kettle || itemType == PuzzleVanillaItemType.WalkieTalkie
             || itemType == PuzzleVanillaItemType.Backpack || itemType == PuzzleVanillaItemType.Belt || itemType == PuzzleVanillaItemType.FlareGun || itemType == PuzzleVanillaItemType.FoldingChair) {

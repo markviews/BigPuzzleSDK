@@ -316,6 +316,10 @@ public static class BigWalkGameModels {
     // ---- Unity meshes (in memory only) ----
     private static void Use(List<RippedMesh> list, List<RippedTexture> texList) {
         Clear(notify: false);
+        foreach (RippedMesh m in list.ToArray()) {   // the brake lever's stand is cut from the dashboard it is part of
+            if (m.name != BrakeLeverStand.Source || m.vertexCount != BrakeLeverStand.SourceVertices) continue;
+            try { list.Add(BrakeLeverStand.Cut(m)); } catch (GameAssetException ex) { Debug.LogWarning("[PuzzleSDK] " + ex.Message); }
+        }
         foreach (RippedMesh m in list) {
             try {
                 Mesh built = ToUnity(m);

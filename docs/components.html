@@ -465,10 +465,10 @@
 </table></div><a class="permalink" href="#door">Link to this</a></div></details><details class="card" id="pillow"><summary><span class="badge">PI<img src="images/components/pillow.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Pillow</span><span class="sum">Where gourd appears when lost</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzlePillow</code></p>
 <figure class="shot" data-path="images/components/pillow.png"><img src="images/components/pillow.png" alt="Pillow" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/pillow.png</code></figcaption></figure>
 <p>Gourd appears at the pillow when a puzzle has been beaten but a gourd was not turned in or held when the session was restarted. Also appears there when the puzzle was skipped with a <a href="#skip-board">Skip Board</a>.</p>
-<hr /><a class="permalink" href="#pillow">Link to this</a></div></details><details class="card" id="skip-board"><summary><span class="badge">SB<img src="images/components/skip-board.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Skip Board</span><span class="sum">The game&#x27;s &quot;Skip this one?&quot; board.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSkipBoard</code></p>
+<hr /><a class="permalink" href="#pillow">Link to this</a></div></details><details class="card" id="skip-board"><summary><span class="badge">SB<img src="images/components/skip-board.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Skip Board</span><span class="sum">Hold buttons to skip puzzle</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSkipBoard</code></p>
 <figure class="shot" data-path="images/components/skip-board.png"><img src="images/components/skip-board.png" alt="Skip Board" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/skip-board.png</code></figcaption></figure>
-<p>The game's "Skip this one?" board. Two players hold its two buttons at once to skip the puzzle. A skipped puzzle counts as won: <strong>On Win</strong> fires, without confetti, and it is saved as won. The gourd appears on the <a href="#pillow">Pillow</a>, whether it was in a Gourd Vice, a Box or a Gourd Parcel. If players have already taken it, it stays where it is. Without a Pillow, the vice releases the gourd as usual.</p>
-<p>Like the game's own boards, players only see it when skip boards are switched on in the host's game.</p>
+<p>Two players hold its two buttons at once to skip the puzzle. A skipped puzzle counts as won: <strong>On Win</strong> fires, without confetti, and it is saved as won. The gourd appears on the <a href="#pillow">Pillow</a></p>
+<p>The prefab has a <a href="#hider">Hider</a> that shows the board only when accessibility mode is on.</p>
 <h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
@@ -838,8 +838,9 @@
 <td>Show in 2-, 3- and 4-player lobbies (4 includes larger).</td>
 </tr>
 <tr>
-<td>Accessibility Mode</td>
-<td>Show in lobbies with accessibility mode on (Enable Challenge Skipping, on the Accessibility page when hosting). Untick it to hide the object in those.</td>
+<td>Accessibility Mode On / Accessibility Mode Off</td>
+<td>bool</td>
+<td>Show in lobbies with accessibility mode on, and in lobbies with it off (Enable Challenge Skipping, on the Accessibility page when hosting).</td>
 </tr>
 <tr>
 <td>Exclude From Miniature</td>
@@ -1056,7 +1057,35 @@
 </tr>
 </tbody>
 </table></div>
-<hr /><a class="permalink" href="#sound-zone">Link to this</a></div></details><details class="card" id="terrain-hole"><summary><span class="badge">TH</span><span class="ttl">Terrain Hole</span><span class="sum">Cut a hole in the terrain or remove trees / rocks</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleTerrainHole</code></p>
+<hr /><a class="permalink" href="#sound-zone">Link to this</a></div></details><details class="card" id="lighting-zone"><summary><span class="badge">LZ</span><span class="ttl">Lighting Zone</span><span class="sum">Applies visual effects while inside the collider</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleLightingZone</code></p>
+<p>Applies visual effects while inside the collider</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Look</td>
+<td>enum</td>
+<td>Tunnel (dark), Silent Gauntlet (dim blue-grey), Bell Room (pitch black), Goodbye Chapel (dim, warm), Dream (orange and white) or Goodbye Void (white).</td>
+</tr>
+<tr>
+<td>Strength</td>
+<td>float</td>
+<td>0 = no change, 1 = the full look.</td>
+</tr>
+<tr>
+<td>Fade Seconds</td>
+<td>float</td>
+<td>How long it takes to fade in when a player enters, and out when they leave.</td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#lighting-zone">Link to this</a></div></details><details class="card" id="terrain-hole"><summary><span class="badge">TH</span><span class="ttl">Terrain Hole</span><span class="sum">Cut a hole in the terrain or remove trees / rocks</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleTerrainHole</code></p>
 <p>Cuts a hole in the world's terrain wherever the collider(s) touch. Can also be used to just remove trees / rocks.</p>
 <h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
@@ -1231,6 +1260,28 @@
 </table></div><a class="permalink" href="#water-patch">Link to this</a></div></details></div></section><section class="cat" id="buttons-and-switches" data-cat="buttons-and-switches" style="--c:#e0792a"><header class="cat-head"><h2>Buttons and Switches</h2><span class="count"></span></header><div class="cards"><details class="card" id="hold-button"><summary><span class="badge">HB<img src="images/components/hold-button.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Hold Button</span><span class="sum">Hold to use</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleButton</code></p>
 <figure class="shot" data-path="images/components/hold-button.png"><img src="images/components/hold-button.png" alt="Hold Button" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/hold-button.png</code></figcaption></figure>
 <p>Fires On Pressed when pushed in and On Released when let go.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Style</td>
+<td>enum</td>
+<td>Button, Brake Lever</td>
+</tr>
+<tr>
+<td>Color</td>
+<td>Color</td>
+<td>Brake Lever only: the colour of its stand. The game's trains use yellow <code>#FFD23A</code>, red <code>#BA3103</code> and green <code>#497737</code>.</td>
+</tr>
+</tbody>
+</table></div>
 <h4 class="tbl-h">Inspector Events</h4>
 <div class="table-wrap"><table>
 <thead>
@@ -1247,6 +1298,23 @@
 <tr>
 <td>On Released</td>
 <td>Button is released</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IsHeld</code></td>
+<td>bool</td>
+<td>A player is holding it.</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#hold-button">Link to this</a></div></details><details class="card" id="n-hold-button"><summary><span class="badge">NH<img src="images/components/n-hold-button.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">N-Hold Button</span><span class="sum">Hold all in group to use</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleButtonNHold</code></p>
@@ -3048,7 +3116,123 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 </tr>
 </tbody>
 </table></div>
-<a class="permalink" href="#listening-chair">Link to this</a></div></details><details class="card" id="radio-station"><summary><span class="badge">RS<img src="images/components/radio-station.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Radio Station</span><span class="sum">The game&#x27;s stationary radio: a stand with a microphone button that does not move.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleRadioStation</code></p>
+<a class="permalink" href="#listening-chair">Link to this</a></div></details><details class="card" id="cue-card-printer"><summary><span class="badge">CP<img src="images/components/cue-card-printer.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Cue Card Printer</span><span class="sum">Slides out cue cards with your text, one at a time.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleCueCardPrinter</code></p>
+<figure class="shot" data-path="images/components/cue-card-printer.png"><img src="images/components/cue-card-printer.png" alt="Cue Card Printer" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/cue-card-printer.png</code></figcaption></figure>
+<p>Prints CueCards (a <a href="#vanilla-item">Vanilla Item</a>) one at a time.</p>
+<p>The first card is waiting in the printer when the puzzle loads. If a card is still in the slot, the next one waits until it is taken. After a reload all cards start in the printer again, even with Saves On Reload ticked.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cards</td>
+<td>List of PuzzleVanillaItem</td>
+<td>The cards it prints, in this order.</td>
+</tr>
+<tr>
+<td>Auto Print Seconds</td>
+<td>float</td>
+<td>How long after a card is taken the next one is printed. 0 = only <code>Print()</code> prints the next one.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Inspector Events</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On Take (int)</td>
+<td>A player took a card.</td>
+</tr>
+<tr>
+<td>On Take Last</td>
+<td>The last card was taken.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>HasCard</code></td>
+<td>bool</td>
+<td>A card is in the slot.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Functions</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Host only</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Print()</code></td>
+<td>Yes</td>
+<td>Prints the next card that hasn't been printed.</td>
+</tr>
+<tr>
+<td><code>PrintCard(int number)</code></td>
+<td>Yes</td>
+<td>Prints a certain card: 1 is the first in the list. A card that was printed before comes back to the printer, unless a player carries it.</td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#cue-card-printer">Link to this</a></div></details><details class="card" id="mirror"><summary><span class="badge">MI<img src="images/components/mirror.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Mirror</span><span class="sum">A mirror you can stretch to any size, on the Salon's wooden board.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleMirror</code></p>
+<figure class="shot" data-path="images/components/mirror.png"><img src="images/components/mirror.png" alt="Mirror" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/mirror.png</code></figcaption></figure>
+<p>One side of this object's flat mesh becomes a mirror. The prefab is the wall mirror from the game's Salon: the mirror itself, with the wooden <strong>Board</strong> as a separate object under it.</p>
+<p>For a bigger mirror, delete the Board and scale the mirror: Scale X is its width and Scale Y its height, in metres. Players can't walk through it, because of its Box Collider.</p>
+<p>The reflection moves with whoever is looking, like a real mirror. The back shows nothing, so put a wall or the Board behind it.</p>
+<p>Particles and effects have no box of their own: they show with whatever makes them. Menus and on-screen text are never reflected. Every mirror in view draws what it reflects once more, so use a few rather than dozens, above all with World on.</p>
+<p>You can also use your own flat mesh. A Quad's mirror is on the side you can see it from, and so is a Plane's.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Players And Items</td>
+<td>bool</td>
+<td>Reflects players and everything they can pick up, with their effects, like the laser pointer's beam. The game's own mirrors show only this.</td>
+</tr>
+<tr>
+<td>World</td>
+<td>bool</td>
+<td>Reflects the room, the landscape and your puzzle's own objects, with their particles, like confetti. Costs the most frame rate.</td>
+</tr>
+<tr>
+<td>Skybox</td>
+<td>bool</td>
+<td>Reflects the sky. When off, the mirror is light silver wherever there is nothing else to show.</td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#mirror">Link to this</a></div></details><details class="card" id="radio-station"><summary><span class="badge">RS<img src="images/components/radio-station.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Radio Station</span><span class="sum">The game&#x27;s stationary radio: a stand with a microphone button that does not move.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleRadioStation</code></p>
 <figure class="shot" data-path="images/components/radio-station.png"><img src="images/components/radio-station.png" alt="Radio Station" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/radio-station.png</code></figcaption></figure>
 <p>The game's stationary radio: a stand with a microphone button that does not move. A player holding the button talks on the game's radio channel, heard through walkie-talkies in range. To send voice to your own speakers instead, use an <a href="#intercom-mic">Intercom Mic</a>.</p>
 <h4 class="tbl-h">Inspector Settings</h4>
@@ -3067,7 +3251,650 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <td>The colour of the radio's wooden case and microphone.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#radio-station">Link to this</a></div></details></div></section><section class="cat" id="goals-and-challenges" data-cat="goals-and-challenges" style="--c:#7a5af8"><header class="cat-head"><h2>Goals and Challenges</h2><span class="count"></span></header><div class="cards"><details class="card" id="gourd-parcel-goal"><summary><span class="badge">GP<img src="images/components/gourd-parcel-goal.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Gourd Parcel Goal</span><span class="sum">The cradle for a Gourd Parcel (a Vanilla Item type: the game&#x27;s gourd trapped in a box).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleGourdParcelGoal</code></p>
+</table></div><a class="permalink" href="#radio-station">Link to this</a></div></details><details class="card" id="radio-dock"><summary><span class="badge">RD<img src="images/components/radio-dock.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Radio Dock</span><span class="sum">Plug in an FM Radio and it plays on your speakers.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleRadioDock</code></p>
+<figure class="shot" data-path="images/components/radio-dock.png"><img src="images/components/radio-dock.png" alt="Radio Dock" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/radio-dock.png</code></figcaption></figure>
+<p>Connect a FM Radio (a <a href="#vanilla-item">Vanilla Item</a>) to speakers.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speakers</td>
+<td>List of Transform</td>
+<td>Where the sound comes from. Any object works.</td>
+</tr>
+<tr>
+<td>Sound</td>
+<td>enum</td>
+<td>Stage, Room</td>
+</tr>
+<tr>
+<td>Show Cable</td>
+<td>bool</td>
+<td>The cable with the plug.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Inspector Events</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Fires when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>On Docked</td>
+<td>A radio was put on it.</td>
+</tr>
+<tr>
+<td>On Undocked</td>
+<td>The radio was taken off it.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IsDocked</code></td>
+<td>bool</td>
+<td>A radio is on it.</td>
+</tr>
+<tr>
+<td><code>Station</code></td>
+<td>int</td>
+<td>The station it plays, 1 to 7. 0 while no radio is docked or it is off.</td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#radio-dock">Link to this</a></div></details><details class="card" id="sound-effect"><summary><span class="badge">SE<img src="images/components/sound-effect.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Sound Effect</span><span class="sum">Plays one of the game's own sounds for everyone.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSoundEffect</code></p>
+<figure class="shot" data-path="images/components/sound-effect.png"><img src="images/components/sound-effect.png" alt="Sound Effect" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/sound-effect.png</code></figcaption></figure>
+<p>Plays one of the game's sounds at this object when an event or script calls <code>Play()</code>.</p>
+<p>The train horn, and any other looping sound, keeps going until <code>Stop()</code>.</p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sound</td>
+<td>string</td>
+<td>The sound to play.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Sound</code></td>
+<td>string</td>
+<td>The Game Name of the picked sound.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Functions</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Host only</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Play()</code></td>
+<td>Yes</td>
+<td>Plays the sound.</td>
+</tr>
+<tr>
+<td><code>Stop()</code></td>
+<td>Yes</td>
+<td>Stops the sound.</td>
+</tr>
+<tr>
+<td><code>SetSound(string name)</code></td>
+<td>Yes</td>
+<td>Picks another sound by its Game Name. Call <code>Play()</code> after it.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Sounds</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Sound</th>
+<th>Game Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td colspan="2"><strong>Puzzle</strong></td>
+</tr>
+<tr>
+<td>Progress Bar Complete</td>
+<td><code>sfx_progressBar_complete_cue</code></td>
+</tr>
+<tr>
+<td>Progress Bar Fail</td>
+<td><code>sfx_progress_bar_fail_cue</code></td>
+</tr>
+<tr>
+<td>Progress Bar Reset</td>
+<td><code>sfx_progress_bar_reset_cue</code></td>
+</tr>
+<tr>
+<td>Correct (circle)</td>
+<td><code>sfx_validatorDisplay_circle_cue</code></td>
+</tr>
+<tr>
+<td>Incorrect</td>
+<td><code>sfx_validatorDisplay_incorrect_cue</code></td>
+</tr>
+<tr>
+<td>Validator Tick</td>
+<td><code>sfx_validatorDisplay_thinking_01_cue</code></td>
+</tr>
+<tr>
+<td>Count Validator Guess</td>
+<td><code>sfx_validatorCounting_guess_random</code></td>
+</tr>
+<tr>
+<td>Puzzle Won</td>
+<td><code>sfx_challengeWin_gourdVice_A_cue</code></td>
+</tr>
+<tr>
+<td>Puzzle Won (short of the gourd)</td>
+<td><code>sfx_challengeWin_gourdVice_B_cue</code></td>
+</tr>
+<tr>
+<td>Puzzle Skipped</td>
+<td><code>sfx_skipAid_skip_success_cue</code></td>
+</tr>
+<tr>
+<td>Gourd Appears on Pillow</td>
+<td><code>sfx_skipAid_gourd_valet_appear_cue</code></td>
+</tr>
+<tr>
+<td>Confetti</td>
+<td><code>sfx_challengeWin_confetti_random</code></td>
+</tr>
+<tr>
+<td>Timer Start</td>
+<td><code>sfx_cabinFever_timer_start_cue</code></td>
+</tr>
+<tr>
+<td>Timer Stop</td>
+<td><code>sfx_cabinFever_timer_stop_cue</code></td>
+</tr>
+<tr>
+<td>Split-Flap Flip</td>
+<td><code>sfx_split_flap_flip_random</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Buttons and Switches</strong></td>
+</tr>
+<tr>
+<td>Poke Button On</td>
+<td><code>sfx_button_poke_activate_random</code></td>
+</tr>
+<tr>
+<td>Poke Button Off</td>
+<td><code>sfx_button_poke_deactivate_random</code></td>
+</tr>
+<tr>
+<td>Hold Button Press</td>
+<td><code>sfx_button_push_activate_random</code></td>
+</tr>
+<tr>
+<td>Hold Button Release</td>
+<td><code>sfx_button_push_release_random</code></td>
+</tr>
+<tr>
+<td>Light Switch Up</td>
+<td><code>sfx_switch_lightSwitch_up_random</code></td>
+</tr>
+<tr>
+<td>Light Switch Down</td>
+<td><code>sfx_switch_lightSwitch_down_random</code></td>
+</tr>
+<tr>
+<td>Knob On</td>
+<td><code>sfx_switch_rotataryKnob_toggle_up_random</code></td>
+</tr>
+<tr>
+<td>Knob Off</td>
+<td><code>sfx_switch_rotataryKnob_toggle_down_random</code></td>
+</tr>
+<tr>
+<td>Lever Pull</td>
+<td><code>sfx_train_lever_pull_random</code></td>
+</tr>
+<tr>
+<td>Lever Release</td>
+<td><code>sfx_train_lever_release_random</code></td>
+</tr>
+<tr>
+<td>Motion Sensor On</td>
+<td><code>sfx_motionSensor_on_cue</code></td>
+</tr>
+<tr>
+<td>Motion Sensor Off</td>
+<td><code>sfx_motionSensor_off_cue</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Train</strong></td>
+</tr>
+<tr>
+<td>Horn (until Stop)</td>
+<td><code>sfx_train0_horn</code></td>
+</tr>
+<tr>
+<td>Horn Start</td>
+<td><code>sfx_train0_horn_start_random</code></td>
+</tr>
+<tr>
+<td>Horn End</td>
+<td><code>sfx_train0_horn_stop_random</code></td>
+</tr>
+<tr>
+<td>Bell</td>
+<td><code>sfx_train0_bell_random</code></td>
+</tr>
+<tr>
+<td>Train Starts</td>
+<td><code>sfx_train_start_random</code></td>
+</tr>
+<tr>
+<td>Train Stops</td>
+<td><code>sfx_train_stop_random</code></td>
+</tr>
+<tr>
+<td>Tunnel Whoosh</td>
+<td><code>sfx_train_tunnel_whoosh_random</code></td>
+</tr>
+<tr>
+<td>Creak</td>
+<td><code>sfx_train_creak_scatter_01_cue</code></td>
+</tr>
+<tr>
+<td>Chairlift Start</td>
+<td><code>sfx_chairlift_start_cue</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Doors and Walls</strong></td>
+</tr>
+<tr>
+<td>Door Opens</td>
+<td><code>sfx_door_basic_open_middle_random</code></td>
+</tr>
+<tr>
+<td>Door Closes</td>
+<td><code>sfx_door_basic_close_middle_random</code></td>
+</tr>
+<tr>
+<td>Door Shuts</td>
+<td><code>sfx_door_basic_close_tail_random</code></td>
+</tr>
+<tr>
+<td>Soundproof Door Opens</td>
+<td><code>sfx_door_soundproof_open_middle_random</code></td>
+</tr>
+<tr>
+<td>Soundproof Door Closes</td>
+<td><code>sfx_door_soundproof_close_tail_random</code></td>
+</tr>
+<tr>
+<td>Turnstile Locks</td>
+<td><code>sfx_door_turnstile_lock_in_random</code></td>
+</tr>
+<tr>
+<td>Turnstile Unlocks</td>
+<td><code>sfx_door_turnstile_unlock_random</code></td>
+</tr>
+<tr>
+<td>Large Gate Starts to Open</td>
+<td><code>sfx_door_gate_large_open_head_cue</code></td>
+</tr>
+<tr>
+<td>Large Gate Stops</td>
+<td><code>sfx_door_gate_large_open_tail_cue</code></td>
+</tr>
+<tr>
+<td>Tunnel Door Starts to Open</td>
+<td><code>sfx_door_tunnel_open_head_cue</code></td>
+</tr>
+<tr>
+<td>Tunnel Door Stops</td>
+<td><code>sfx_door_tunnel_open_tail_cue</code></td>
+</tr>
+<tr>
+<td>Drawbridge</td>
+<td><code>sfx_walkway_drawbridge_activate_cue</code></td>
+</tr>
+<tr>
+<td>Trap Room Wall Drops</td>
+<td><code>sfx_trap_room_wall_drop_cue</code></td>
+</tr>
+<tr>
+<td>Trap Room Wall Opens</td>
+<td><code>sfx_trap_room_wall_open_cue</code></td>
+</tr>
+<tr>
+<td>Map Room Roof Impact</td>
+<td><code>sfx_maproom_roof_open_impact_A_L_cue</code></td>
+</tr>
+<tr>
+<td>Black Tower Outer Door Unlocks (same volume everywhere)</td>
+<td><code>sfx_finale_blackTower_unlock_outerDoor_cue</code></td>
+</tr>
+<tr>
+<td>Black Tower Inner Door Unlocks (same volume everywhere)</td>
+<td><code>sfx_finale_blackTower_unlock_innerDoor_cue</code></td>
+</tr>
+<tr>
+<td>Final Gate Unlocks</td>
+<td><code>sfx_finale_gate_unlock_door_cue</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Boxes, Gourds and Keys</strong></td>
+</tr>
+<tr>
+<td>Glass Box Opens</td>
+<td><code>sfx_gourdBox_open_random</code></td>
+</tr>
+<tr>
+<td>Glass Box Closes</td>
+<td><code>sfx_gourdBox_close_random</code></td>
+</tr>
+<tr>
+<td>Peg Tile Case Opens</td>
+<td><code>sfx_pegTileCase_open</code></td>
+</tr>
+<tr>
+<td>Plinth Starts to Open</td>
+<td><code>sfx_gourd_plinth_open_start_random</code></td>
+</tr>
+<tr>
+<td>Plinth Opened</td>
+<td><code>sfx_gourd_plinth_open_end_random</code></td>
+</tr>
+<tr>
+<td>Plinth Closed</td>
+<td><code>sfx_gourd_plinth_close_end_random</code></td>
+</tr>
+<tr>
+<td>Gourd Placed</td>
+<td><code>sfx_prop_gourd_place_layer_1</code></td>
+</tr>
+<tr>
+<td>Purple Gourd Placed</td>
+<td><code>sfx_prop_gourd_purple_place_layer_1</code></td>
+</tr>
+<tr>
+<td>Key Cut</td>
+<td><code>sfx_prop_key_cut_random</code></td>
+</tr>
+<tr>
+<td>Key Inserted</td>
+<td><code>sfx_prop_key_plinth_insert_random</code></td>
+</tr>
+<tr>
+<td>Key Released</td>
+<td><code>sfx_gourd_plinth_key_open_layer</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Lights</strong></td>
+</tr>
+<tr>
+<td>Table Lamp On</td>
+<td><code>sfx_light_tableLamp_on_cue</code></td>
+</tr>
+<tr>
+<td>Table Lamp Off</td>
+<td><code>sfx_light_tableLamp_off_cue</code></td>
+</tr>
+<tr>
+<td>Spotlight On</td>
+<td><code>sfx_light_spotlight_on_cue</code></td>
+</tr>
+<tr>
+<td>Spotlight Off</td>
+<td><code>sfx_light_spotlight_off_cue</code></td>
+</tr>
+<tr>
+<td>Conductor Light On</td>
+<td><code>sfx_conductor_light_on_cue</code></td>
+</tr>
+<tr>
+<td>Conductor Light Off</td>
+<td><code>sfx_conductor_light_off_cue</code></td>
+</tr>
+<tr>
+<td>Pulse Flasher On</td>
+<td><code>sfx_pulseFlasher_on_cue</code></td>
+</tr>
+<tr>
+<td>Pulse Flasher Off</td>
+<td><code>sfx_pulseFlasher_off_cue</code></td>
+</tr>
+<tr>
+<td>Buoy Light On</td>
+<td><code>sfx_prop_buoy_on_random</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Loud</strong></td>
+</tr>
+<tr>
+<td>Firework</td>
+<td><code>sfx_fireworks_explode_random</code></td>
+</tr>
+<tr>
+<td>Firework Launch</td>
+<td><code>sfx_fireworks_station_shoot_A_cue</code></td>
+</tr>
+<tr>
+<td>Flare Shot</td>
+<td><code>sfx_flare_pedestal_shoot_random</code></td>
+</tr>
+<tr>
+<td>Flare Bursts</td>
+<td><code>sfx_prop_flaregun_flare_explode_random</code></td>
+</tr>
+<tr>
+<td>Flare Gun Misfires</td>
+<td><code>sfx_prop_flaregun_flare_misfire_random</code></td>
+</tr>
+<tr>
+<td>Cannon</td>
+<td><code>sfx_pomodoroCannon_fire_random</code></td>
+</tr>
+<tr>
+<td>Capsule Bomb Opens</td>
+<td><code>sfx_capsuleBomb_open_random</code></td>
+</tr>
+<tr>
+<td>Capsule Bomb Closes</td>
+<td><code>sfx_capsuleBomb_close_random</code></td>
+</tr>
+<tr>
+<td>Capsule Bomb Reset</td>
+<td><code>sfx_capsuleBomb_reset_cue</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Bells and Items</strong></td>
+</tr>
+<tr>
+<td>Large Bell</td>
+<td><code>sfx_prop_cowbell_large_clang_random</code></td>
+</tr>
+<tr>
+<td>Medium Bell</td>
+<td><code>sfx_prop_cowbell_med_clang_random</code></td>
+</tr>
+<tr>
+<td>Small Bell</td>
+<td><code>sfx_prop_cowbell_small_clang_random</code></td>
+</tr>
+<tr>
+<td>Kitchen Timer Opens</td>
+<td><code>sfx_prop_pomodoro_open_random</code></td>
+</tr>
+<tr>
+<td>Peg Placed</td>
+<td><code>sfx_prop_peg_place_random</code></td>
+</tr>
+<tr>
+<td>Peg Removed</td>
+<td><code>sfx_prop_peg_remove_random</code></td>
+</tr>
+<tr>
+<td>Sign Written</td>
+<td><code>sfx_prop_sign_text_write_random</code></td>
+</tr>
+<tr>
+<td>Map Unfolds</td>
+<td><code>sfx_prop_foldingMap_fold_open_random</code></td>
+</tr>
+<tr>
+<td>Map Folds</td>
+<td><code>sfx_prop_foldingMap_fold_close_random</code></td>
+</tr>
+<tr>
+<td>Radio On</td>
+<td><code>sfx_prop_radio_on_random</code></td>
+</tr>
+<tr>
+<td>Radio Off</td>
+<td><code>sfx_prop_radio_off_random</code></td>
+</tr>
+<tr>
+<td>Radio Changes Station</td>
+<td><code>sfx_prop_radio_static_transition_random</code></td>
+</tr>
+<tr>
+<td>Radio Plugged In</td>
+<td><code>sfx_speaker_plug_radio_in_random</code></td>
+</tr>
+<tr>
+<td>Radio Unplugged</td>
+<td><code>sfx_speaker_plug_radio_out_random</code></td>
+</tr>
+<tr>
+<td>Walkie-Talkie On</td>
+<td><code>sfx_prop_walkieTalkie_transmission_on_random</code></td>
+</tr>
+<tr>
+<td>Walkie-Talkie Off</td>
+<td><code>sfx_prop_walkieTalkie_transmission_off_random</code></td>
+</tr>
+<tr>
+<td>Intercom Press</td>
+<td><code>sfx_intercom_press_random</code></td>
+</tr>
+<tr>
+<td>Intercom Release</td>
+<td><code>sfx_intercom_release_random</code></td>
+</tr>
+<tr>
+<td>Speaker Scramble</td>
+<td><code>sfx_masterSequence_speaker_scramble_random</code></td>
+</tr>
+<tr>
+<td>Torch Click</td>
+<td><code>sfx_prop_torch_click_random</code></td>
+</tr>
+<tr>
+<td>Keyboard</td>
+<td><code>sfx_prop_laptop_keystroke_random</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Players and Nature</strong></td>
+</tr>
+<tr>
+<td>Player Dies</td>
+<td><code>fly_lobby_death_random</code></td>
+</tr>
+<tr>
+<td>Player Revives</td>
+<td><code>fly_lobby_death_revive_random</code></td>
+</tr>
+<tr>
+<td>Falls on Bum</td>
+<td><code>fly_lobby_fall_on_bum_random</code></td>
+</tr>
+<tr>
+<td>Kicked</td>
+<td><code>fly_lobby_release_kick_random</code></td>
+</tr>
+<tr>
+<td>Water Slap</td>
+<td><code>fly_lobby_swimming_water_slap_random</code></td>
+</tr>
+<tr>
+<td>Sits on Couch</td>
+<td><code>sfx_seating_couch_sit_random</code></td>
+</tr>
+<tr>
+<td>Twig Snaps</td>
+<td><code>sfx_foliage_twig_snap_random</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Finale</strong></td>
+</tr>
+<tr>
+<td>Whoosh (same volume everywhere)</td>
+<td><code>sfx_goodbye2_whoosh_cue</code></td>
+</tr>
+<tr>
+<td>Curtain Opens</td>
+<td><code>sfx_goodbye2_curtain_open_start_cue</code></td>
+</tr>
+<tr>
+<td>Message</td>
+<td><code>sfx_goodbye2_message_activate_random</code></td>
+</tr>
+<tr>
+<td>Dream Starts (same volume everywhere)</td>
+<td><code>sfx_finale_dream_start_cue</code></td>
+</tr>
+<tr>
+<td>Dream Stops (same volume everywhere)</td>
+<td><code>sfx_finale_dream_stop_cue</code></td>
+</tr>
+<tr>
+<td>Orb Switches Off</td>
+<td><code>sfx_finale_speechless_emitterOrb_turnOff_cue</code></td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#sound-effect">Link to this</a></div></details></div></section><section class="cat" id="goals-and-challenges" data-cat="goals-and-challenges" style="--c:#7a5af8"><header class="cat-head"><h2>Goals and Challenges</h2><span class="count"></span></header><div class="cards"><details class="card" id="gourd-parcel-goal"><summary><span class="badge">GP<img src="images/components/gourd-parcel-goal.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Gourd Parcel Goal</span><span class="sum">The cradle for a Gourd Parcel (a Vanilla Item type: the game&#x27;s gourd trapped in a box).</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleGourdParcelGoal</code></p>
 <figure class="shot" data-path="images/components/gourd-parcel-goal.png"><img src="images/components/gourd-parcel-goal.png" alt="Gourd Parcel Goal" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/gourd-parcel-goal.png</code></figcaption></figure>
 <p>The cradle for a Gourd Parcel (a <a href="#vanilla-item">Vanilla Item</a> type: the game's gourd trapped in a box). Put a parcel in it and the parcel opens, releasing its gourd.</p>
 <p>Opening the parcel wins the puzzle, like a Gourd Vice: hook into the puzzle's <code>On Win</code>. In a <code>Puzzle</code> with no Gourd Vice and no Box, the first Gourd Parcel also holds the puzzle's gourd, which can't be taken until the parcel is open. The gourd is saved as held, in the tower, or lost, and a gourd that was lost comes back at the pillow, like any other puzzle gourd. A puzzle needs a Gourd Vice, a Box or a Gourd Parcel; if it has more than one, the vice is used first, then the box, and the parcel is empty.</p>
@@ -3648,6 +4475,11 @@ if (s.Type == PuzzlePegType.Sound) Debug.Log("sound " + s.Sound);
 <td>Flare Color</td>
 <td>Color</td>
 <td>Flare Gun only. White keeps the game's colour.</td>
+</tr>
+<tr>
+<td>Color</td>
+<td>BrushColor</td>
+<td>Paintbrush only: the paint it starts with. The game's own brush colours, or <code>Custom</code> to pick any colour in <strong>Custom Color</strong>.</td>
 </tr>
 <tr>
 <td>Saves On Reload</td>

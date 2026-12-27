@@ -2,7 +2,7 @@
 // PreviewTable.Generated.cs). Plain C#, no UnityEngine.
 namespace BigPuzzleSDK.GameAssets {
 
-internal enum Kind { VertexColor, Glass, Screen, Plain, PegTileFace, RedTint, Cannonball, Tinted, CorpseHead, CorpseTorso, CorpseLegs, CorpseEye, KeyTinted, Rock }
+internal enum Kind { VertexColor, Glass, Screen, Plain, PegTileFace, RedTint, Cannonball, Tinted, CorpseHead, CorpseTorso, CorpseLegs, BrushPaint, CorpseEye, KeyTinted, Rock }
 
 internal struct V3 { public float x, y, z; public V3(float x, float y, float z) { this.x = x; this.y = y; this.z = z; } }
 internal struct Q { public float x, y, z, w; public Q(float x, float y, float z, float w) { this.x = x; this.y = y; this.z = z; this.w = w; } }
@@ -24,19 +24,6 @@ internal sealed class Template {
     public readonly V3 worldScale;   // the vanilla object's size; the mod keeps it whatever the creator's scale
     public readonly Part[] parts;
     public Template(string label, V3 worldScale, Part[] parts) { this.label = label; this.worldScale = worldScale; this.parts = parts; }
-}
-
-// A mesh the game merged into a scene's combined mesh, cut back out by the ripper
-internal sealed class Slice {
-    public readonly string name;          // the name the previews ask for
-    public readonly string source;        // the combined mesh
-    public readonly int sourceVertices;   // to pick the right one if several share the name
-    public readonly int firstSubMesh, subMeshCount;
-    public readonly float[] toLocal;      // 3 rows of 4: world space -> the object's own space
-    public Slice(string name, string source, int sourceVertices, int firstSubMesh, int subMeshCount, float[] toLocal) {
-        this.name = name; this.source = source; this.sourceVertices = sourceVertices;
-        this.firstSubMesh = firstSubMesh; this.subMeshCount = subMeshCount; this.toLocal = toLocal;
-    }
 }
 
 // One picture on a peg tile: a cell of one of the game's image sheets

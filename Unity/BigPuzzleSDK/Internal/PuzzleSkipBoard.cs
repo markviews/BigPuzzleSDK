@@ -7,7 +7,7 @@ using UnityEngine.Events;
 namespace BigPuzzleSDK {
 
 // The game's "Skip this one?" board: two players hold its two buttons at once to skip the puzzle.
-[PuzzleInfo("Two players hold its two buttons at once to skip the puzzle: it counts as won (On Win fires, without confetti) and the gourd appears on the Pillow.\nLike the game's own boards, players only see it when skip boards are switched on in their game.")]
+[PuzzleInfo("Two players hold its two buttons at once to skip the puzzle: it counts as won (On Win fires, without confetti) and the gourd appears on the Pillow.\nThe Hider on it shows it only when accessibility mode is on, like the game's own boards.")]
 [AddComponentMenu("")]   // hidden from Add Component: comes from the prefab
 public class PuzzleSkipBoard : MonoBehaviour {
     [Tooltip("The puzzle was skipped. Fires after the puzzle's On Win.")]
