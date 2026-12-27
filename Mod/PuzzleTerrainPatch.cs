@@ -776,7 +776,7 @@ internal class PatchApplier {
     }
 
     // The terrain's collider keeps its own copy of the trees' colliders: it has to be rebuilt after the trees changed
-    private static void RefreshCollider(TerrainData d) {
+    internal static void RefreshCollider(TerrainData d) {
         try {
             foreach (Terrain t in Terrain.activeTerrains) {
                 if (t == null || t.terrainData == null || t.terrainData.Pointer != d.Pointer) continue;

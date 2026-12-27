@@ -85,7 +85,12 @@ public class PuzzleTerrainHole : MonoBehaviour {
             int holes = 0, trees = 0, rocks = 0, shrubs = 0;
             foreach (Terrain t in terrains) {
                 if (t == null || t.terrainData == null) continue;
-                if (cutHoles) holes += CutHoles(t, area);
+                if (cutHoles) {
+                    var before = t.terrainData.treeInstances;
+                    int cut = CutHoles(t, area);
+                    if (cut > 0) NoteDroppedTrees(t.terrainData, before);
+                    holes += cut;
+                }
                 if (removeTrees) trees += RemoveTrees(t, area);
                 if (removeShrubs) shrubs += RemoveShrubs(t, area);
             }
@@ -328,6 +333,27 @@ public class PuzzleTerrainHole : MonoBehaviour {
 
     // ---- trees ----
 
+    // Cutting a hole makes the engine drop the trees standing on the cut cells, whatever Remove Trees says:
+    // remember them, so they come back when the puzzle unloads
+    private void NoteDroppedTrees(TerrainData data, Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<TreeInstance> before) {
+        var now = data.treeInstances;
+        if (before == null || now == null || now.Length >= before.Length) return;
+        var left = new Dictionary<(float, float, int), int>();
+        for (int i = 0; i < now.Length; i++) {
+            TreeInstance t = now[i];
+            var key = (t.position.x, t.position.z, t.prototypeIndex);
+            left.TryGetValue(key, out int n);
+            left[key] = n + 1;
+        }
+        for (int i = 0; i < before.Length; i++) {
+            TreeInstance t = before[i];
+            var key = (t.position.x, t.position.z, t.prototypeIndex);
+            if (left.TryGetValue(key, out int n) && n > 0) left[key] = n - 1;
+            else removedTrees.Add((data, t));
+        }
+        staleColliders[data.Pointer] = data;
+    }
+
     private int RemoveTrees(Terrain terrain, Bounds area) {
         TerrainData data = terrain.terrainData;
         Vector3 size = data.size;
@@ -351,8 +377,21 @@ public class PuzzleTerrainHole : MonoBehaviour {
         var arr = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<TreeInstance>(keep.Count);
         for (int i = 0; i < keep.Count; i++) arr[i] = keep[i];
         data.SetTreeInstances(arr, true);
+        staleColliders[data.Pointer] = data;
         foreach (TreeInstance t in gone) removedTrees.Add((data, t));
         return gone.Count;
+    }
+
+    // Terrains whose trees changed: their colliders still have the old trees in them until they are rebuilt.
+    // That takes a moment (~0.2 s), so it is done once per terrain, however many holes changed it.
+    private static readonly Dictionary<IntPtr, TerrainData> staleColliders = new Dictionary<IntPtr, TerrainData>();
+
+    // Every frame, from the plugin
+    internal static void Tick() {
+        if (staleColliders.Count == 0) return;
+        var stale = new List<TerrainData>(staleColliders.Values);
+        staleColliders.Clear();
+        foreach (TerrainData d in stale) if (d != null) PatchApplier.RefreshCollider(d);
     }
 
     // ---- rocks (separate objects in the world, found by name) ----
@@ -428,6 +467,7 @@ public class PuzzleTerrainHole : MonoBehaviour {
                 for (int i = 0; i < n; i++) arr[i] = now[i];
                 for (int i = 0; i < e.trees.Count; i++) arr[n + i] = e.trees[i];
                 e.data.SetTreeInstances(arr, true);
+                staleColliders[e.data.Pointer] = e.data;
             }
             removedTrees.Clear();
 

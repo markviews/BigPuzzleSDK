@@ -197,6 +197,8 @@ namespace BigPuzzleSDK {
         private void Update() {
             // Puzzles far from the camera are not drawn
             PuzzleCuller.Tick(activePuzzles);
+            // Trees removed or put back by Terrain Holes: their collisions follow
+            PuzzleTerrainHole.Tick();
             // Host: make sure players who joined late get the puzzle's grabbable items
             NetItems.Tick();
             // Joining players: show held items that had not arrived yet
