@@ -18,6 +18,7 @@ namespace BigPuzzleSDK {
         internal bool show2 = true;   // 2-player lobbies
         internal bool show3 = true;   // 3-player lobbies
         internal bool show4 = true;   // 4-player lobbies (and larger)
+        internal bool showAccessibility = true;   // lobbies with accessibility mode on
 
         // Hidden objects of the puzzles loaded so far
         private static readonly List<Transform> hidden = new List<Transform>();
@@ -26,6 +27,7 @@ namespace BigPuzzleSDK {
         internal void SetupHider() {
             int players = LobbySize();
             bool show = players == 2 ? show2 : players == 3 ? show3 : show4;
+            if (!showAccessibility && SkipAidToggler.skipAidsActive) show = false;   // the game sends this to every player when they join
             gameObject.SetActive(show);
             if (show) return;
             hidden.RemoveAll(t => t == null);

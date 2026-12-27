@@ -65,7 +65,7 @@ internal static class PuzzleChecks {
             var so = new SerializedObject(c);
             bool s2 = Bool(so, "show2"), s3 = Bool(so, "show3"), s4 = Bool(so, "show4");
             if (!s2 && !s3 && !s4) list.Add("This will always be hidden. This script is not needed.");
-            else if (s2 && s3 && s4) list.Add("This will always be shown. This script is not needed.");
+            else if (s2 && s3 && s4 && Bool(so, "showAccessibility")) list.Add("This will always be shown. This script is not needed.");
         }
 
         if (c is PuzzleWaterWaves && c.transform.childCount < 2)
@@ -256,31 +256,14 @@ internal static class PuzzleChecks {
 
     // A Puzzle rewards one gourd (one vice or one box, one pillow) in each lobby size; a Tower holds gourds (1+ plinths).
     // The counts leave out what a PuzzleHider switches off in that size, so a puzzle can hold one version per lobby size.
+    // Checked with accessibility mode off and on, since a Hider can leave things out when it is on.
     private static void CheckPuzzleType(PuzzleSDK sdk, List<string> list) {
         SerializedProperty type = new SerializedObject(sdk).FindProperty("puzzleType");
         if (type == null) return;
         if (type.enumValueIndex == (int)PuzzleType.Puzzle) {
-            var sizesOf = new Dictionary<string, List<int>>();   // each problem, and the lobby sizes that have it
-            for (int n = 2; n <= 4; n++) {
-                int vices = ShownIn<PuzzleGourdVice>(sdk, n);
-                int pillows = ShownIn<PuzzlePillow>(sdk, n);
-                int boxes = ShownIn<PuzzleBox>(sdk, n);
-                int parcels = ParcelsShownIn(sdk, n);
-                var problems = new List<string>();
-                if (vices == 0 && boxes == 0 && parcels == 0) problems.Add("Puzzle Type is Puzzle, so it needs a PuzzleGourdVice, a PuzzleBox or a Gourd Parcel (a Vanilla Item) to hold its gourd.");
-                else if (vices > 0 && boxes > 0) problems.Add("This puzzle has both a PuzzleGourdVice and a PuzzleBox. A puzzle only has one gourd, so only the vice's gourd is used and the box stays empty. Remove one of them.");
-                else if (vices > 0 && parcels > 0) problems.Add("This puzzle has both a PuzzleGourdVice and a Gourd Parcel. A puzzle only has one gourd, so only the vice's gourd is used and the parcel stays empty.");
-                else if (boxes > 0 && parcels > 0) problems.Add("This puzzle has both a PuzzleBox and a Gourd Parcel. A puzzle only has one gourd, so only the box holds it and the parcel stays empty.");
-                else if (vices > 1) problems.Add($"This puzzle has {vices} PuzzleGourdVices, but a puzzle only has one gourd. Keep one.");
-                else if (parcels > 1) problems.Add($"This puzzle has {parcels} Gourd Parcels, but a puzzle only has one gourd, so only the first parcel holds it and the others are empty.");
-                if (pillows != 1) problems.Add($"Puzzle Type is Puzzle, so it needs exactly one PuzzlePillow (it has {pillows}).");
-                foreach (string problem in problems) {
-                    if (!sizesOf.TryGetValue(problem, out List<int> sizes)) sizesOf[problem] = sizes = new List<int>();
-                    sizes.Add(n);
-                }
-            }
-            foreach (var pair in sizesOf)
-                list.Add(pair.Value.Count == 3 ? pair.Key : $"In {string.Join(" and ", pair.Value)}-player lobbies: {pair.Key}");
+            List<string> off = GourdProblems(sdk, false), on = GourdProblems(sdk, true);
+            foreach (string problem in off) list.Add(on.Contains(problem) ? problem : "With accessibility mode off: " + problem);
+            foreach (string problem in on) if (!off.Contains(problem)) list.Add("With accessibility mode on: " + problem);
         } else if (type.enumValueIndex == (int)PuzzleType.Tower) {
             int plinths = 0;
             foreach (PuzzleGourdPlinth gp in sdk.GetComponentsInChildren<PuzzleGourdPlinth>(true)) {
@@ -291,7 +274,34 @@ internal static class PuzzleChecks {
         }
     }
 
-    // How many T of the puzzle a lobby of n players keeps: no PuzzleHider on them or above them hides that size
+    // The gourd problems of a puzzle with accessibility mode on or off, each with the lobby sizes that have it
+    private static List<string> GourdProblems(PuzzleSDK sdk, bool accessibilityOn) {
+        var list = new List<string>();
+        var sizesOf = new Dictionary<string, List<int>>();   // each problem, and the lobby sizes that have it
+        for (int n = 2; n <= 4; n++) {
+            int vices = ShownIn<PuzzleGourdVice>(sdk, n, accessibilityOn);
+            int pillows = ShownIn<PuzzlePillow>(sdk, n, accessibilityOn);
+            int boxes = ShownIn<PuzzleBox>(sdk, n, accessibilityOn);
+            int parcels = ParcelsShownIn(sdk, n, accessibilityOn);
+            var problems = new List<string>();
+            if (vices == 0 && boxes == 0 && parcels == 0) problems.Add("Puzzle Type is Puzzle, so it needs a PuzzleGourdVice, a PuzzleBox or a Gourd Parcel (a Vanilla Item) to hold its gourd.");
+            else if (vices > 0 && boxes > 0) problems.Add("This puzzle has both a PuzzleGourdVice and a PuzzleBox. A puzzle only has one gourd, so only the vice's gourd is used and the box stays empty. Remove one of them.");
+            else if (vices > 0 && parcels > 0) problems.Add("This puzzle has both a PuzzleGourdVice and a Gourd Parcel. A puzzle only has one gourd, so only the vice's gourd is used and the parcel stays empty.");
+            else if (boxes > 0 && parcels > 0) problems.Add("This puzzle has both a PuzzleBox and a Gourd Parcel. A puzzle only has one gourd, so only the box holds it and the parcel stays empty.");
+            else if (vices > 1) problems.Add($"This puzzle has {vices} PuzzleGourdVices, but a puzzle only has one gourd. Keep one.");
+            else if (parcels > 1) problems.Add($"This puzzle has {parcels} Gourd Parcels, but a puzzle only has one gourd, so only the first parcel holds it and the others are empty.");
+            if (pillows != 1) problems.Add($"Puzzle Type is Puzzle, so it needs exactly one PuzzlePillow (it has {pillows}).");
+            foreach (string problem in problems) {
+                if (!sizesOf.TryGetValue(problem, out List<int> sizes)) sizesOf[problem] = sizes = new List<int>();
+                sizes.Add(n);
+            }
+        }
+        foreach (var pair in sizesOf)
+            list.Add(pair.Value.Count == 3 ? pair.Key : $"In {string.Join(" and ", pair.Value)}-player lobbies: {pair.Key}");
+        return list;
+    }
+
+    // How many T of the puzzle a lobby of n players keeps: no PuzzleHider on them or above them hides it there
     // Vanilla Items set to Gourd Parcel
     private static int ParcelCount(PuzzleVanillaItem[] items) {
         int count = 0;
@@ -302,25 +312,25 @@ internal static class PuzzleChecks {
         return count;
     }
 
-    private static int ParcelsShownIn(PuzzleSDK sdk, int n) {
+    private static int ParcelsShownIn(PuzzleSDK sdk, int n, bool accessibilityOn) {
         int count = 0;
         foreach (PuzzleVanillaItem item in sdk.GetComponentsInChildren<PuzzleVanillaItem>(true)) {
             SerializedProperty type = new SerializedObject(item).FindProperty("itemType");
             if (type == null || type.enumValueIndex < 0 || type.enumValueIndex >= type.enumNames.Length || type.enumNames[type.enumValueIndex] != "GourdParcel") continue;
             bool shown = true;
             foreach (PuzzleHider h in item.GetComponentsInParent<PuzzleHider>(true))
-                if (!Bool(new SerializedObject(h), "show" + n)) shown = false;
+                if (!h.ShowsIn(n, accessibilityOn)) shown = false;
             if (shown) count++;
         }
         return count;
     }
 
-    private static int ShownIn<T>(PuzzleSDK sdk, int n) where T : Component {
+    private static int ShownIn<T>(PuzzleSDK sdk, int n, bool accessibilityOn) where T : Component {
         int count = 0;
         foreach (T c in sdk.GetComponentsInChildren<T>(true)) {
             bool shown = true;
             foreach (PuzzleHider h in c.GetComponentsInParent<PuzzleHider>(true))
-                if (!Bool(new SerializedObject(h), "show" + n)) shown = false;
+                if (!h.ShowsIn(n, accessibilityOn)) shown = false;
             if (shown) count++;
         }
         return count;
