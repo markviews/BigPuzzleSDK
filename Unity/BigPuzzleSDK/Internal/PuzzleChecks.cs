@@ -121,6 +121,8 @@ internal static class PuzzleChecks {
         }
         if (c is PuzzleRadioDeadZone && c.GetComponents<Collider>().Length == 0)
             list.Add("No collider, so the dead zone covers nothing. Add a Box (or other) Collider sized to the area.");
+        if (c is PuzzlePickupBlocker && c.GetComponents<Collider>().Length == 0)
+            list.Add("No collider, so it blocks nothing. Add a Box (or other) Collider that fills the opening.");
         if (c is PuzzlePresenceSensor && c.GetComponents<Collider>().Length == 0)
             list.Add("No collider, so it never detects anyone. Add a Box (or other) Collider sized to the area.");
         if (c is PuzzlePresenceSensor) {
@@ -1465,6 +1467,7 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
 [CustomEditor(typeof(PuzzleCirclePeg))] internal class PuzzleCirclePegEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleCirclePegBoard))] internal class PuzzleCirclePegBoardEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleRadioDeadZone))] internal class PuzzleRadioDeadZoneEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzlePickupBlocker))] internal class PuzzlePickupBlockerEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleSilentZone))] internal class PuzzleSilentZoneEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleReverbZone))] internal class PuzzleReverbZoneEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleSurfaceMaterial))] internal class PuzzleSurfaceMaterialEditor : PuzzleComponentEditor { }

@@ -92,7 +92,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: BigPuzzleSDK::BigPuzzleSDK.PuzzlePokeButton
   clickable: 1
-  autoEnableSeconds: 5
+  autoEnableSeconds: 50
   onPressed:
     m_PersistentCalls:
       m_Calls:
