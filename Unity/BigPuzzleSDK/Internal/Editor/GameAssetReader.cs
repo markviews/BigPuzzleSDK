@@ -687,23 +687,48 @@ internal static class MeshSlicer {
 }
 
 // ---------------------------------------------------------------------------------------------
-// The stand of the train's brake lever. In the game it is part of the dashboard's mesh, as loose pieces well behind the
-// control panel, so keeping only what is behind this line leaves exactly the stand. It stays in the dashboard's own space.
+// Meshes the mod reads from the game's files too. Some are loose pieces of a bigger mesh: 'keep' says which corners
+// belong to the part. It stays in that mesh's own space.
 // ---------------------------------------------------------------------------------------------
-internal static class BrakeLeverStand {
-    internal const string Name = "BrakeLeverStand", Source = "Carriage_front_dashboard";
-    internal const int SourceVertices = 2215;
-    private const float Behind = 1.5f;   // Y: the panel ends at 0.93, the stand starts at 1.79
+internal sealed class GamePart {
+    // The stand of the train's brake lever, behind the dashboard: the panel ends at y 0.93, the stand starts at 1.79
+    internal static readonly GamePart BrakeLeverStand = new GamePart("BrakeLeverStand", "Carriage_front_dashboard", 2215, (m, v) => m.positions[v * 3 + 1] >= 1.5f);
+    // The frame around the train's light switch; the other two pieces are the rings of its buttons (z below -0.21)
+    internal static readonly GamePart TrainSwitchFrame = new GamePart("TrainSwitchFrame", "Carriage_front_dashboard_switch_enclosures", 713, (m, v) => m.positions[v * 3 + 2] >= -0.1f);
+    // The switch itself, and the white dot on it (for the editor's preview)
+    internal static readonly GamePart TrainSwitchBlue = new GamePart("TrainSwitchBlue", "Carriage_front_dashboard_switch_light", 270, (m, v) => m.colors[v * 4 + 2] > m.colors[v * 4]);
+    internal static readonly GamePart TrainSwitchDot = new GamePart("TrainSwitchDot", "Carriage_front_dashboard_switch_light", 270, (m, v) => m.colors[v * 4 + 2] <= m.colors[v * 4]);
+    // The brake lever's blue handle, and the rest of the lever (for the editor's preview)
+    internal static readonly GamePart BrakeLeverHandle = new GamePart("BrakeLeverHandle", "Carriage_front_dashboard_brakelever", 226, (m, v) => m.colors[v * 4 + 2] > m.colors[v * 4]);
+    internal static readonly GamePart BrakeLeverRod = new GamePart("BrakeLeverRod", "Carriage_front_dashboard_brakelever", 226, (m, v) => m.colors[v * 4 + 2] <= m.colors[v * 4]);
+    internal static readonly GamePart[] Cuts = { BrakeLeverStand, TrainSwitchFrame, TrainSwitchBlue, TrainSwitchDot, BrakeLeverHandle, BrakeLeverRod };
+    // Whole meshes: the cap of the hold button, the train's light switch and brake lever
+    internal static readonly GamePart ButtonCap = new GamePart("BasicPushButton", "BasicPushButton", 247, null);
+    internal static readonly GamePart BrakeLever = new GamePart("Carriage_front_dashboard_brakelever", "Carriage_front_dashboard_brakelever", 226, null);
+    internal static readonly GamePart TrainSwitch = new GamePart("Carriage_front_dashboard_switch_light", "Carriage_front_dashboard_switch_light", 270, null);
 
-    internal static RippedMesh Cut(RippedMesh dashboard) {
-        float[] p = dashboard.positions;
+    internal readonly string name;
+    private readonly string source;
+    private readonly int sourceVertices;
+    private readonly Func<RippedMesh, int, bool> keep;
+
+    private GamePart(string name, string source, int sourceVertices, Func<RippedMesh, int, bool> keep) {
+        this.name = name; this.source = source; this.sourceVertices = sourceVertices; this.keep = keep;
+    }
+
+    internal bool IsIn(RippedMesh mesh) => mesh.name == source && mesh.vertexCount == sourceVertices;
+
+    internal RippedMesh Cut(RippedMesh whole) {
+        if (keep == null) return whole;
+        float[] p = whole.positions;
+        bool Kept(int v) => keep(whole, v);
         var map = new Dictionary<int, int>();
         var kept = new List<int>();
-        var result = new RippedMesh { name = Name, sourceFile = dashboard.sourceFile, pathId = dashboard.pathId };
-        foreach (RippedSubMesh sub in dashboard.subMeshes) {
+        var result = new RippedMesh { name = name, sourceFile = whole.sourceFile, pathId = whole.pathId };
+        foreach (RippedSubMesh sub in whole.subMeshes) {
             var indices = new List<int>();
             for (int i = 0; i + 2 < sub.indices.Length; i += 3) {
-                if (p[sub.indices[i] * 3 + 1] < Behind || p[sub.indices[i + 1] * 3 + 1] < Behind || p[sub.indices[i + 2] * 3 + 1] < Behind) continue;
+                if (!Kept(sub.indices[i]) || !Kept(sub.indices[i + 1]) || !Kept(sub.indices[i + 2])) continue;
                 for (int k = 0; k < 3; k++) {
                     int old = sub.indices[i + k];
                     if (!map.TryGetValue(old, out int now)) { now = kept.Count; map[old] = now; kept.Add(old); }
@@ -712,12 +737,12 @@ internal static class BrakeLeverStand {
             }
             result.subMeshes.Add(new RippedSubMesh { indices = indices.ToArray(), topology = sub.topology });
         }
-        if (kept.Count == 0) throw new GameAssetException("The brake lever's stand is no longer in '" + dashboard.name + "'.");
+        if (kept.Count == 0) throw new GameAssetException("'" + name + "' is no longer in '" + source + "'.");
         result.vertexCount = kept.Count;
         result.positions = Pick(p, kept, 3);
-        result.normals = Pick(dashboard.normals, kept, 3);
-        result.colors = Pick(dashboard.colors, kept, 4);
-        result.uv0 = Pick(dashboard.uv0, kept, 2);
+        result.normals = Pick(whole.normals, kept, 3);
+        result.colors = Pick(whole.colors, kept, 4);
+        result.uv0 = Pick(whole.uv0, kept, 2);
         return result;
     }
 
@@ -729,20 +754,20 @@ internal static class BrakeLeverStand {
     }
 
     // Reads it from the game's data.unity3d, without listing the whole game first
-    internal static RippedMesh Read(string dataUnity3dPath) {
+    internal RippedMesh Read(string dataUnity3dPath) {
         using (var bundle = new UnityBundle(dataUnity3dPath)) {
             var nodes = bundle.nodes.FindAll(n => n.path.EndsWith(".assets", StringComparison.OrdinalIgnoreCase));
             nodes.Sort((a, b) => a.path.EndsWith("sharedassets2.assets").CompareTo(b.path.EndsWith("sharedassets2.assets")) * -1);   // where it is now
             foreach (UnityBundle.Node node in nodes) {
                 var file = new SerializedFile(bundle, node);
                 foreach (SerializedFile.ObjectInfo o in file.objects) {
-                    if (o.classId != 43 || file.PeekName(o) != Source) continue;
-                    RippedMesh mesh = MeshReader.Read(new AssetEntry { name = Source, classId = 43, file = file, pathId = o.pathId, byteStart = o.byteStart, byteSize = o.byteSize });
-                    if (mesh.vertexCount == SourceVertices) return Cut(mesh);
+                    if (o.classId != 43 || file.PeekName(o) != source) continue;
+                    RippedMesh mesh = MeshReader.Read(new AssetEntry { name = source, classId = 43, file = file, pathId = o.pathId, byteStart = o.byteStart, byteSize = o.byteSize });
+                    if (IsIn(mesh)) return Cut(mesh);
                 }
             }
         }
-        throw new GameAssetException("The game no longer has the mesh '" + Source + "' as the SDK knows it.");
+        throw new GameAssetException("The game no longer has the mesh '" + source + "' as the SDK knows it.");
     }
 }
 

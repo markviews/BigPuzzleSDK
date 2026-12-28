@@ -183,6 +183,10 @@ public static class GamePreviews {
             SerializedProperty st = new SerializedObject(c).FindProperty("style");
             return st != null && st.propertyType == SerializedPropertyType.Enum && st.enumValueIndex == 1 ? "PuzzleButton BrakeLever" : type;
         }
+        if (type == "PuzzleSwitch") {   // Style: the light switch, or the train's
+            SerializedProperty st = new SerializedObject(c).FindProperty("style");
+            return st != null && st.enumValueIndex == 1 ? "PuzzleSwitch Train" : type;
+        }
         if (type == "PuzzleRadioDock") {   // Show Cable
             SerializedProperty cable = new SerializedObject(c).FindProperty("showCable");
             return cable != null && !cable.boolValue ? "PuzzleRadioDock NoCable" : type;
@@ -321,8 +325,16 @@ public static class GamePreviews {
             tint = PuzzleGourdColor(c);
             key += "|" + ColorUtility.ToHtmlStringRGB(tint);
         }
-        if (label == "PuzzleButton BrakeLever") {   // the stand
+        if (label == "PuzzleButton BrakeLever") {   // the stand and the handle
             Color chosen = new SerializedObject(c).FindProperty("standColor").colorValue;
+            tint = new Color(chosen.r, chosen.g, chosen.b, 1f);
+            key += "|" + ColorUtility.ToHtmlStringRGB(tint);
+            Color handle = new SerializedObject(c).FindProperty("handleColor").colorValue;
+            keyTint = new Color(handle.r, handle.g, handle.b, 1f);
+            key += "|" + ColorUtility.ToHtmlStringRGB(keyTint);
+        }
+        if (label == "PuzzleButton" || label == "PuzzleSwitch Train") {   // the button or switch itself
+            Color chosen = new SerializedObject(c).FindProperty(label == "PuzzleButton" ? "buttonColor" : "trainColor").colorValue;
             tint = new Color(chosen.r, chosen.g, chosen.b, 1f);
             key += "|" + ColorUtility.ToHtmlStringRGB(tint);
         }
@@ -528,6 +540,9 @@ public static class GamePreviews {
             }
             if (key.EndsWith(" Camo")) for (int s = 0; s < mats.Length; s++) mats[s] = TintMaterial(CamoColor);   // the camo box has no glass: every part is the camouflage
             string ownerType = owner.GetType().Name;
+            // Without the vertex colours: these have the game's own colour there
+            if (ownerType == "PuzzleButton" && part.mesh == "BasicPushButton" || part.mesh == "TrainSwitchBlue") mats[0] = CorpseMaterial(tint);
+            if (part.mesh == "BrakeLeverHandle") mats[0] = CorpseMaterial(keyTint);
             if (ownerType == "PuzzleCounter" && part.mesh == "PulseFlasher_case" && mats.Length > 0) mats[0] = TintMaterial(tint);
             if (ownerType == "PuzzleCounter" && part.mesh == "PulseFlasher_pole" && mats.Length > 0) {
                 bool bodyOwn = Mathf.Abs(tint.r - CounterOwn.r) < 0.004f && Mathf.Abs(tint.g - CounterOwn.g) < 0.004f && Mathf.Abs(tint.b - CounterOwn.b) < 0.004f;

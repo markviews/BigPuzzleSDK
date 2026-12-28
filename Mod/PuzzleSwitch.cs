@@ -5,11 +5,17 @@ using UnityEngine;
 
 namespace BigPuzzleSDK {
 
+public enum PuzzleSwitchStyle { LightSwitch, TrainSwitch }
+
 // Runtime (mod) version of the SDK's PuzzleSwitch: copies a vanilla light switch into place.
 // It is a general on/off switch: players flip it, and the creator reacts through the two
 // events or reads 'on'.
 public class PuzzleSwitch : MonoBehaviour {
     public PuzzleSwitch(IntPtr ptr) : base(ptr) { }
+
+    private static readonly Color GameBlue = new Color(0.269f, 0.471f, 0.89f, 1f);
+    private PuzzleSwitchStyle style;
+    private Color trainColor = GameBlue;   // Train Switch
 
     // Where the vanilla template sits (found from the game; see Templates in Plugin.cs)
     private const string ExactPath = GameRefs.Switch.ExactPath;
@@ -75,8 +81,9 @@ public class PuzzleSwitch : MonoBehaviour {
     internal void SetupSwitch(int index) {
         var log = Plugin.log;
 
-        GameObject template = Templates.Find(ExactPath);
-        if (template == null) {
+        bool train = style == PuzzleSwitchStyle.TrainSwitch;
+        GameObject template = train ? Templates.Find(GameRefs.Switch.TrainPaths) : Templates.Find(ExactPath);
+        if (template == null && !train) {
             // Not at its known path: search every loaded object instead (slow)
             foreach (UnityEngine.Object obj in Resources.FindObjectsOfTypeAll(Il2CppType.Of<PeckSwitch>())) {
                 PeckSwitch candidate = obj.TryCast<PeckSwitch>();
@@ -108,7 +115,7 @@ public class PuzzleSwitch : MonoBehaviour {
             Mathf.Approximately(parentScale.x, 0f) ? templateScale.x : templateScale.x / parentScale.x,
             Mathf.Approximately(parentScale.y, 0f) ? templateScale.y : templateScale.y / parentScale.y,
             Mathf.Approximately(parentScale.z, 0f) ? templateScale.z : templateScale.z / parentScale.z);
-
+        if (train) SetupTrain(copy.transform);
 
         // The game switches off renderers of far-away objects; the copy inherits that
         foreach (Component c in copy.GetComponentsInChildren(Il2CppType.Of<Renderer>(), true)) {
@@ -150,6 +157,32 @@ public class PuzzleSwitch : MonoBehaviour {
         AssignTickets(false);
     }
 
+    private MeshFilter frame;   // waits for its mesh (see GameMesh)
+    private GameMesh unpainted;
+    private Mesh painted;
+
+    // The train's switch has no frame of its own (it is part of the dashboard's), and it can only be clicked near the train
+    private void SetupTrain(Transform copy) {
+        copy.localPosition = Vector3.Scale(copy.localScale, new Vector3(0f, 0.0134f, 0.01f));   // centred, its back where the light switch's is
+        foreach (BoxCollider box in copy.GetComponentsInChildren<BoxCollider>(true)) {
+            box.enabled = true;
+            box.isTrigger = false;
+            box.center = new Vector3(0f, -0.0134f, box.center.z);
+            box.size = new Vector3(0.139f, 0.179f, box.size.z);   // the light switch's; the train's own is twice as big
+        }
+        if (trainColor != GameBlue) unpainted = GameMesh.Of(GameAssets.GamePart.TrainSwitch);
+        Transform rocker = copy.Find(GameRefs.Switch.TrainRocker);
+        if (rocker == null) return;
+        var go = new GameObject("TrainSwitchFrame");
+        go.layer = rocker.gameObject.layer;
+        go.transform.SetParent(copy, false);
+        go.transform.localPosition = rocker.localPosition;
+        go.transform.localRotation = new Quaternion(-0.7071f, -0.0062f, -0.0062f, 0.7071f);
+        frame = go.AddComponent<MeshFilter>();
+        go.AddComponent<MeshRenderer>().sharedMaterial = rocker.GetComponent<MeshRenderer>().sharedMaterial;
+        GameMesh.Of(GameAssets.GamePart.TrainSwitchFrame);   // starts reading it
+    }
+
     private static string PathOf(Transform t, Transform stopAt = null) {
         string path = t.name;
         for (Transform p = t.parent; p != null && p != stopAt; p = p.parent) path = p.name + "/" + path;
@@ -186,7 +219,10 @@ public class PuzzleSwitch : MonoBehaviour {
         }
     }
 
-    private void OnDestroy() { all.Remove(this); }
+    private void OnDestroy() {
+        all.Remove(this);
+        if (painted != null) Destroy(painted);
+    }
 
     private void Start() {
         all.Add(this);
@@ -239,6 +275,15 @@ public class PuzzleSwitch : MonoBehaviour {
 
     private void Update() {
         if (copyRoot == null) return;
+        if (frame != null) {
+            Mesh mesh = GameMesh.Of(GameAssets.GamePart.TrainSwitchFrame).Get(out bool done);
+            if (mesh != null) frame.sharedMesh = mesh;
+            if (done) frame = null;
+        }
+        if (unpainted != null) {
+            painted = unpainted.Repaint(gameObject, trainColor, true, 196f, out bool done);
+            if (done) unpainted = null;
+        }
 
         if (!started) {
             if (Time.time < startAt) return;

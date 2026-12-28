@@ -10,12 +10,18 @@ internal static partial class PreviewTable {
             new Part("BasicPushButtonCase", 706, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // BasicPushButton/BasicPushButtonCase
         }),
         new Template("PuzzleButton BrakeLever", new V3(1f, 1f, 1f), new Part[] {
-            new Part("BrakeLeverStand", 1027, new V3(0f, -0.05f, -2.01f), new Q(0f, 0.707107f, 0.707107f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.Tinted, Kind.Plain }),   // cut from Carriage_front_dashboard (see BrakeLeverStand)
-            new Part("Carriage_front_dashboard_brakelever", 226, new V3(0f, 0.53f, 0f), new Q(0f, 0.819152f, 0.573576f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // CustomPushButton - brakes/Carriage_front_dashboard_brakelever_forward
+            new Part("BrakeLeverStand", 1027, new V3(0f, -0.05f, -2.01f), new Q(0f, 0.707107f, 0.707107f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.Tinted, Kind.Plain }),   // cut from Carriage_front_dashboard (see GamePart)
+            new Part("BrakeLeverHandle", 50, new V3(0f, 0.53f, 0f), new Q(0f, 0.819152f, 0.573576f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // CustomPushButton - brakes/Carriage_front_dashboard_brakelever_forward
+            new Part("BrakeLeverRod", 176, new V3(0f, 0.53f, 0f), new Q(0f, 0.819152f, 0.573576f, 0f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // CustomPushButton - brakes/Carriage_front_dashboard_brakelever_forward
         }),
         new Template("PuzzleSwitch", new V3(1f, 1f, 1f), new Part[] {
             new Part("LightSwitch_Backing", 1208, new V3(0f, 0f, -0.052f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // BasicLightSwitch/LightSwitch_Backing
             new Part("LightSwitch_Switch", 274, new V3(0f, -0.025f, -0.007f), new Q(-0.573576f, 0f, 0f, 0.819152f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // BasicLightSwitch/LightSwitch_Switch_State1
+        }),
+        new Template("PuzzleSwitch Train", new V3(1f, 1f, 1f), new Part[] {
+            new Part("TrainSwitchFrame", 181, new V3(0f, 0f, -0.0073f), new Q(-0.7071f, -0.0062f, -0.0062f, 0.7071f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // cut from Carriage_front_dashboard_switch_enclosures (see GamePart)
+            new Part("TrainSwitchBlue", 220, new V3(0f, 0f, -0.0073f), new Q(-0.7933f, -0.0053f, -0.0069f, 0.6087f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // BasicLightSwitch - headlight/Carriage_front_dashboard_switch_light_State0
+            new Part("TrainSwitchDot", 50, new V3(0f, 0f, -0.0073f), new Q(-0.7933f, -0.0053f, -0.0069f, 0.6087f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // BasicLightSwitch - headlight/Carriage_front_dashboard_switch_light_State0
         }),
         new Template("PuzzleBox", new V3(1f, 1f, 1f), new Part[] {
             new Part("box-base", 1196, new V3(0f, 0f, 0f), new Q(-0.706983f, 0f, 0f, 0.70723f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.Glass }),   // box-glass/box-base

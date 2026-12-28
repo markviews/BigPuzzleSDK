@@ -323,6 +323,11 @@ namespace BigPuzzleSDK {
             public const string ExactPath = "LandmarksNonChallenge/SpawnCourtyardandHubPlatform/Positioner/TeachingArea/Positioner/ObjectsTeaching/Switch/LightSwitch/BasicLightSwitch";
             public const string TemplateName = "BasicLightSwitch";
             public const string PreferredPath = "ObjectsTeaching/Switch/LightSwitch/BasicLightSwitch";
+            public static readonly string[] TrainPaths = {
+                "TrainSystem/TrainNew/TrainCarNew C(10)/CarriageBody/CarriageContentsFront/BasicLightSwitch - headlight",
+                "TrainSystem/TrainNew/TrainCarNew/CarriageBody/CarriageContentsFront/BasicLightSwitch - headlight",
+                "TrainSystem/TrainNew/TrainCarNew B(5)/CarriageBody/CarriageContentsFront/BasicLightSwitch - headlight" };
+            public const string TrainRocker = "Carriage_front_dashboard_switch_light_State0";
         }
 
         // ---- SyncPrototype ----

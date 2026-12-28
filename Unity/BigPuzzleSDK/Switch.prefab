@@ -44,6 +44,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2d6dde5da4342954c88f0d99ae47a741, type: 3}
   m_Name: 
   m_EditorClassIdentifier: BigPuzzleSDK::BigPuzzleSDK.PuzzleSwitch
+  style: 0
+  trainColor: {r: 0.269, g: 0.471, b: 0.89, a: 1}
+  savesOnReload: 0
+  defaultState: 0
   onTurnedOn:
     m_PersistentCalls:
       m_Calls: []

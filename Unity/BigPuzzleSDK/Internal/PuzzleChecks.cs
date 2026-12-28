@@ -734,10 +734,13 @@ internal class PuzzleComponentEditor : Editor {
         SerializedProperty style = serializedObject.FindProperty("style");
         EditorGUILayout.PropertyField(style);
         if (style.enumValueIndex == (int)PuzzleButtonStyle.BrakeLever) {
-            SerializedProperty color = serializedObject.FindProperty("standColor");
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("standColor"));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("handleColor"));
+        } else {
+            SerializedProperty color = serializedObject.FindProperty("buttonColor");
             EditorGUILayout.PropertyField(color, new GUIContent("Color", color.tooltip));
         }
-        DrawPropertiesExcluding(serializedObject, "m_Script", "style", "standColor");
+        DrawPropertiesExcluding(serializedObject, "m_Script", "style", "buttonColor", "standColor", "handleColor");
         serializedObject.ApplyModifiedProperties();
         PuzzleChecks.DrawHelpBoxes((Component)target);
     }
@@ -771,7 +774,18 @@ internal class PuzzleComponentEditor : Editor {
         PuzzleChecks.DrawHelpBoxes((Component)target);
     }
 }
-[CustomEditor(typeof(PuzzleSwitch))] internal class PuzzleSwitchEditor : PuzzleComponentEditor { }
+[CustomEditor(typeof(PuzzleSwitch))] internal class PuzzleSwitchEditor : PuzzleComponentEditor {
+    public override void OnInspectorGUI() {
+        PuzzleChecks.DrawInfo((Component)target);
+        serializedObject.Update();
+        SerializedProperty style = serializedObject.FindProperty("style"), color = serializedObject.FindProperty("trainColor");
+        EditorGUILayout.PropertyField(style);
+        if (style.enumValueIndex == (int)PuzzleSwitchStyle.TrainSwitch) EditorGUILayout.PropertyField(color, new GUIContent("Color", color.tooltip));
+        DrawPropertiesExcluding(serializedObject, "m_Script", "style", "trainColor");
+        serializedObject.ApplyModifiedProperties();
+        PuzzleChecks.DrawHelpBoxes((Component)target);
+    }
+}
 [CustomEditor(typeof(PuzzleSimPressSwitch))] internal class PuzzleSimPressSwitchEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleDoor))] internal class PuzzleDoorEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleBox))] internal class PuzzleBoxEditor : PuzzleComponentEditor { }

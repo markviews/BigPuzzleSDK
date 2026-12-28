@@ -17,8 +17,14 @@ public class PuzzleButton : PuzzleButtonBase {
     [Tooltip("Button: the game's push button.\nBrake Lever: the lever that stops the train. It comes with its stand and is pulled towards the blue arrow.")]
     [SerializeField] private PuzzleButtonStyle style;
 
+    [Tooltip("The colour of the Button. The game's buttons are red (#E7654F), the train's are green (#499938).")]
+    [SerializeField] private Color buttonColor = new Color(0.906f, 0.396f, 0.31f, 1f);
+
     [Tooltip("The colour of the Brake Lever's stand. The game's trains use yellow (#FFD23A), red (#BA3103) and green (#497737).")]
     [SerializeField] private Color standColor = new Color(1f, 0.824f, 0.227f, 1f);
+
+    [Tooltip("The colour of the Brake Lever's handle. The game's is blue (#2258B8).")]
+    [SerializeField] private Color handleColor = new Color(0.132f, 0.346f, 0.721f, 1f);
 
     [SerializeField] private UnityEvent onPressed;
     [SerializeField] private UnityEvent onReleased;

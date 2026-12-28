@@ -11,6 +11,10 @@ public class PuzzleButton : BigPuzzleSDK.PuzzleButtonBase {
     public PuzzleButton(IntPtr ptr) : base(ptr) { }
 
     private PuzzleButtonStyle style;
+    private static readonly Color GameRed = new Color(0.906f, 0.396f, 0.31f, 1f);
+    private Color buttonColor = GameRed;   // Button
+    private static readonly Color GameBlue = new Color(0.132f, 0.346f, 0.721f, 1f);
+    private Color handleColor = GameBlue;   // Brake Lever
     private Color standColor = new Color(1f, 0.824f, 0.227f, 1f);   // Brake Lever
 
     internal static readonly Dictionary<int, PuzzleButton> byTarget = new Dictionary<int, PuzzleButton>();
@@ -65,6 +69,7 @@ public class PuzzleButton : BigPuzzleSDK.PuzzleButtonBase {
             Mathf.Approximately(parentScale.y, 0f) ? 1f : 1f / parentScale.y,
             Mathf.Approximately(parentScale.z, 0f) ? 1f : 1f / parentScale.z);
         if (lever) SetupLever(copy.transform, template.transform);
+        else if (buttonColor != GameRed) unpainted = BigPuzzleSDK.GameMesh.Of(BigPuzzleSDK.GameAssets.GamePart.ButtonCap);
 
         // Hide the creator's placeholder
         Renderer placeholder = GetComponent<Renderer>();
@@ -103,14 +108,18 @@ public class PuzzleButton : BigPuzzleSDK.PuzzleButtonBase {
         copy.localScale = new Vector3(scale.x, scale.z, scale.y);   // the turn swaps these two
         copy.localPosition = -(copy.localRotation * Vector3.Scale(copy.localScale, up.localPosition - new Vector3(0f, 0f, BigPuzzleSDK.GameRefs.Button.LeverHeight)));
         AddStand(copy, template);
+        if (handleColor != GameBlue) unpainted = BigPuzzleSDK.GameMesh.Of(BigPuzzleSDK.GameAssets.GamePart.BrakeLever);
         foreach (Collider c in copy.GetComponentsInChildren<Collider>(true)) c.enabled = true;   // the game switches them off on a train nobody is near
         leverUp = up.gameObject;
         leverPulled = pulled.gameObject;
         ShowLever(false);
     }
 
+    private BigPuzzleSDK.GameMesh unpainted;   // still to be painted
+    private Mesh painted;
+
     private Material standPaint;
-    private MeshFilter stand;   // waits for its mesh (see BrakeLeverMesh)
+    private MeshFilter stand;   // waits for its mesh (see GameMesh)
 
     // The stand is not part of what was copied: it belongs to the carriage's dashboard, and its colliders to the carriage
     private void AddStand(Transform copy, Transform template) {
@@ -136,7 +145,7 @@ public class PuzzleButton : BigPuzzleSDK.PuzzleButtonBase {
             source.GetPropertyBlock(block);
             if (!block.isEmpty) shown.SetPropertyBlock(block);
         } catch (Exception) { }
-        BigPuzzleSDK.BrakeLeverMesh.Start();
+        BigPuzzleSDK.GameMesh.Of(BigPuzzleSDK.GameAssets.GamePart.BrakeLeverStand);   // starts reading it
 
         Transform colliders = carriage.Find(BigPuzzleSDK.GameRefs.Button.LeverColliders);
         for (int i = 0; colliders != null && i < colliders.childCount; i++) {
@@ -206,8 +215,13 @@ public class PuzzleButton : BigPuzzleSDK.PuzzleButtonBase {
 
     // Press and release follow the game's record of who is holding the switch (host only)
     private void Update() {
+        if (unpainted != null) {
+            bool lever = style == PuzzleButtonStyle.BrakeLever;
+            painted = unpainted.Repaint(gameObject, lever ? handleColor : buttonColor, lever, lever ? 122f : 204f, out bool ready);
+            if (ready) unpainted = null;
+        }
         if (stand != null) {
-            Mesh mesh = BigPuzzleSDK.BrakeLeverMesh.Get(out bool done);
+            Mesh mesh = BigPuzzleSDK.GameMesh.Of(BigPuzzleSDK.GameAssets.GamePart.BrakeLeverStand).Get(out bool done);
             if (mesh != null) stand.sharedMesh = mesh;
             if (done) stand = null;
         }
@@ -232,6 +246,7 @@ public class PuzzleButton : BigPuzzleSDK.PuzzleButtonBase {
 
     private void OnDestroy() {
         byTarget.Remove(targetId);
+        if (painted != null) UnityEngine.Object.Destroy(painted);
         if (standPaint != null) UnityEngine.Object.Destroy(standPaint);
     }
 }
