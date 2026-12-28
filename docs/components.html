@@ -399,7 +399,162 @@
 <td>Fires the confetti</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#confetti">Link to this</a></div></details><details class="card" id="door"><summary><span class="badge">DO<img src="images/components/door.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Door</span><span class="sum">The game's door.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleDoor</code></p>
+</table></div><a class="permalink" href="#confetti">Link to this</a></div></details><details class="card" id="particle"><summary><span class="badge">PT</span><span class="ttl">Particle</span><span class="sum">Plays one of the game's own particle effects for everyone.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleParticle</code></p>
+<p>Plays one of the game's particle effects at this object when an event or script calls <code>Play()</code></p>
+<p>The effects marked "until Stop" keep going until <code>Stop()</code></p>
+<h4 class="tbl-h">Inspector Settings</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Game Name</td>
+<td>string</td>
+<td>The effect to play.</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Functions</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Host only</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Play()</code></td>
+<td>Yes</td>
+<td>Play the effect</td>
+</tr>
+<tr>
+<td><code>Stop()</code></td>`
+<td>Yes</td>
+<td>Stop the effect</td>
+</tr>
+<tr>
+<td><code>SetParticle(string)</code></td>
+<td>Yes</td>
+<td>Picks another effect by its Game Name, for the next <code>Play</code></td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Variables (read only)</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Particle</code></td>
+<td>string</td>
+<td>The Game Name of the effect that <code>Play</code> plays</td>
+</tr>
+</tbody>
+</table></div>
+<h4 class="tbl-h">Effects</h4>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Game Name</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td colspan="2"><strong>Smoke and Dust</strong></td>
+</tr>
+<tr>
+<td>Dust Puff</td>
+<td><code>ApparitionPuff</code></td>
+</tr>
+<tr>
+<td>Small Dust Puff</td>
+<td><code>ChestPuffParticle</code></td>
+</tr>
+<tr>
+<td>Kicked-Up Dust (until Stop)</td>
+<td><code>FeetParticles</code></td>
+</tr>
+<tr>
+<td>Salon Brush Puff</td>
+<td><code>puffParticle</code></td>
+</tr>
+<tr>
+<td>Smoke Burst</td>
+<td><code>FlareGunProp/<wbr>FlareGunKernal/<wbr>FlareGunFlare/<wbr>FlareParticleSystem/<wbr>FlashParticleSystem</code></td>
+</tr>
+<tr>
+<td>Smoke Machine (until Stop)</td>
+<td><code>TrainSteamParticles</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Fireworks and Sparks</strong></td>
+</tr>
+<tr>
+<td>Firework (bursts 190 m up)</td>
+<td><code>FireworkLauncher/<wbr>FlareParticleSystem</code></td>
+</tr>
+<tr>
+<td>Red Flare Burst (25 m wide)</td>
+<td><code>FlareGunProp/<wbr>FlareGunKernal/<wbr>FlareGunFlare/<wbr>FlareParticleSystem/<wbr>ExplosionParticleSystem</code></td>
+</tr>
+<tr>
+<td>Blue Flare Burst (25 m wide)</td>
+<td><code>FlareGunPropBlue/<wbr>FlareGunKernal/<wbr>FlareGunFlare/<wbr>FlareParticleSystem/<wbr>ExplosionParticleSystem</code></td>
+</tr>
+<tr>
+<td>Green Flare Burst (25 m wide)</td>
+<td><code>FlareGunPropGreen/<wbr>FlareGunKernal/<wbr>FlareGunFlare/<wbr>FlareParticleSystem/<wbr>ExplosionParticleSystem</code></td>
+</tr>
+<tr>
+<td>Yellow Flare Burst (25 m wide)</td>
+<td><code>FlareGunPropYellow/<wbr>FlareGunKernal/<wbr>FlareGunFlare/<wbr>FlareParticleSystem/<wbr>ExplosionParticleSystem</code></td>
+</tr>
+<tr>
+<td>Firework Lights Drift Down</td>
+<td><code>HangingSparks</code></td>
+</tr>
+<tr>
+<td>Falling Sparks (until Stop)</td>
+<td><code>SparkParticleSystem</code></td>
+</tr>
+<tr>
+<td colspan="2"><strong>Other</strong></td>
+</tr>
+<tr>
+<td>Confetti</td>
+<td><code>RewardConfettiParticle</code></td>
+</tr>
+<tr>
+<td>Key Cutter Shavings</td>
+<td><code>CuttingParticles</code></td>
+</tr>
+<tr>
+<td>Cannon Wind Lines</td>
+<td><code>Particles-Lines</code></td>
+</tr>
+<tr>
+<td>Kitchen Timer Pops Open</td>
+<td><code>PomodoroMainParticleSystem</code></td>
+</tr>
+<tr>
+<td>Sweat Drops (until Stop)</td>
+<td><code>SweatParticles</code></td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#particle">Link to this</a></div></details><details class="card" id="door"><summary><span class="badge">DO<img src="images/components/door.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Door</span><span class="sum">The game's door.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleDoor</code></p>
 <figure class="shot" data-path="images/components/door.png"><img src="images/components/door.png" alt="Door" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/door.png</code></figcaption></figure>
 <p>The game's door.</p>
 <h4 class="tbl-h">Inspector Settings</h4>

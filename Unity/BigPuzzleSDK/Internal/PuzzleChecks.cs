@@ -137,6 +137,8 @@ internal static class PuzzleChecks {
             foreach (MeshCollider mc in c.GetComponents<MeshCollider>())
                 if (!mc.convex) list.Add("The Mesh Collider isn't Convex, so it can't tell who is inside. Tick Convex, or use a Box Collider.");
         }
+        if (c is PuzzleParticle particle && string.IsNullOrWhiteSpace(particle.Particle))
+            list.Add("No particle effect picked, so Play does nothing.");
         if (c is PuzzleSoundProof && c.GetComponentsInChildren<Collider>(true).Length == 0)
             list.Add("No collider on this object or its children, so it blocks nothing. Add colliders that cover the walls.");
         if (c is PuzzleMirror) {

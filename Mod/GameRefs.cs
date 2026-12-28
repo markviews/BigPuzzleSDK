@@ -257,12 +257,7 @@ namespace BigPuzzleSDK {
             public const string ExactPath = "LandmarksPlayerCount4/Contents/TallButtonChallenge/Positioner/GourdValet/gourdValetPillowModel";
             public const string TemplateName = "gourdValetPillowModel";
             public const string PreferredPath = "GourdValet/gourdValetPillowModel";
-        }
-
-        // ---- Dust puff ----
-        internal static class DustPuff {
-            public const string ExactPath = "LandmarksNonChallenge/SecretZone/Positioner/Pegtiles/GourdValet/ApparitionPuff";
-            public const string TemplateName = "ApparitionPuff";
+            public const string Dust = "ApparitionPuff", Sound = "sfx_skipAid_gourd_valet_appear_cue";   // when a gourd appears on it
         }
 
         // ---- Mine ----

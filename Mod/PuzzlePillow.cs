@@ -21,7 +21,8 @@ public class PuzzlePillow : MonoBehaviour {
     // lost last time, see PuzzleSave). Shown to every player, late joiners included.
     private SyncedValue syncShown;
     private GameObject copyObject;
-    private PuzzleDustPuff puff;   // the dust and sound of a skipped puzzle's gourd appearing
+    private PuzzleParticle dust;
+    private PuzzleSoundEffect sound;
 
     private void Start() {
         if (syncShown == null) return;
@@ -41,7 +42,11 @@ public class PuzzlePillow : MonoBehaviour {
     }
 
     // Host only: the dust and its sound, for everyone
-    internal void Puff() { if (puff != null) puff.Fire(); }
+    internal void Puff() {
+        if (dust == null || sound == null) return;
+        dust.Play();
+        sound.Play();
+    }
 
     // Called by the loader while the puzzle is still inactive
     internal void SetupPillow() {
@@ -51,8 +56,10 @@ public class PuzzlePillow : MonoBehaviour {
         var puffObject = new GameObject("Puff");
         puffObject.transform.SetParent(transform, false);
         puffObject.transform.position = transform.position + transform.up * -0.53f;   // where the game's sits under its pillow
-        puff = puffObject.AddComponent<PuzzleDustPuff>();
-        puff.SetupPuff();
+        dust = puffObject.AddComponent<PuzzleParticle>();
+        dust.SetParticle(GameRefs.Pillow.Dust);
+        sound = puffObject.AddComponent<PuzzleSoundEffect>();
+        sound.SetSound(GameRefs.Pillow.Sound);
 
         GameObject template = Templates.Find(ExactPath);
         if (template == null) {

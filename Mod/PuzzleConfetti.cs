@@ -245,7 +245,7 @@ public class PuzzleConfetti : MonoBehaviour {
 
     // Finds the audio clips behind the game's sound asset. First looks inside the asset itself;
     // if that finds nothing, falls back to loaded clips whose name matches the asset's name.
-    internal static void CollectClips(Il2CppSystem.Object asset, string assetName, List<AudioClip> clips) {
+    private static void CollectClips(Il2CppSystem.Object asset, string assetName, List<AudioClip> clips) {
         var seen = new List<string>();
         foreach (PropertyInfo prop in asset.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)) {
             if (!prop.CanRead || prop.GetIndexParameters().Length != 0) continue;
