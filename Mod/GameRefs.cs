@@ -130,6 +130,11 @@ namespace BigPuzzleSDK {
         internal static class Item {
             public const string BellName = "cowbell_large_bell";
             public const string SwitchName = "CowbellSwitchSystem";
+            // A backpack's body with the holder in it (Item Socket). The first one is never in play, so nobody can have carried it off
+            public static readonly string[] SocketPaths = {
+                "LandmarksNonChallenge/SecretZone/Positioner/PropShelf1/BackpackProp/Kernal",
+                "LandmarksNonChallenge/PackPavillions/CrevasseBackpackPavilion/BackpackPavilion/PackHanger/PackHanger home/BackpackProp/Kernal",
+                "LandmarksNonChallenge/PackPavillions/ForestBackpackPavilion/BackpackPavilion/PackHanger/PackHanger home/BackpackProp/Kernal" };
             public static readonly string[] RemovedParts = { "CowbellAudio" };
             public static readonly string[] HiddenModels = { "cowbell_large_clapper", "cowbell_medium_bell", "cowbell_small_bell" };
             public static readonly string[] SoundSets = {
@@ -596,6 +601,8 @@ namespace BigPuzzleSDK {
             public const string MatchesConditions = "MatchesConditions";       // CastableOutcome: is this action offered
             public const string ServerSetPinned = "ServerSetPinned";           // Prop: the host puts an item in a holder
             public const string PredictivelyPlaceInHome = "PredictivelyPlaceInHome"; // Prop: a player's own prediction of that
+            public const string LocallySetPinned = "LocallySetPinned";         // Prop: every PC puts it there
+            public const string ServerEmptyAllPockets = "ServerEmptyAllPockets"; // Corpse: its player is back, so it lets go of what is left (host)
             public const string WriteCurrentSaveData = "WriteCurrentSaveData"; // SaveManager: the game saved
             public const string DeleteSave = "Delete";                         // SaveManager: a save was deleted
             public const string MusicPlay = "Play";                            // MusicPlayer: plays a clip

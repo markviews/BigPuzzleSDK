@@ -1937,6 +1937,22 @@ namespace BigPuzzleSDK {
             // Safety net, in case a placement does not go through that check
             Block(harmony, GameRefs.Hooks.ServerSetPinned);          // the host's decision
             Block(harmony, GameRefs.Hooks.PredictivelyPlaceInHome);  // a player's own prediction, so it does not snap in for a moment
+
+            try {   // on every PC, when an item goes into a holder
+                MethodInfo pin = AccessTools.Method(typeof(Prop), GameRefs.Hooks.LocallySetPinned);
+                if (pin == null) throw new MissingMethodException("Prop.LocallySetPinned not found");
+                harmony.Patch(pin, prefix: new HarmonyMethod(typeof(ModGourd).GetMethod(nameof(PinPrefix), BindingFlags.Static | BindingFlags.NonPublic)));
+            } catch (Exception ex) {
+                Plugin.log.LogWarning($"[PuzzleItem] could not hook Prop.LocallySetPinned ({ex.GetType().Name}: {ex.Message}); worn items ignore their pivots");
+            }
+
+            try {
+                MethodInfo back = AccessTools.Method(typeof(Corpse), GameRefs.Hooks.ServerEmptyAllPockets);
+                if (back == null) throw new MissingMethodException("Corpse.ServerEmptyAllPockets not found");
+                harmony.Patch(back, prefix: new HarmonyMethod(typeof(ModGourd).GetMethod(nameof(RevivalPrefix), BindingFlags.Static | BindingFlags.NonPublic)));
+            } catch (Exception ex) {
+                Plugin.log.LogWarning($"[PuzzleItem] could not hook Corpse.ServerEmptyAllPockets ({ex.GetType().Name}: {ex.Message}); hats fall off when their wearer rejoins");
+            }
         }
 
         // A hook of ours that takes the held prop gives it the hook's group before the game looks at it
@@ -1946,12 +1962,12 @@ namespace BigPuzzleSDK {
                 PropHome home = __instance.propHome;
                 PlayerHands hands = playerCharacter.hands;
                 Prop held = hands != null ? hands.heldProp : null;
-                if (home != null && held != null) PuzzleHook.Prime(held, home);
+                if (home != null && held != null) { PuzzleHook.Prime(held, home); PuzzleItem.Prepare(held, home); }
             } catch (Exception) { }
         }
 
         private static void SafeToPlacePrefix(PropHome __instance, Prop prop) {
-            try { PuzzleHook.Prime(prop, __instance); } catch (Exception) { }
+            try { PuzzleHook.Prime(prop, __instance); PuzzleItem.Prepare(prop, __instance); } catch (Exception) { }
         }
 
         private static void OutcomePostfix(CastableOutcome __instance, PlayerCharacter playerCharacter, ref bool __result) {
@@ -1974,6 +1990,7 @@ namespace BigPuzzleSDK {
         private static bool Allowed(Prop prop, PropHome home) {
             if (prop == null || home == null) return true;
             if (moddedProps.Count == 0 && moddedHomes.Count == 0) return true;
+            if (home.pinGroup.ToString().StartsWith("GoesIn") && PuzzleItem.SocketIsFull(prop)) return false;
             // A hook decides for itself what it takes (the game's items and ours alike)
             if (PuzzleHook.Decide(prop, home, out bool hookAnswer)) return hookAnswer;
             // A player's belt, backpack, holster and head (the blindfold) take modded items too
@@ -1998,6 +2015,15 @@ namespace BigPuzzleSDK {
             } catch (Exception ex) {
                 Plugin.log.LogWarning($"[Gourd] could not hook Prop.{method} ({ex.GetType().Name}: {ex.Message}); modded and vanilla gourds are not kept apart");
             }
+        }
+
+        private static void PinPrefix(Prop __instance, PropHome propHome) {
+            try { PuzzleItem.Prepare(__instance, propHome); } catch (Exception) { }
+        }
+
+        private static void RevivalPrefix(Corpse __instance) {
+            try { PuzzleItem.PlayerIsBack(__instance); }
+            catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleItem] could not keep a hat on: {ex.GetType().Name}: {ex.Message}"); }
         }
 
         // Harmony prefix: false skips the game's pinning

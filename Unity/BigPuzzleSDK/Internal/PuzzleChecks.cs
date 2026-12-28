@@ -799,7 +799,58 @@ internal class PuzzleComponentEditor : Editor {
 [CustomEditor(typeof(PuzzleSkipBoard))] internal class PuzzleSkipBoardEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleTelescope))] internal class PuzzleTelescopeEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleSeat))] internal class PuzzleSeatEditor : PuzzleComponentEditor { }
-[CustomEditor(typeof(PuzzleItem))] internal class PuzzleItemEditor : PuzzleComponentEditor { }
+// The wear settings only show while Worn On is set, Remove On Rejoin only for the head, and Socket Pivot only with an Item Socket
+[CustomEditor(typeof(PuzzleItem))] internal class PuzzleItemEditor : PuzzleComponentEditor {
+    // Set by Editor/ItemPoser.cs. The last text is the pivot's field name
+    internal static System.Action<PuzzleItem, string> TogglePose;
+    internal static System.Func<PuzzleItem, string, bool> IsPosing;
+    private string asked;
+
+    // A pivot on one line: its name, the button, then the slot
+    private void PivotLine(SerializedProperty it, GUIContent label) {
+        var item = (PuzzleItem)target;
+        string pivot = it.propertyPath;
+        Rect line = EditorGUILayout.GetControlRect();
+        label = EditorGUI.BeginProperty(line, label, it);
+        Rect slot = EditorGUI.PrefixLabel(line, label);
+        int indent = EditorGUI.indentLevel;
+        EditorGUI.indentLevel = 0;
+        if (TogglePose != null && !EditorUtility.IsPersistent(item)) {
+            bool socket = pivot == "socketPivot";
+            string text = IsPosing(item, pivot) ? "Done" : socket ? "Adjust Socket Pivot" : pivot == "wearPivot" ? "Adjust Wear Pivot" : "Adjust Held Pivot";
+            string tip = socket ? "Shows a player in the Scene view wearing this item, with a walkie talkie in its socket: move and turn the walkie talkie until it looks right."
+                : "Shows a player in the Scene view with this item on them: move and turn the item until it looks right.";
+            if (GUI.Button(new Rect(slot.x, slot.y, 130f, slot.height), new GUIContent(text, tip))) asked = pivot;
+            slot.xMin += 134f;
+        }
+        EditorGUI.PropertyField(slot, it, GUIContent.none);
+        EditorGUI.indentLevel = indent;
+        EditorGUI.EndProperty();
+    }
+
+    public override void OnInspectorGUI() {
+        PuzzleChecks.DrawInfo((Component)target);
+        serializedObject.Update();
+        SerializedProperty it = serializedObject.GetIterator();
+        for (bool enter = true; it.NextVisible(enter); enter = false) {
+            string p = it.propertyPath;
+            bool nested = p == "wearPivot" || p == "disableCollidersWhileWorn" || p == "removeOnRejoin" || p == "itemSocket" || p == "socketPivot";
+            if ((nested || p == "onPutOn" || p == "onTakenOff") && serializedObject.FindProperty("wornOn").enumValueIndex == 0) continue;
+            if (p == "removeOnRejoin" && serializedObject.FindProperty("wornOn").enumValueIndex != 1) continue;
+            if (p == "socketPivot" && serializedObject.FindProperty("itemSocket").enumValueIndex == 0) continue;
+            int indent = EditorGUI.indentLevel;
+            if (nested) EditorGUI.indentLevel += p == "socketPivot" ? 2 : 1;
+            // The fields keep their names: old puzzles use them
+            var label = new GUIContent(p == "pivot" ? "Held Pivot" : p == "useAnimation" ? "Animations" : it.displayName, it.tooltip);
+            if (p == "pivot" || p == "wearPivot" || p == "socketPivot") PivotLine(it, label);
+            else using (new EditorGUI.DisabledScope(p == "m_Script")) EditorGUILayout.PropertyField(it, label, true);
+            EditorGUI.indentLevel = indent;
+        }
+        serializedObject.ApplyModifiedProperties();
+        if (asked != null) { string pivot = asked; asked = null; TogglePose((PuzzleItem)target, pivot); }
+        PuzzleChecks.DrawHelpBoxes((Component)target);
+    }
+}
 [CustomEditor(typeof(PuzzleHook))] internal class PuzzleHookEditor : PuzzleComponentEditor { }
 // The sign's text keeps up with the board: when Size changes, the text box (the TextMeshPro child) is resized and moved to match,
 // if it still sits where the editor put it. "Fix text to board" does it by hand whatever the box was.

@@ -74,6 +74,7 @@ public static class GamePreviews {
             pickMeshes.Clear();
         };
         Selection.selectionChanged += RedirectSelection;
+        Selection.selectionChanged += () => nextTick = 0;   // the player on a wear pivot shows at once
         SceneView.duringSceneGui += HandleClicks;
     }
 
@@ -98,6 +99,65 @@ public static class GamePreviews {
         var gone = new List<MonoBehaviour>();
         foreach (var kv in previews) if (kv.Key == null || !seen.Contains(kv.Key)) gone.Add(kv.Key);
         foreach (MonoBehaviour c in gone) Remove(c);
+        RefreshWearer();
+    }
+
+    // ---- The player on a Custom Item's Wear Pivot while that pivot is selected ----
+    // Where the pivot goes on the corpse's template, by Worn On (measured in game)
+    internal static readonly Vector3[] WearSpots = { Vector3.zero, new Vector3(0f, 0.584f, 0f), new Vector3(0f, 0.321f, -0.128f), new Vector3(0f, -0.036f, 0f) };
+    private static GameObject wearer;
+    private static Transform wearerAt;
+    private static Vector3 wearerSpot;
+
+    private static void RefreshWearer() {
+        Transform at = BigWalkGameModels.Ready ? Selection.activeTransform : null;
+        if (at != null && !IsWearPivot(at, out wearerSpot)) at = null;
+        if (at != null && at == wearerAt && wearer != null) { FollowWearer(); return; }
+        if (wearer != null) { UnityEngine.Object.DestroyImmediate(wearer); SceneView.RepaintAll(); }
+        wearerAt = at;
+        wearer = at != null ? MakePlayer(at.gameObject, " wearer") : null;
+        if (wearer == null) return;
+        FollowWearer();
+        SceneView.RepaintAll();
+    }
+
+    // A player standing in this object's scene (null until the game models are imported)
+    internal static GameObject MakePlayer(GameObject near, string name) => MakeModel("PuzzleVanillaItem Corpse", near, name);
+
+    internal static GameObject MakeModel(string model, GameObject near, string name) {
+        Template template = BigWalkGameModels.Ready ? PreviewTable.Find(model) : null;
+        if (template == null) return null;
+        var root = new GameObject(Prefix + name) { hideFlags = HideFlags.HideAndDontSave };
+        SceneManager.MoveGameObjectToScene(root, near.scene);
+        foreach (Part part in template.parts) {
+            Mesh mesh = BigWalkGameModels.Get(part.mesh, part.vertices);
+            if (mesh == null) continue;
+            GameObject go = MakePart(root.transform, part, near.layer);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mats = new Material[mesh.subMeshCount];
+            for (int i = 0; i < mats.Length; i++) {
+                Kind kind = i < part.kinds.Length ? part.kinds[i] : Kind.VertexColor;
+                mats[i] = kind == Kind.CorpseHead ? CorpseMaterial(CorpseOwn[0]) : kind == Kind.CorpseTorso ? CorpseMaterial(CorpseOwn[1]) : kind == Kind.CorpseLegs ? CorpseMaterial(CorpseOwn[2])
+                    : kind == Kind.Tinted ? TintMaterial(new Color(1f, 0.78f, 0.1f)) : MaterialFor(kind);
+            }
+            go.AddComponent<MeshRenderer>().sharedMaterials = mats;
+        }
+        return root;
+    }
+
+    private static void FollowWearer() {
+        if (wearer != null && wearerAt != null)
+            wearer.transform.SetPositionAndRotation(wearerAt.position - wearerAt.rotation * wearerSpot, wearerAt.rotation);
+    }
+
+    private static bool IsWearPivot(Transform at, out Vector3 spot) {
+        spot = Vector3.zero;
+        foreach (PuzzleItem item in at.root.GetComponentsInChildren<PuzzleItem>(true)) {
+            var so = new SerializedObject(item);
+            int on = so.FindProperty("wornOn").enumValueIndex;
+            if (on > 0 && so.FindProperty("wearPivot").objectReferenceValue == at) { spot = WearSpots[on]; return true; }
+        }
+        return false;
     }
 
     // Most components always use the game's own size in-game, so their object's scale is kept
@@ -118,6 +178,7 @@ public static class GamePreviews {
 
     // Moves every preview to where its component is now
     private static void Follow() {
+        FollowWearer();
         foreach (var kv in previews) {
             MonoBehaviour c = kv.Key;
             Preview p = kv.Value;
@@ -992,7 +1053,7 @@ public static class GamePreviews {
 
     private static void HandleClicks(SceneView view) {
         Event e = Event.current;
-        if (e.button != 0 || e.alt) return;
+        if (e.button != 0 || e.alt || PuzzleItem.posing) return;
         if (e.rawType == EventType.MouseDown) {
             downAt = e.mousePosition;
             downPending = GUIUtility.hotControl == 0;   // not on a move/rotate/scale handle

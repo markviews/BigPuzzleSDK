@@ -154,6 +154,7 @@ public class PuzzleHook : PuzzleVanillaCopy {
     internal static PuzzleHookAccepts KindOf(Prop prop) {
         if (itemKinds.TryGetValue(prop.Pointer, out PuzzleVanillaItemType known)) return FlagOf(known);
         try {
+            foreach (PuzzleItem custom in PuzzleItem.Items()) if (custom.GameProp.Pointer == prop.Pointer) return PuzzleHookAccepts.None;   // (a worn one has the same groups as a backpack)
             var groups = prop.propGroups;
             if (groups.Contains(PropGroup.Backpack)) return PuzzleHookAccepts.Backpack;
             if (groups.Contains(PropGroup.WearHolster)) return PuzzleHookAccepts.Belt;

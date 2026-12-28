@@ -612,6 +612,8 @@ public partial class PuzzleVanillaItem : PuzzleVanillaCopy, ISavedHeld {
 
     public bool CountsAsHeld() {
         if (!Find()) return false;
+        PuzzleItem holder = PuzzleItem.SocketHolding(prop);
+        if (holder != null) return holder.SocketSaves;
         if (IsCarried()) return true;
         return fromSave && NearSpawn();
     }

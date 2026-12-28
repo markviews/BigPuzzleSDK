@@ -519,6 +519,8 @@ internal static class PuzzleSave {
         if (prop == null) return Lost;
         try {
             if (prop.exclusiveHolder != null) return Held;   // in someone's hands
+            PuzzleItem holder = PuzzleItem.SocketHolding(prop);
+            if (holder != null) return holder.SocketSaves ? Held : Lost;
             if (prop.isInInventory) return Held;
             PropHome home = prop.currentHome;
             if (home == null) return Lost;

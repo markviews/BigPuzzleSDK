@@ -695,9 +695,9 @@
 </thead>
 <tbody>
 <tr>
-<td>Pivot</td>
+<td>Held Pivot</td>
 <td>Transform</td>
-<td>Optional empty object marking where the item is held from and which way it points.</td>
+<td>Empty object marking where the item is held</td>
 </tr>
 <tr>
 <td>Mass</td>
@@ -710,7 +710,7 @@
 <td>Grab, release and bump sounds copied from a game item: <code>Peg</code>, <code>Cowbell</code>, <code>Buoy</code>, <code>Football</code>, <code>Cannonball</code>, <code>Torch</code>, <code>FoldingChair</code>, <code>WalkieTalkie</code>, <code>Binoculars</code>, <code>Kettle</code>, <code>NightVisionGoggles</code>, <code>LaserPointer</code>, <code>Clock</code>, <code>Pomodoro</code>, <code>Sign</code>, <code>FlareGun</code>, <code>Blindfold</code>, <code>Megaphone</code>, <code>SalonBrush</code>, <code>Laptop</code>, <code>FoldingMap</code>, <code>CoordinatesTracker</code>, <code>GourdHolder</code>, <code>GourdCradle</code>, <code>Key</code>, <code>PermoSign</code>.</td>
 </tr>
 <tr>
-<td>Use Animation</td>
+<td>Animations</td>
 <td>PuzzleItemUseAnimation</td>
 <td>The animation the player plays while using the item: Binoculars, Laser Pointer, Night Vision Goggles, Megaphone, Walkie Talkie and Cannonball stay on while the use button is held; Flare Gun, Salon Brush, Buoy, Football, Torch, Cowbell and Radio play once when it is pressed.</td>
 </tr>
@@ -723,6 +723,36 @@
 <td>Saves On Reload</td>
 <td>bool</td>
 <td>Show up at spawn if it was held when the session ended.</td>
+</tr>
+<tr>
+<td>Worn On</td>
+<td>PuzzleWornOn</td>
+<td><code>None</code>, <code>Head</code>, <code>Back</code> or <code>Hips</code></td>
+</tr>
+<tr>
+<td>Wear Pivot</td>
+<td>Transform</td>
+<td>Empty object marking where the item is worn</td>
+</tr>
+<tr>
+<td>Disable Colliders While Worn</td>
+<td>bool</td>
+<td>Off by default, like the game's own items. On: the wearer doesn't get stuck in doorways. It can still be clicked to take it off.</td>
+</tr>
+<tr>
+<td>Remove On Rejoin</td>
+<td>bool</td>
+<td>Shown when worn on the head. It falls off when its wearer leaves and rejoins, like the game's blindfold.</td>
+</tr>
+<tr>
+<td>Item Socket</td>
+<td>PuzzleItemSocket</td>
+<td><code>None</code>, <code>Backpack</code>, <code>Belt</code> or <code>Both</code>: lets this item hold another one, like a backpack</td>
+</tr>
+<tr>
+<td>Socket Pivot</td>
+<td>Transform</td>
+<td>Empty object marking where the item is held in the socket</td>
 </tr>
 </tbody>
 </table></div>
@@ -742,6 +772,10 @@
 <tr>
 <td>On Dropped</td>
 <td>Let go of</td>
+</tr>
+<tr>
+<td>On Put On / On Taken Off</td>
+<td>A player got it put on / it came off them</td>
 </tr>
 <tr>
 <td>On Use</td>
@@ -766,7 +800,7 @@
 <tr>
 <td><code>IsHeld</code></td>
 <td>bool</td>
-<td>Held (hand, belt or backpack).</td>
+<td>Held (hand, belt, backpack or worn).</td>
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#custom-item">Link to this</a></div></details><details class="card" id="seat"><summary><span class="badge">CC<img src="images/components/seat.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Custom Chair</span><span class="sum">Your own model as a seat</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleSeat</code></p>

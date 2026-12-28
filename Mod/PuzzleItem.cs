@@ -12,7 +12,7 @@ public enum PuzzleItemSounds { Peg, Cowbell, Buoy, Football, Cannonball, Torch, 
 // players pick up, carry and throw like the game's. Built on a copy of the game's large cowbell
 // (all its pick-up, physics and network parts), with the cowbell's model and sounds taken out and
 // the creator's model put in. The host spawns it for everyone (see PuzzleVanillaCopy).
-public class PuzzleItem : PuzzleVanillaCopy, ISavedHeld {
+public partial class PuzzleItem : PuzzleVanillaCopy, ISavedHeld {
     public PuzzleItem(IntPtr ptr) : base(ptr) { }
 
     // Set in the Inspector (filled in by the loader); the names must match the Unity-side fields
@@ -21,12 +21,18 @@ public class PuzzleItem : PuzzleVanillaCopy, ISavedHeld {
     private PuzzleItemUseAnimation useAnimation = PuzzleItemUseAnimation.None;   // played while a player uses the item
     private bool canBelt = true;           // can go on a player's belt (holster)
     private bool canBackpack = true;       // can go in a player's backpack
+    private PuzzleWornOn wornOn = PuzzleWornOn.None;   // another player can put it there (one item per place, the game's blindfold, backpack and belt included)
+    private Transform wearPivot;           // optional: the point of the item that goes on that place, facing the way the player looks
+    private bool disableCollidersWhileWorn = false;   // so the wearer doesn't get stuck in doorways
+    private bool removeOnRejoin;   // Head: falls off when the wearer rejoins, like the game's blindfold
     private bool savesOnReload = true;     // saved like gourds: held when the game saves or reloads = back at the spawn area
     private Transform pivot;               // optional: the point (and direction) the item is held, thrown and spun around
 
     // Filled in by the loader from the UnityEvents wired up in the Inspector
     private PuzzleEvent onPickedUp;
     private PuzzleEvent onDropped;
+    private PuzzleEvent onPutOn;
+    private PuzzleEvent onTakenOff;
     private PuzzleEvent onUse;
     private PuzzleEvent onRelease;
 
@@ -150,6 +156,8 @@ public class PuzzleItem : PuzzleVanillaCopy, ISavedHeld {
                 box = Grow(box, mf.sharedMesh.bounds, toThis);
                 any = true;
             }
+            // The items' layer: the game only hides parts on it from a player who wears the item
+            foreach (Transform part in child.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = bell.gameObject.layer;
             Vector3 inPos = child.localPosition;     // where it sits on this object
             Quaternion inRot = child.localRotation;
             child.SetParent(kernal, false);
@@ -169,6 +177,8 @@ public class PuzzleItem : PuzzleVanillaCopy, ISavedHeld {
         // Colliders the creator gave the object replace that box (it stays, 1 mm wide, so the game's list of the item's colliders is intact)
         try { UseCreatorColliders(shapes, bell, collider, box); } catch (Exception ex) { log.LogWarning($"[PuzzleItem] '{name}': could not use the object's own colliders ({ex.GetType().Name}: {ex.Message}); it keeps a box."); }
 
+        foreach (Collider c in kernal.GetComponentsInChildren<Collider>(true)) if (c != null && !c.isTrigger) solid.Add(c);
+        try { SetupSocket(); } catch (Exception ex) { log.LogWarning($"[PuzzleItem] '{name}': could not make its Item Socket: {ex.GetType().Name}: {ex.Message}"); }
         ApplyGroups();
         ApplySounds();
 
@@ -235,6 +245,9 @@ public class PuzzleItem : PuzzleVanillaCopy, ISavedHeld {
             if (groups == null) { Plugin.log.LogWarning($"[PuzzleItem] '{name}': the item has no group list, so belt / backpack can't be set."); return; }
             SetGroup(groups, PropGroup.GoesInBackpack, canBackpack);
             SetGroup(groups, PropGroup.GoesInHolster, canBelt);
+            SetGroup(groups, PropGroup.Blindfold, wornOn == PuzzleWornOn.Head);
+            SetGroup(groups, PropGroup.Backpack, wornOn == PuzzleWornOn.Back);
+            SetGroup(groups, PropGroup.WearHolster, wornOn == PuzzleWornOn.Hips);
             ApplyCustomHomes();
         } catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleItem] '{name}': could not set belt / backpack: {ex.GetType().Name}: {ex.Message}"); }
     }
@@ -252,8 +265,37 @@ public class PuzzleItem : PuzzleVanillaCopy, ISavedHeld {
             }
             AddHome(keep, PropGroup.GoesInBackpack, canBackpack);
             AddHome(keep, PropGroup.GoesInHolster, canBelt);
+            // The player's own holders, measured on the game's player: the head's centre facing forward, the back facing
+            // backward, and the belt pouch's place (to the left behind the hips' centre)
+            if (wornOn == PuzzleWornOn.Head) keep.Add(Worn(PropGroup.Blindfold, wearPivot, Vector3.zero, 0f));
+            if (wornOn == PuzzleWornOn.Back) keep.Add(Worn(PropGroup.Backpack, wearPivot, Vector3.zero, 180f));
+            if (wornOn == PuzzleWornOn.Hips) keep.Add(Worn(PropGroup.WearHolster, wearPivot, new Vector3(0f, 0f, -0.238f), 118f));
             prop.customHomes = new Il2CppInterop.Runtime.InteropTypes.Arrays.Il2CppStructArray<PropCustomHome>(keep.ToArray());
         } catch (Exception ex) { Plugin.log.LogWarning($"[PuzzleItem] '{name}': could not set belt / backpack positions: {ex.GetType().Name}: {ex.Message}"); }
+    }
+
+    // Before an item goes into a holder. The game only uses an item's own pose in a holder that asks for it, and a player's
+    // head and back don't (the game's blindfold and backpack have no pose for them, so they sit as before)
+    internal static void Prepare(Prop item, PropHome home) {
+        if (item == null || home == null) return;
+        if (home.parentCharacter != null || home.GetComponentInParent<CorpseLooks>(true) != null) {   // an offline player still wears it
+            if (home.hasPositionGroup || (home.pinGroup != PropGroup.Blindfold && home.pinGroup != PropGroup.Backpack && home.pinGroup != PropGroup.WearHolster)) return;
+            home.positionGroup = home.pinGroup;
+            home.hasPositionGroup = true;
+        } else PrepareSocket(item, home);
+    }
+
+    // The item's pose in a player's holder, so that the pivot lands on 'spot' and points where the player looks
+    private PropCustomHome Worn(PropGroup group, Transform at, Vector3 spot, float turn) {
+        Transform item = prop.transform;
+        if (at == null) at = item;
+        Quaternion back = Quaternion.Inverse(item.rotation);
+        Quaternion rotation = Quaternion.Euler(0f, turn, 0f) * Quaternion.Inverse(back * at.rotation);
+        var home = new PropCustomHome();
+        home.propGroup = group;
+        home.position = spot - rotation * (back * (at.position - item.position));
+        home.rotation = rotation.eulerAngles;
+        return home;
     }
 
     private static void AddHome(List<PropCustomHome> list, PropGroup group, bool wanted) {
@@ -320,6 +362,8 @@ public class PuzzleItem : PuzzleVanillaCopy, ISavedHeld {
     // What the save file records as "held": carried, or (while it came from the save and hasn't left)
     // lying at the spawn area
     public bool CountsAsHeld() {
+        PuzzleItem holder = SocketHolding(prop);
+        if (holder != null) return holder.SocketSaves;
         if (IsCarried()) return true;
         return fromSave && NearSpawn();
     }
@@ -372,6 +416,7 @@ public class PuzzleItem : PuzzleVanillaCopy, ISavedHeld {
 
     // Host: events when a player picks it up or lets go (in a backpack counts as held)
     internal void Watch() {
+        WatchWorn();
         if (prop == null || Time.time < nextCheck) return;
         nextCheck = Time.time + 0.1f;
         bool now = false;
