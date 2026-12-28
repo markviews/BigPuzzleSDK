@@ -71,6 +71,7 @@ public static class GamePreviews {
             tintMaterials.Clear();
             foreach (Material m in corpseMaterials.Values) if (m != null) UnityEngine.Object.DestroyImmediate(m);
             corpseMaterials.Clear();
+            PreviewSkins.Clear();
             pickMeshes.Clear();
         };
         Selection.selectionChanged += RedirectSelection;
@@ -382,6 +383,11 @@ public static class GamePreviews {
             tint = PuzzleGourdColor(c);
             key += "|" + ColorUtility.ToHtmlStringRGB(tint);
         }
+        if (c.GetType().Name == "PuzzleCirclePeg") {   // the face: the chosen Color (white = the game's own red)
+            Color chosen = new SerializedObject(c).FindProperty("color").colorValue;
+            tint = new Color(chosen.r, chosen.g, chosen.b, 1f);
+            key += "|" + ColorUtility.ToHtmlStringRGB(tint);
+        }
         if (c.GetType().Name == "PuzzleMapMarker") {   // the gourd: the puzzle's Gourd Color (PuzzleSDK)
             tint = PuzzleGourdColor(c);
             key += "|" + ColorUtility.ToHtmlStringRGB(tint);
@@ -600,6 +606,7 @@ public static class GamePreviews {
                     : kind == Kind.CorpseHead ? CorpseMaterial(corpseColors[0]) : kind == Kind.CorpseTorso ? CorpseMaterial(corpseColors[1]) : kind == Kind.CorpseLegs ? CorpseMaterial(corpseColors[2]) : MaterialFor(kind);
             }
             if (key.EndsWith(" Camo")) for (int s = 0; s < mats.Length; s++) mats[s] = TintMaterial(CamoColor);   // the camo box has no glass: every part is the camouflage
+            for (int s = 0; s < mats.Length; s++) mats[s] = PreviewSkins.For(key.Split('|')[0], part.mesh, s, tint) ?? mats[s];
             string ownerType = owner.GetType().Name;
             // Without the vertex colours: these have the game's own colour there
             if (ownerType == "PuzzleButton" && part.mesh == "BasicPushButton" || part.mesh == "TrainSwitchBlue") mats[0] = CorpseMaterial(tint);
@@ -903,7 +910,7 @@ public static class GamePreviews {
         dots.AddComponent<MeshFilter>().sharedMesh = Resources.GetBuiltinResource<Mesh>("Quad.fbx");
         dots.AddComponent<MeshRenderer>().sharedMaterial = DotMaterial();
 
-        TMP_FontAsset font = TMP_Settings.defaultFontAsset;
+        TMP_FontAsset font = DefaultFont;
         if (font == null) {
             if (!warnedFont) Debug.LogWarning("[PuzzleSDK] Timer preview: no TextMesh Pro font found (Window > TextMeshPro > Import TMP Essential Resources).");
             warnedFont = true;
@@ -923,6 +930,8 @@ public static class GamePreviews {
         foreach (Transform child in go.transform) child.gameObject.hideFlags = HideFlags.HideAndDontSave;   // TMP sub-meshes
     }
     private static bool warnedFont;
+    // (without the imported TMP Essential Resources, defaultFontAsset throws)
+    internal static TMP_FontAsset DefaultFont => Resources.Load("TMP Settings") != null ? TMP_Settings.defaultFontAsset : null;
 
     private static string DefaultText(MonoBehaviour item) {
         SerializedProperty p = new SerializedObject(item).FindProperty("defaultText");
@@ -933,7 +942,7 @@ public static class GamePreviews {
     // size, spacing and place. The game's fonts (Manrope, Courier Prime Sans) aren't here, so the letter widths differ a little.
     private static void MakeItemSignText(Transform root, string content, int layer, bool permo) {
         if (string.IsNullOrEmpty(content)) return;
-        TMP_FontAsset font = TMP_Settings.defaultFontAsset;
+        TMP_FontAsset font = DefaultFont;
         if (font == null) {
             if (!warnedFont) Debug.LogWarning("[PuzzleSDK] Sign preview: no TextMesh Pro font found (Window > TextMeshPro > Import TMP Essential Resources).");
             warnedFont = true;
@@ -1166,7 +1175,7 @@ public static class GamePreviews {
             glass = Make(shader, new Color(0.865f, 0.898f, 0.961f, 0.22f), false, true);
             screen = Make(shader, new Color(0.035f, 0.035f, 0.04f, 1f), false, false);
             plain = Make(shader, new Color(0.92f, 0.91f, 0.88f, 1f), false, false);
-            redTint = Make(shader, new Color(1f, 0.22f, 0.2f, 1f), true, false);   // the red buoy: vertex colours, pushed to red
+            redTint = Make(shader, new Color(0.95f, 0.45f, 0.8f, 1f), true, false);   // the red buoy: orange vertex colours, pushed to red
         }
         if (kind == Kind.Cannonball) {
             Texture2D skin = BigWalkGameModels.GetTexture("Cannonball_BaseColor");
@@ -1214,7 +1223,7 @@ public static class GamePreviews {
         return m;
     }
 
-    private static Material Make(Shader shader, Color color, bool useVertexColor, bool transparent) {
+    internal static Material Make(Shader shader, Color color, bool useVertexColor, bool transparent) {
         var m = new Material(shader) { hideFlags = HideFlags.HideAndDontSave };
         m.SetColor("_Color", color);
         m.SetFloat("_VertexColor", useVertexColor ? 1f : 0f);

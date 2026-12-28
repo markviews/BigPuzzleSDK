@@ -149,7 +149,7 @@ public static class ProjectThumbnails {
                 var mats = new Material[mesh.subMeshCount];
                 for (int s = 0; s < mats.Length; s++) {
                     Kind kind = s < part.kinds.Length ? part.kinds[s] : Kind.VertexColor;
-                    mats[s] = kind == Kind.PegTileFace ? GamePreviews.TileMaterial(tile) : kind == Kind.BrushPaint ? GamePreviews.CorpseMaterial(GamePreviews.BrushTint(c)) : GamePreviews.MaterialFor(kind);
+                    mats[s] = kind == Kind.PegTileFace ? GamePreviews.TileMaterial(tile) : kind == Kind.BrushPaint ? GamePreviews.CorpseMaterial(GamePreviews.BrushTint(c)) : PreviewSkins.For(label, part.mesh, s, Color.white) ?? GamePreviews.MaterialFor(kind);
                 }
                 draws.Add(new Draw { mesh = mesh, matrix = partMatrix, materials = mats });
             }
@@ -220,7 +220,7 @@ public static class ProjectThumbnails {
             matrix = face * Matrix4x4.Scale(new Vector3(0.80f, 0.278f, 1f)),
             materials = new[] { GamePreviews.DotMaterial() },
         });
-        TMP_FontAsset font = TMP_Settings.defaultFontAsset;
+        TMP_FontAsset font = GamePreviews.DefaultFont;
         if (font == null) return;
         var go = new GameObject("BigPuzzleSDK thumbnail text") { hideFlags = HideFlags.HideAndDontSave };
         temporary.Add(go);

@@ -41,8 +41,8 @@ public sealed class WorldMeshObject {
     public AssetEntry mesh;      // null for one of Unity's own shapes (see builtinMesh)
     public RippedMesh generated; // a mesh the SDK builds itself (the train track): used instead of mesh
     public Texture2D colorTexture;   // the map room's miniature world: the colours the game paints it with, to be drawn with the mesh's UVs (otherwise null)
-    public bool hasColorOverride;   // the game gives this object its own colour (a PropertyBlockHelper on it): that colour is used
-    public Color colorOverride;
+    public Dictionary<int, Color> slotColors;   // material slot -> its colour on this object, where the game changes it (PropertyBlockHelper components), or null
+    public bool[] vertexColors;     // per material: the game multiplies it with the mesh's vertex colours
     public long builtinMesh;     // Unity's built-in shapes live in the engine, not in the game files: 10202 cube, 10206 cylinder, 10207 sphere, 10208 capsule, 10209 plane, 10210 quad
     public string[] materials;   // keys for the Func returned by Read: one per material of the renderer
     public int firstSubMesh, subMeshCount;   // static-batched: only these parts of the (combined) mesh belong to this object, and the mesh is already in world space (matrix is then the identity)
@@ -118,7 +118,7 @@ public static class BigWalkWorld {
         var rendererMaterials = new Dictionary<long, List<KeyValuePair<int, long>>>();
         var terrainObjects = new List<KeyValuePair<long, KeyValuePair<int, long>>>();
         var rendererObject = new Dictionary<long, long>();          // mesh renderer -> its game object
-        var rendererColor = new Dictionary<long, Color>();          // mesh renderer -> colour set by a PropertyBlockHelper
+        var rendererColor = new Dictionary<long, Dictionary<int, SlotTint>>();   // mesh renderer -> the colours set by PropertyBlockHelpers, by material slot
         var helperScripts = new Dictionary<string, bool>();         // script (file#id) -> is it PropertyBlockHelper
         var bigBehaviours = new List<SerializedFile.ObjectInfo>();  // scripts' data of a size that can hold a spline (see AddTrainTrack)
 
@@ -237,7 +237,7 @@ public static class BigWalkWorld {
         foreach (List<AssetEntry> list in assets.meshes.Values)
             foreach (AssetEntry e in list) meshIndex[e.file.name + "#" + e.pathId] = e;
 
-        var colorOfObject = new Dictionary<long, Color>();
+        var colorOfObject = new Dictionary<long, Dictionary<int, SlotTint>>();
         foreach (var rc in rendererColor)
             if (rendererObject.TryGetValue(rc.Key, out long ownerGo)) colorOfObject[ownerGo] = rc.Value;
 
@@ -277,7 +277,7 @@ public static class BigWalkWorld {
                     materialKeys.Add(mf == null ? "" : mf.name + "#" + m.Value);
                 }
             Texture2D miniature = mesh != null && mesh.name == "MaproomTerrainMesh" ? colors.Maproom() : null;
-            var entry = new WorldMeshObject { colorTexture = miniature, deathFloor = floor, alwaysSmall = IsUnderName(trId, transforms, gameObjects, SmallFolderName), nodeId = trId, worldMatrix = world, name = name, group = GroupOf(name), matrix = world, mesh = mesh, builtinMesh = builtin, materials = materialKeys.ToArray() };
+            var entry = new WorldMeshObject { colorTexture = miniature, deathFloor = floor, alwaysSmall = IsUnderName(trId, transforms, gameObjects, SmallFolderName), nodeId = trId, worldMatrix = world, name = name, group = GroupOf(name), matrix = world, mesh = mesh, builtinMesh = builtin, materials = materialKeys.ToArray(), vertexColors = materialKeys.ConvertAll(colors.UsesVertexColors).ToArray() };
             if (mesh != null && mesh.name == "EndingWall" && wallMaterials == null) wallMaterials = entry.materials;
             // The game merges ("statically batches") many objects into big combined meshes whose vertices are already in world space;
             // each object then owns just a few sub-meshes of it and must not be moved by its own transform again
@@ -286,7 +286,11 @@ public static class BigWalkWorld {
                 entry.subMeshCount = batch.Value;
                 entry.matrix = Matrix4x4.identity;
             }
-            if (colorOfObject.TryGetValue(go, out Color overrideColor)) { entry.hasColorOverride = true; entry.colorOverride = overrideColor; }
+            if (colorOfObject.TryGetValue(go, out var tints)) {
+                entry.slotColors = new Dictionary<int, Color>();
+                foreach (var tint in tints)
+                    if (tint.Key >= 0 && tint.Key < entry.materials.Length) entry.slotColors[tint.Key] = colors.Material(entry.materials[tint.Key], tint.Value);
+            }
             objects.Add(entry);
         }
         var syntheticNodes = new Dictionary<long, WorldNode>();
@@ -449,7 +453,7 @@ public static class BigWalkWorld {
             }
 
             long baseId = -1000000;
-            var blue = new Color(0.18f, 0.28f, 0.85f);
+            var blue = new Color(0.286f, 0.431f, 0.702f);
             var parts = new[] {
                 new KeyValuePair<string, KeyValuePair<MeshBuilder, Color>>("TrainTrack_Beam", new KeyValuePair<MeshBuilder, Color>(beam, blue)),
                 new KeyValuePair<string, KeyValuePair<MeshBuilder, Color>>("TrainTrack_Pillars", new KeyValuePair<MeshBuilder, Color>(pillars, blue)),
@@ -461,7 +465,7 @@ public static class BigWalkWorld {
                 objects.Add(new WorldMeshObject {
                     nodeId = id, worldMatrix = world, matrix = world, name = parts[i].Key, group = parts[i].Key,
                     generated = parts[i].Value.Key.Build(parts[i].Key), materials = new string[0],
-                    hasColorOverride = true, colorOverride = parts[i].Value.Value,
+                    slotColors = new Dictionary<int, Color> { [0] = parts[i].Value.Value },
                 });
             }
         } catch (Exception) { /* no track in the preview if the spline isn't laid out as expected */ }
@@ -544,10 +548,12 @@ public static class BigWalkWorld {
 
     // ---- per-object colours ----
 
-    // The game gives many objects their own colour with a PropertyBlockHelper component (target renderer + a list of named values).
-    // Reads one, if the MonoBehaviour at o is one, and remembers its colour for the renderer it targets.
+    private struct SlotTint { public string name; public Color color; }
+
+    // The game gives many objects their own colour with a PropertyBlockHelper component (its renderers, a material slot and a list of named values).
+    // Reads one, if the MonoBehaviour at o is one, and remembers its colour for the renderers it targets.
     private static void ReadColorHelper(byte[] bytes, SerializedFile.ObjectInfo o, GameAssets assets, SerializedFile scene,
-                                        Dictionary<string, bool> helperScripts, Dictionary<long, Color> rendererColor) {
+                                        Dictionary<string, bool> helperScripts, Dictionary<long, Dictionary<int, SlotTint>> rendererColor) {
         try {
             int start = (int)o.byteStart, end = start + (int)o.byteSize;
             int scriptFile = BitConverter.ToInt32(bytes, start + 16);
@@ -571,14 +577,18 @@ public static class BigWalkWorld {
                 helperScripts[key] = isHelper;
             }
             if (!isHelper) return;
-            if (BitConverter.ToInt32(bytes, start + 32) != 0) return;               // target renderer lives in another file
-            long renderer = BitConverter.ToInt64(bytes, start + 36);
+            var renderers = new List<long>();
+            if (BitConverter.ToInt32(bytes, start + 32) == 0) renderers.Add(BitConverter.ToInt64(bytes, start + 36));   // (0: in this file)
+            int more = BitConverter.ToInt32(bytes, start + 44), at = start + 48;
+            if (more < 0 || at + more * 12 + 4 > end) return;
+            for (int i = 0; i < more; i++, at += 12) if (BitConverter.ToInt32(bytes, at) == 0) renderers.Add(BitConverter.ToInt64(bytes, at + 4));
+            int slot = BitConverter.ToInt32(bytes, at);                              // which of the renderers' materials it colours
 
             // The named values: a length-prefixed name starting with '_' then its value; only colour-like names are used
-            string[] wanted = { "_TintColor", "_RColor", "_MainColor" };
+            string[] wanted = { "_TintColor", "_Tint", "_RColor", "_MainColor" };
             int best = int.MaxValue;
             Color found = Color.white;
-            for (int i = start + 44; i < end - 24; i += 4) {
+            for (int i = at + 4; i < end - 24; i += 4) {
                 int len = BitConverter.ToInt32(bytes, i);
                 if (len < 3 || len > 40 || bytes[i + 4] != (byte)'_' || i + 4 + len + 16 > end) continue;
                 string name = System.Text.Encoding.ASCII.GetString(bytes, i + 4, len);
@@ -590,7 +600,11 @@ public static class BigWalkWorld {
                 if (float.IsNaN(c.r + c.g + c.b) || c.r < 0f || c.g < 0f || c.b < 0f || c.r > 4f || c.g > 4f || c.b > 4f) continue;
                 best = idx; found = c;
             }
-            if (best != int.MaxValue) rendererColor[renderer] = found;
+            if (best == int.MaxValue) return;
+            foreach (long renderer in renderers) {
+                if (!rendererColor.TryGetValue(renderer, out var slots)) rendererColor[renderer] = slots = new Dictionary<int, SlotTint>();
+                slots[slot] = new SlotTint { name = wanted[best], color = found };
+            }
         } catch (Exception) { /* an object that doesn't look as expected is skipped */ }
     }
 
@@ -624,9 +638,14 @@ public static class BigWalkWorld {
             if (string.IsNullOrEmpty(key)) return Grey;
             Color c;
             if (materialCache.TryGetValue(key, out c)) return c;
-            try { c = ReadMaterial(key); } catch (Exception) { c = Grey; }
+            try { c = ReadMaterial(key, default); } catch (Exception) { c = Grey; }
             materialCache[key] = c;
             return c;
+        }
+
+        // The material as it looks with one of its colours changed
+        public Color Material(string key, SlotTint tint) {
+            try { return ReadMaterial(key, tint); } catch (Exception) { return tint.color; }
         }
 
         // The granite texture of one of the game's rock materials ("Rock-..." ones; the rest return null), as a Unity texture
@@ -773,28 +792,44 @@ public static class BigWalkWorld {
             }
         }
 
-        private Color ReadMaterial(string key) {
+        private Color ReadMaterial(string key, SlotTint own) {
             KeyValuePair<SerializedFile, SerializedFile.ObjectInfo> found;
             if (!objects.TryGetValue(key, out found) || found.Value.classId != MaterialClass) return Grey;
             SerializedFile file = found.Key;
             byte[] raw = file.ReadObject(found.Value.byteStart, found.Value.byteSize);
-            Dictionary<string, object> d = ReadWanted(materialTree, new DataReader(raw, file.bigEndian), new HashSet<string> { "m_Name", "m_SavedProperties" }, false);
+            Dictionary<string, object> d = ReadWanted(materialTree, new DataReader(raw, file.bigEndian), new HashSet<string> { "m_Name", "m_ValidKeywords", "m_SavedProperties" }, false);
             var props = (Dictionary<string, object>)d["m_SavedProperties"];
 
-            // Glass (the game's hhGlass materials and its one-way mirrors) is returned as a pale blue with an alpha of 0.25: the preview draws it see-through
+            // Glass (the game's hhGlass materials and its one-way mirrors) is nearly clear: an alpha below 1 makes the preview draw it see-through
             string materialName = d.TryGetValue("m_Name", out object mn) ? mn as string : null;
+            if (materialName != null && materialName.IndexOf("maproomWater", StringComparison.OrdinalIgnoreCase) >= 0) return new Color(0f, 0.275f, 0.541f, 0.2f);
             if (materialName != null && (materialName.StartsWith("hhGlass", StringComparison.OrdinalIgnoreCase) || materialName.IndexOf("Mirror_OneWay", StringComparison.OrdinalIgnoreCase) >= 0))
-                return new Color(0.62f, 0.76f, 0.86f, 0.25f);
+                return new Color(0.865f, 0.898f, 0.961f, 0.012f);
+            if (materialName != null && materialName.StartsWith("PegTile", StringComparison.Ordinal)) return new Color(0.85f, 0.82f, 0.88f);   // (its texture is mostly the symbols' empty space)
 
-            // The game's own "Better Lit" shader keeps the colour of a material in _BaseColour (and paints the texture as detail on top)
-            foreach (object o in (List<object>)props["m_Colors"]) {
-                var pair = (Dictionary<string, object>)o;
-                if ((string)pair["first"] != "_BaseColour") continue;
-                var col = (Dictionary<string, object>)pair["second"];
-                var v = new Color(Convert.ToSingle(col["r"]), Convert.ToSingle(col["g"]), Convert.ToSingle(col["b"]), 1f);
-                if (v.r + v.g + v.b >= 0.05f) return v;
+            // The game's Better Lit materials
+            var keywords = d.TryGetValue("m_ValidKeywords", out object vk) && vk is List<object> kl ? kl : new List<object>();
+            float? brightness = Float(props, "_AlbedoBrightness");
+            if (brightness.HasValue) {
+                Color c = own.name == "_Tint" ? own.color : ColorOf(props, "_Tint") ?? Color.white;
+                if (keywords.Contains("_TINTMASK")) c *= own.name == "_RColor" ? own.color : ColorOf(props, "_RColor") ?? Color.white;
+                // (over vertex colours, or with holes cut out, the texture is only fine detail)
+                bool detail = keywords.Contains("_VERTEXTINT") && (keywords.Contains("_ALPHACUT") || keywords.Contains("_ALBEDOSOURCE_VERTEXCOLOUR") && !keywords.Contains("_USETEXTUREINSTEADOFCOLOUR_ON"));
+                Color? map = detail ? null : MapAverage(props, file, "_AlbedoMap");
+                if (map.HasValue) {
+                    Color t = map.Value;
+                    if (keywords.Contains("_USEBRIGHTNESSCONTRAST")) {
+                        float contrast = Float(props, "_AlbedoContrast") ?? 1f, add = 0.5f + brightness.Value;
+                        t = t.linear;
+                        t = new Color(Mathf.Clamp01((t.r - 0.5f) * contrast + add), Mathf.Clamp01((t.g - 0.5f) * contrast + add), Mathf.Clamp01((t.b - 0.5f) * contrast + add)).gamma;
+                    }
+                    c = new Color(c.r * t.r, c.g * t.g, c.b * t.b);
+                }
+                return new Color(c.r, c.g, c.b, 1f);
             }
 
+            if (own.name != null) return own.color;
+            if (materialName != null && materialName.StartsWith("hhVertexColors", StringComparison.Ordinal)) return Color.white;      // the vertex colours as they are
             Color tint = Color.white;
             bool hasTint = false;
             foreach (string name in new[] { "_BaseColor", "_Color" }) {
@@ -827,6 +862,52 @@ public static class BigWalkWorld {
             }
             if (albedo.HasValue) return new Color(tint.r * albedo.Value.r, tint.g * albedo.Value.g, tint.b * albedo.Value.b, 1f);
             return hasTint && tint.r + tint.g + tint.b < 2.9f ? tint : Grey;
+        }
+
+        private static Color? ColorOf(Dictionary<string, object> props, string name) {
+            foreach (object o in (List<object>)props["m_Colors"]) {
+                var pair = (Dictionary<string, object>)o;
+                if ((string)pair["first"] != name) continue;
+                var col = (Dictionary<string, object>)pair["second"];
+                return new Color(Convert.ToSingle(col["r"]), Convert.ToSingle(col["g"]), Convert.ToSingle(col["b"]), 1f);
+            }
+            return null;
+        }
+
+        private static float? Float(Dictionary<string, object> props, string name) {
+            foreach (object o in (List<object>)props["m_Floats"]) {
+                var pair = (Dictionary<string, object>)o;
+                if ((string)pair["first"] == name) return Convert.ToSingle(pair["second"]);
+            }
+            return null;
+        }
+
+        private Color? MapAverage(Dictionary<string, object> props, SerializedFile file, string name) {
+            foreach (object o in (List<object>)props["m_TexEnvs"]) {
+                var pair = (Dictionary<string, object>)o;
+                if ((string)pair["first"] != name) continue;
+                var ptr = (Dictionary<string, object>)((Dictionary<string, object>)pair["second"])["m_Texture"];
+                long id = Convert.ToInt64(ptr["m_PathID"]);
+                SerializedFile tf = id == 0 ? null : FileOf(assets, file, (int)Convert.ToInt64(ptr["m_FileID"]));
+                return tf == null ? null : TextureAverage(tf.name + "#" + id);
+            }
+            return null;
+        }
+
+        // False for the game's Better Lit materials that don't use the mesh's vertex colours (cords, plywood, camouflage)
+        private readonly Dictionary<string, bool> vertexCache = new Dictionary<string, bool>();
+        public bool UsesVertexColors(string key) {
+            if (string.IsNullOrEmpty(key)) return true;
+            if (vertexCache.TryGetValue(key, out bool uses)) return uses;
+            uses = true;
+            try {
+                if (objects.TryGetValue(key, out var found) && found.Value.classId == MaterialClass) {
+                    Dictionary<string, object> d = ReadWanted(materialTree, new DataReader(found.Key.ReadObject(found.Value.byteStart, found.Value.byteSize), found.Key.bigEndian), new HashSet<string> { "m_ValidKeywords", "m_SavedProperties" }, false);
+                    if (Float((Dictionary<string, object>)d["m_SavedProperties"], "_AlbedoBrightness").HasValue)
+                        uses = ((List<object>)d["m_ValidKeywords"]).Contains("_VERTEXTINT");
+                }
+            } catch (Exception) { }
+            return vertexCache[key] = uses;
         }
 
         private Color? TextureAverage(string key) {
@@ -923,6 +1004,14 @@ public static class BigWalkWorld {
             return new Vector3(((v >> 11) & 31) / 31f, ((v >> 5) & 63) / 63f, (v & 31) / 31f);
         }
 
+        // Measured in the game, seen from above
+        private static readonly Dictionary<string, Color32> LayerColors = new Dictionary<string, Color32> {
+            ["SandWet"] = new Color32(200, 182, 148, 255), ["SandDry"] = new Color32(226, 207, 167, 255), ["Woodland"] = new Color32(124, 102, 72, 255),
+            ["GraniteCracked"] = new Color32(158, 137, 105, 255), ["GraniteSand"] = new Color32(94, 80, 58, 255), ["Grassland"] = new Color32(154, 131, 98, 255),
+            ["Heathland"] = new Color32(92, 79, 61, 255), ["Moss"] = new Color32(72, 76, 50, 255), ["RainforestWarm"] = new Color32(133, 94, 53, 255),
+            ["WetlandGrass"] = new Color32(117, 105, 77, 255), ["Gravel"] = new Color32(155, 131, 100, 255), ["Mud"] = new Color32(119, 98, 72, 255),
+        };
+
         // The terrain's colour at each splat-map pixel: each layer's average colour weighted by how much of that layer is painted there
         public void PaintTerrain(WorldTerrain terrain, SerializedFile dataFile, Dictionary<string, object> splat) {
             var layers = (List<object>)splat["m_TerrainLayers"];
@@ -944,9 +1033,9 @@ public static class BigWalkWorld {
                 SerializedFile tf = id == 0 ? null : FileOf(assets, found.Key, (int)Convert.ToInt64(tex["m_FileID"]));
                 Color? c = tf == null ? null : TextureAverage(tf.name + "#" + id);
                 if (c.HasValue) layerColors[i] = new Vector3(c.Value.r, c.Value.g, c.Value.b);
-                // The sand layers' textures are nearly neutral grey-white; in the game they read as warm sand, so give them that tint
-                if (d.TryGetValue("m_Name", out object layerName) && layerName is string ln && ln.IndexOf("sand", StringComparison.OrdinalIgnoreCase) >= 0)
-                    layerColors[i] = new Vector3(Mathf.Min(1f, layerColors[i].x * 1.12f), layerColors[i].y * 0.95f, layerColors[i].z * 0.70f);
+                // The game's ground shader colours the layers in its own way, so the known ones get the colour they have in the game
+                if (d.TryGetValue("m_Name", out object layerName) && layerName is string ln)
+                    foreach (var known in LayerColors) if (ln.EndsWith(known.Key, StringComparison.OrdinalIgnoreCase)) layerColors[i] = new Vector3(known.Value.r / 255f, known.Value.g / 255f, known.Value.b / 255f);
             }
 
             var maps = new byte[alphas.Count][];

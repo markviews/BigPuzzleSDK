@@ -7,6 +7,9 @@ Shader "Hidden/BigPuzzleSDK/GamePreview" {
         _VertexColor ("Use vertex colours", Float) = 1
         _MainTex ("Picture", 2D) = "white" {}
         _UseTexture ("Picture: 0 off, 1 multiply, 2 peg tile (white = ink), 3 colour sheet over the face", Float) = 0
+        _Cutoff ("Cut holes where the picture's alpha is below this", Float) = 0
+        _Mask ("Where the mask colour goes (red)", 2D) = "black" {}
+        _MaskColor ("Mask colour", Color) = (1, 1, 1, 1)
         [HideInInspector] _SrcBlend ("", Float) = 1
         [HideInInspector] _DstBlend ("", Float) = 0
         [HideInInspector] _ZWrite ("", Float) = 1
@@ -29,6 +32,9 @@ Shader "Hidden/BigPuzzleSDK/GamePreview" {
             sampler2D _MainTex;
             float4 _MainTex_ST;
             float _UseTexture;
+            float _Cutoff;
+            sampler2D _Mask;
+            fixed4 _MaskColor;
 
             struct appdata { float4 vertex : POSITION; float3 normal : NORMAL; float4 color : COLOR; float2 uv : TEXCOORD0; };
             struct v2f { float4 pos : SV_POSITION; float3 normal : TEXCOORD0; float4 color : COLOR; float2 uv : TEXCOORD1; };
@@ -59,7 +65,10 @@ Shader "Hidden/BigPuzzleSDK/GamePreview" {
                     float ink = max(t.r, max(t.g, t.b)) * t.a;
                     c.rgb *= 1.0 - ink * 0.92;
                 } else if (_UseTexture > 0.5) {
-                    c *= tex2D(_MainTex, i.uv);
+                    float4 t = tex2D(_MainTex, i.uv);
+                    if (_Cutoff > 0) { clip(t.a - _Cutoff); t.a = 1; }
+                    c *= t;
+                    c.rgb *= lerp(float3(1, 1, 1), _MaskColor.rgb, tex2D(_Mask, i.uv).r);
                 }
                 return float4(c.rgb * light, c.a);   // (the picture's own see-through parts count too)
             }

@@ -28,12 +28,16 @@ public static class BigWalkGameModels {
     public static bool Ready => loaded && meshes.Count > 0;
     public static event Action Changed;
 
-    // Every game texture the editor reads: the image sheets, then the Game Material's preview textures
+    // Every game texture the editor reads: the image sheets, the Game Material's preview textures, then the previews' skins
     private static readonly string[] Textures = AllTextures();
+    private static int skinsFrom;            // where the skins' textures start in that list
+    private const int SkinSize = 512;        // big enough for a preview, and keeps the cache small
 
     private static string[] AllTextures() {
         var all = new List<string>(PreviewTable.Sheets);
         foreach (string texture in GameMaterialLooks.Textures()) if (!all.Contains(texture)) all.Add(texture);
+        skinsFrom = all.Count;
+        foreach (string texture in PreviewSkins.Textures()) if (!all.Contains(texture)) all.Add(texture);
         return all.ToArray();
     }
 
@@ -178,6 +182,7 @@ public static class BigWalkGameModels {
                     try {
                         RippedTexture t = assets.ReadTexture(texture);
                         if (t == null) { problems.Add(texture + " (texture not in the game any more)"); continue; }
+                        if (Array.IndexOf(Textures, texture) >= skinsFrom) Shrink(t, SkinSize);
                         rippedTextures.Add(t);
                     } catch (GameAssetException ex) {
                         problems.Add(texture + ": " + ex.Message);
@@ -343,6 +348,20 @@ public static class BigWalkGameModels {
         textures.Clear();
         loaded = false;
         if (notify) Changed?.Invoke();
+    }
+
+    // Drops the largest mips until the texture is no wider than 'size' (block compressed textures only)
+    private static void Shrink(RippedTexture t, int size) {
+        int block = t.format == 10 || t.format == 26 ? 8 : t.format == 12 || t.format == 25 || t.format == 27 ? 16 : 0;   // bytes per 4x4: DXT1, BC4 | DXT5, BC7, BC5
+        int skip = 0;
+        while (block > 0 && t.mipCount > 1 && t.width > size) {
+            skip += Math.Max(1, (t.width + 3) / 4) * Math.Max(1, (t.height + 3) / 4) * block;
+            t.width = Math.Max(1, t.width / 2); t.height = Math.Max(1, t.height / 2); t.mipCount--;
+        }
+        if (skip == 0) return;
+        var rest = new byte[t.data.Length - skip];
+        Buffer.BlockCopy(t.data, skip, rest, 0, rest.Length);
+        t.data = rest;
     }
 
     // The game's own GPU data (e.g. DXT5) is loaded as is; Unity decodes it

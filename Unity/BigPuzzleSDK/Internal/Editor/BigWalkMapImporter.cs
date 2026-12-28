@@ -270,7 +270,7 @@ public static class BigWalkMapImporter {
         if (importing || Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode || !System.IO.File.Exists(KeepMarkerFile)) return;
         if (EditorApplication.isCompiling || EditorApplication.isUpdating) { EditorApplication.delayCall += Ensure; return; }      // try again when Unity is idle
         GameObject open = FindRoot();
-        if (open != null) {      // already there: Unity reopens the scenes that were open last time
+        if (open != null && !BuiltByOldVersion()) {      // already there: Unity reopens the scenes that were open last time
             mapRoot = open;
             smallFolder = open.transform.Find(SmallFolderName);
             AddLock(open);
@@ -287,7 +287,7 @@ public static class BigWalkMapImporter {
     // After a map is built, a copy of it is saved to a file in the project's Library folder (which is local to this computer and never committed or exported).
     // Opening the project or a scene then loads that copy, which is much quicker than reading the game's files again. The Import Map button always reads
     // the game's files afresh (and saves a new copy). The copy is only used if it was made from this very game file and by this version of the SDK's code.
-    private const string CacheVersion = "4";      // change this whenever the way the map is built changes, so every saved copy is built again
+    private const string CacheVersion = "5";      // change this whenever the way the map is built changes, so every saved copy is built again
     private static string CacheFile { get { return System.IO.Path.GetFullPath(System.IO.Path.Combine(Application.dataPath, "..", "Library", "BigPuzzleSDK", "BigWalkMap.cache")); } }
     private static string CacheKeyFile { get { return CacheFile + ".key"; } }
 
@@ -295,6 +295,11 @@ public static class BigWalkMapImporter {
         string key = CacheVersion + "|" + game;
         try { var f = new System.IO.FileInfo(game); if (f.Exists) key += "|" + f.Length + "|" + f.LastWriteTimeUtc.Ticks; } catch (Exception) { }
         return key;
+    }
+
+    // The open map was built by another version of this code, so its colours may not fit the shaders any more
+    private static bool BuiltByOldVersion() {
+        try { return System.IO.File.Exists(CacheKeyFile) && !System.IO.File.ReadAllText(CacheKeyFile).StartsWith(CacheVersion + "|", StringComparison.Ordinal); } catch (Exception) { return false; }
     }
 
     private static void DeleteCache() {
@@ -625,10 +630,10 @@ public static class BigWalkMapImporter {
     private static Material MakeMaterial(Color c, bool vertexColors = false) {
         bool glass = c.a < 0.99f;
         float alpha = c.a;
-        if (glass) vertexColors = false;
-        Shader shader = null;
-        if (vertexColors) { shader = Shader.Find("Hidden/BigPuzzleSDK/MapPreview"); if (shader != null && !shader.isSupported) shader = null; }
-        if (shader == null) { vertexColors = false; shader = Shader.Find("Universal Render Pipeline/Lit"); }
+        Shader shader = glass ? null : Shader.Find("Hidden/BigPuzzleSDK/MapPreview");      // (everything solid gets the same shading)
+        if (shader != null && !shader.isSupported) shader = null;
+        bool preview = shader != null;
+        if (shader == null) shader = Shader.Find("Universal Render Pipeline/Lit");
         if (shader == null) shader = Shader.Find("Standard");
         var m = new Material(shader) { hideFlags = HideFlags.DontSave };
         // Lamps and other glowing things have HDR tints above 1, which makes the scene view's bloom flare white; keep every colour below that
@@ -636,13 +641,12 @@ public static class BigWalkMapImporter {
         if (float.IsNaN(c.r) || float.IsNaN(c.g) || float.IsNaN(c.b) || float.IsInfinity(c.r) || float.IsInfinity(c.g) || float.IsInfinity(c.b)) c = new Color(0.5f, 0.5f, 0.5f, 1f);
         c = new Color(Mathf.Clamp(c.r, 0f, 8f), Mathf.Clamp(c.g, 0f, 8f), Mathf.Clamp(c.b, 0f, 8f), 1f);
         float peak = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
-        if (peak > 0.85f) c = new Color(c.r * 0.85f / peak, c.g * 0.85f / peak, c.b * 0.85f / peak, 1f);
+        if (peak > (preview ? 1f : 0.85f)) c = new Color(c.r * 0.85f / peak, c.g * 0.85f / peak, c.b * 0.85f / peak, 1f);   // (the preview shader has its own limit)
         c.a = 1f;
-        // The colours read from the game are as they look on screen (sRGB); in a Linear project shader colours are linear
-        if (QualitySettings.activeColorSpace == ColorSpace.Linear) c = c.linear;
         if (glass) c.a = alpha;
         if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", c);
         if (m.HasProperty("_Color")) m.SetColor("_Color", c);
+        if (preview) m.SetFloat("_VertexColors", vertexColors ? 1f : 0f);
         if (glass) MakeTransparent(m);
         if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0f);
         if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0f);
@@ -660,9 +664,8 @@ public static class BigWalkMapImporter {
         if (shader == null || !shader.isSupported) return MakeMaterial(new Color(0.68f, 0.61f, 0.55f));
         var m = new Material(shader) { hideFlags = HideFlags.DontSave };
         m.SetTexture("_MainTex", texture);
-        Color tint = new Color(1f, 0.95f, 0.9f, 1f);
-        m.SetColor("_BaseColor", QualitySettings.activeColorSpace == ColorSpace.Linear ? tint.linear : tint);
-        m.SetFloat("_TileSize", 6f);
+        m.SetColor("_BaseColor", new Color(0.98f, 0.92f, 0.82f));
+        m.SetFloat("_TileSize", 14f);
         return m;
     }
 
@@ -718,7 +721,7 @@ public static class BigWalkMapImporter {
             var tex = new Texture2D(t.colorResolution, t.colorResolution, TextureFormat.RGBA32, false) { name = t.name + " colours", wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
             tex.SetPixels32(t.colors);
             tex.Apply(false, true);
-            material = MakeMaterial(Color.white);
+            material = MakeMaterial(Color.white, true);
             if (material.HasProperty("_BaseMap")) material.SetTexture("_BaseMap", tex);
             if (material.HasProperty("_MainTex")) material.SetTexture("_MainTex", tex);
         }
@@ -781,7 +784,7 @@ public static class BigWalkMapImporter {
             float longest = Mathf.Max(Mathf.Abs(extent.x * scale.x), Mathf.Max(Mathf.Abs(extent.y * scale.y), Mathf.Abs(extent.z * scale.z)));
             bool small = o.alwaysSmall || longest < SmallSize;
             // Glass is a single flat sheet that has to be seen from both sides: give its triangles a reversed twin
-            if (!o.hasColorOverride && o.materials != null && o.materials.Length > 0) {
+            if (o.materials != null && o.materials.Length > 0) {
                 bool[] glass = null;
                 for (int m = 0; m < mesh.subMeshCount; m++)
                     if (materialColor(o.materials[Mathf.Min(m, o.materials.Length - 1)]).a < 0.99f) { if (glass == null) glass = new bool[mesh.subMeshCount]; glass[m] = true; }
@@ -792,17 +795,18 @@ public static class BigWalkMapImporter {
                     mesh = twin;
                 }
             }
-            bool vertexColors = hasColors.TryGetValue(mesh, out bool hc) ? hc : (hasColors[mesh] = mesh.colors.Length > 0);
-            if (o.hasColorOverride) vertexColors = false;      // the game colours this object itself: draw it in that colour
+            bool meshColors = hasColors.TryGetValue(mesh, out bool hc) ? hc : (hasColors[mesh] = mesh.colors.Length > 0);
             var sharedMaterials = new Material[mesh.subMeshCount];
             for (int m = 0; m < sharedMaterials.Length; m++) {
                 Color c = o.materials != null && o.materials.Length > 0 ? materialColor(o.materials[Mathf.Min(m, o.materials.Length - 1)]) : new Color(0.7f, 0.7f, 0.7f);
-                if (o.hasColorOverride) c = o.colorOverride;
+                bool overridden = o.slotColors != null && o.slotColors.ContainsKey(m);      // the game colours this part itself
+                if (overridden) c = o.slotColors[m];
+                bool vertexColors = meshColors && (o.vertexColors == null || o.vertexColors.Length == 0 || o.vertexColors[Mathf.Min(m, o.vertexColors.Length - 1)]);
                 if (float.IsNaN(c.r + c.g + c.b) || float.IsInfinity(c.r + c.g + c.b)) c = new Color(0.5f, 0.5f, 0.5f, 1f);
                 if (o.colorTexture != null) {      // the map room's miniature world: painted with its colour map
                     string tk = "t" + o.colorTexture.GetInstanceID();
                     if (!materials.TryGetValue(tk, out Material tm)) {
-                        tm = MakeMaterial(Color.white);
+                        tm = MakeMaterial(Color.white, true);
                         if (tm.HasProperty("_BaseMap")) tm.SetTexture("_BaseMap", o.colorTexture);
                         if (tm.HasProperty("_MainTex")) tm.SetTexture("_MainTex", o.colorTexture);
                         materials[tk] = tm;
@@ -811,7 +815,7 @@ public static class BigWalkMapImporter {
                     continue;
                 }
                 string matKey = o.materials != null && o.materials.Length > 0 ? o.materials[Mathf.Min(m, o.materials.Length - 1)] : null;
-                Texture2D rockTexture = o.hasColorOverride ? null : materialTexture(matKey);      // the game's rocks: draw them with their granite texture
+                Texture2D rockTexture = overridden ? null : materialTexture(matKey);      // the game's rocks: draw them with their granite texture
                 if (rockTexture != null) {
                     string rk = "r" + rockTexture.GetInstanceID();
                     if (!materials.TryGetValue(rk, out Material rockMat)) { rockMat = MakeRockMaterial(rockTexture); materials[rk] = rockMat; }

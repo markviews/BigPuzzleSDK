@@ -1,8 +1,13 @@
-// Used by the Big Walk map preview only: draws a model in its vertex colours (that is where the game keeps the colours of its
-// buildings) with simple shading from the scene's main light. Nothing here is exported with puzzles.
+// Used by the Big Walk map preview only: draws a model in one colour or in its vertex colours (that is where the game
+// keeps the colours of its buildings), times an optional picture (the ground), with simple shading from the scene's main light. Nothing here is exported with puzzles.
 Shader "Hidden/BigPuzzleSDK/MapPreview"
 {
-    Properties { _BaseColor ("Color", Color) = (1, 1, 1, 1) }
+    Properties
+    {
+        _BaseColor ("Color", Color) = (1, 1, 1, 1)
+        _MainTex ("Picture", 2D) = "white" {}
+        _VertexColors ("Use vertex colours", Float) = 1
+    }
     SubShader
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
@@ -19,12 +24,15 @@ Shader "Hidden/BigPuzzleSDK/MapPreview"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
+            TEXTURE2D(_MainTex);
+            SAMPLER(sampler_MainTex);
             CBUFFER_START(UnityPerMaterial)
                 half4 _BaseColor;
+                half _VertexColors;
             CBUFFER_END
 
-            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; };
-            struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; half4 color : COLOR; };
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; half4 color : COLOR; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 normalWS : TEXCOORD0; half4 color : COLOR; float2 uv : TEXCOORD1; };
 
             Varyings vert(Attributes i)
             {
@@ -32,6 +40,7 @@ Shader "Hidden/BigPuzzleSDK/MapPreview"
                 o.positionCS = TransformObjectToHClip(i.positionOS.xyz);
                 o.normalWS = TransformObjectToWorldNormal(i.normalOS);
                 o.color = i.color;
+                o.uv = i.uv;
                 return o;
             }
 
@@ -39,11 +48,7 @@ Shader "Hidden/BigPuzzleSDK/MapPreview"
             {
                 Light light = GetMainLight();
                 float facing = saturate(dot(normalize(i.normalWS), light.direction));
-                // Vertex colours that carry a real hue (a red tower, a green door) are used as they are; grey or white ones take the material's colour
-                half saturation = max(i.color.r, max(i.color.g, i.color.b)) - min(i.color.r, min(i.color.g, i.color.b));
-                half3 tinted = i.color.rgb * _BaseColor.rgb;
-                half3 albedo = lerp(tinted, i.color.rgb, saturate(saturation * 4.0));
-                half3 color = albedo * (0.5 + 0.5 * facing);
+                half3 color = lerp(half3(1, 1, 1), i.color.rgb, _VertexColors) * SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).rgb * _BaseColor.rgb * (0.5 + 0.5 * facing);
                 return half4(min(color, half3(0.85, 0.85, 0.85)), 1);
             }
             ENDHLSL

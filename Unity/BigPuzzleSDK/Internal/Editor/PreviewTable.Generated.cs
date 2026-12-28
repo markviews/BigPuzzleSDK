@@ -220,23 +220,23 @@ internal static partial class PreviewTable {
             new Part("splitflap_flap", 76, new V3(-2f, 0f, 0f), new Q(0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.VertexColor }),   // SplitFlapGlyph/splitflap_flapLower
             new Part("splitflap_flap", 76, new V3(-2f, 0f, 0f), new Q(-0.766044f, -8.62661e-17f, -8.62661e-17f, 0.642788f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor, Kind.VertexColor }),   // SplitFlapGlyph/splitflap_flapRear
         }),
-        new Template("PuzzleDisplay StaticOne", new V3(0.7f, 0.7f, 0.7f), new Part[] {
+        new Template("PuzzleDisplay StaticOne", new V3(1f, 1f, 1f), new Part[] {
             new Part("PegMasterSequence_1slot", 357, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // PegMasterSequence
             new Part("PegMasterSequence_tile", 48, new V3(4.26833e-05f, 0f, 0.0800039f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
         }),
-        new Template("PuzzleDisplay StaticOne Marker", new V3(0.7f, 0.7f, 0.7f), new Part[] {
+        new Template("PuzzleDisplay StaticOne Marker", new V3(1f, 1f, 1f), new Part[] {
             new Part("PegMasterSequence_1slot", 357, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // PegMasterSequence
             new Part("PegMasterSequence_tile", 48, new V3(4.26833e-05f, 0f, 0.0800039f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
             new Part("PegBoard_startmarker", 408, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // StartMarker
         }),
-        new Template("PuzzleDisplay StaticFour", new V3(0.7f, 0.7f, 0.7f), new Part[] {
+        new Template("PuzzleDisplay StaticFour", new V3(1f, 1f, 1f), new Part[] {
             new Part("PegMasterSequence_4slot", 687, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // PegMasterSequence
             new Part("PegMasterSequence_tile", 48, new V3(0f, 0f, 0.08f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
             new Part("PegMasterSequence_tile", 48, new V3(-0.55f, 0f, 0.08f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
             new Part("PegMasterSequence_tile", 48, new V3(-1.10001f, 0f, 0.0800001f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
             new Part("PegMasterSequence_tile", 48, new V3(-1.65f, 0f, 0.08f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile (added)
         }),
-        new Template("PuzzleDisplay StaticFour Marker", new V3(0.7f, 0.7f, 0.7f), new Part[] {
+        new Template("PuzzleDisplay StaticFour Marker", new V3(1f, 1f, 1f), new Part[] {
             new Part("PegMasterSequence_4slot", 687, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // PegMasterSequence
             new Part("PegMasterSequence_tile", 48, new V3(0f, 0f, 0.08f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
             new Part("PegMasterSequence_tile", 48, new V3(-0.55f, 0f, 0.08f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
@@ -244,7 +244,7 @@ internal static partial class PreviewTable {
             new Part("PegMasterSequence_tile", 48, new V3(-1.65f, 0f, 0.08f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile (added)
             new Part("PegBoard_startmarker", 408, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // StartMarker
         }),
-        new Template("PuzzleDisplay StaticFive", new V3(0.7f, 0.7f, 0.7f), new Part[] {
+        new Template("PuzzleDisplay StaticFive", new V3(1f, 1f, 1f), new Part[] {
             new Part("PegMasterSequence_5slot", 792, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // PegMasterSequence
             new Part("PegMasterSequence_tile", 48, new V3(6.72611e-06f, 3.17667e-06f, 0.0800017f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
             new Part("PegMasterSequence_tile", 48, new V3(-0.550016f, -5.51733e-06f, 0.0800104f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
@@ -252,7 +252,7 @@ internal static partial class PreviewTable {
             new Part("PegMasterSequence_tile", 48, new V3(-1.65001f, -2.27692e-06f, 0.0800072f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
             new Part("PegMasterSequence_tile", 48, new V3(-2.2f, 0f, 0.0800059f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
         }),
-        new Template("PuzzleDisplay StaticFive Marker", new V3(0.7f, 0.7f, 0.7f), new Part[] {
+        new Template("PuzzleDisplay StaticFive Marker", new V3(1f, 1f, 1f), new Part[] {
             new Part("PegMasterSequence_5slot", 792, new V3(0f, 0f, 0f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.VertexColor }),   // PegMasterSequence
             new Part("PegMasterSequence_tile", 48, new V3(6.72611e-06f, 3.17667e-06f, 0.0800017f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
             new Part("PegMasterSequence_tile", 48, new V3(-0.550016f, -5.51733e-06f, 0.0800104f), new Q(-0.707107f, 0f, 0f, 0.707107f), new V3(1f, 1f, 1f), new[] { Kind.PegTileFace }),   // pegtile
