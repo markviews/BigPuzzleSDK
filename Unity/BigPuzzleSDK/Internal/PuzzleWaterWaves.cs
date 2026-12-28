@@ -28,6 +28,9 @@ public class PuzzleWaterWaves : MonoBehaviour {
     [Tooltip("The shallow-water colour. Alpha is how strong it is.")]
     [SerializeField] private Color tintColor = new Color(0.1f, 0.65f, 0.6f, 0.6f);
 
+    [Min(0f), Tooltip("How far out from the line there is foam on the water, in metres, on the same side as the waves. It is thickest at the line. 0 = no foam.")]
+    [SerializeField] private float foamWidth;
+
     [Header("Ocean push")]
     [Min(0f), Tooltip("Within this many metres of the shore line (on either side) a swimmer can only move towards it, the way the game keeps swimmers near land. 0 = off: the game's own rules are left alone. Select this object to see the area in the Scene view.")]
     [SerializeField] private float pushDistance;
@@ -45,13 +48,14 @@ public class PuzzleWaterWaves : MonoBehaviour {
             previous = p;
         }
         DrawArrows();
-        DrawWaveEdge();
+        DrawEdge(waveDistance, new Color(0.4f, 0.9f, 1f, 0.9f));
+        DrawEdge(foamWidth, Color.white);
     }
 
-    // A line this far (Wave Distance) out from the shore line on the wave side: where the waves end
-    private void DrawWaveEdge() {
+    // A line this far out from the shore line on the wave side: where the waves (light blue) or the foam (white) end
+    private void DrawEdge(float distance, Color color) {
         int n = transform.childCount;
-        if (waveDistance <= 0f || n < 2) return;
+        if (distance <= 0f || n < 2) return;
         var pts = new Vector3[n];
         for (int i = 0; i < n; i++) { Vector3 q = transform.GetChild(reverse ? n - 1 - i : i).position; pts[i] = new Vector3(q.x, 0f, q.z); }
         Vector3[] edge = new Vector3[n];
@@ -62,9 +66,9 @@ public class PuzzleWaterWaves : MonoBehaviour {
             if (normal.sqrMagnitude < 0.0001f) { edge[i] = pts[i]; continue; }
             normal.Normalize();
             float miter = Mathf.Min(2f, 1f / Mathf.Max(0.5f, Vector3.Dot(normal, first)));
-            edge[i] = pts[i] + normal * waveDistance * miter + Vector3.up * 0.1f;
+            edge[i] = pts[i] + normal * distance * miter + Vector3.up * 0.1f;
         }
-        Gizmos.color = new Color(0.4f, 0.9f, 1f, 0.9f);
+        Gizmos.color = color;
         for (int i = 1; i < n; i++) Gizmos.DrawLine(edge[i - 1], edge[i]);
         Gizmos.DrawLine(pts[0] + Vector3.up * 0.1f, edge[0]);
         Gizmos.DrawLine(pts[n - 1] + Vector3.up * 0.1f, edge[n - 1]);

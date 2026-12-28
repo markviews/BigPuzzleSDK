@@ -21,11 +21,15 @@ public class PuzzleWaterWaves : MonoBehaviour {
     internal float noPushDistance = 5f;
     internal float tintWidth = 25f;         // shallow-water tint out from the line, in metres (0 = none)
     internal Color tintColor = new Color(0.1f, 0.65f, 0.6f, 0.6f);
+    internal float foamWidth;               // foam out from the line, in metres (0 = none)
 
     private const string TemplatePath = "Ocean/BeachSplines/RollingWaves";
     private GameObject holder, copy, tintQuad;
     private Material tintMaterial;
     private Texture2D tintTexture;
+    private GameObject foam;
+    private TextureLodInputData foamData;
+    private Texture2D foamTexture;
     private bool built;
     private float nextTry;
     private int tries;
@@ -36,8 +40,10 @@ public class PuzzleWaterWaves : MonoBehaviour {
             if (!listed) { listed = true; Active.Add(this); }
             UpdatePush();
         }
+        if (foam != null && WaterRenderer.Instance != null)      // comes and goes a little, like the sea
+            PuzzleWaterFoam.SetAmount(foamData, 1.2f + 0.3f * Mathf.Sin(Time.time * 0.8f));
         if (built || Time.unscaledTime < nextTry) return;
-        if (waveDistance <= 0f && tintWidth <= 0f) { built = true; return; }      // 0: no waves, only the push
+        if (waveDistance <= 0f && tintWidth <= 0f && foamWidth <= 0f) { built = true; return; }      // 0: no waves, only the push
         nextTry = Time.unscaledTime + 1f;
         tries++;
         try {
@@ -49,6 +55,7 @@ public class PuzzleWaterWaves : MonoBehaviour {
             built = true;
             if (template != null) Build(template);
             BuildShore();
+            BuildFoam();
         } catch (Exception ex) {
             built = true;
             Plugin.log.LogWarning($"[PuzzleWaterWaves] '{name}' failed: {ex.GetType().Name}: {ex.Message}");
@@ -127,8 +134,63 @@ public class PuzzleWaterWaves : MonoBehaviour {
         Plugin.log.LogInfo($"[PuzzleWaterWaves] '{name}': shore look {size:0}x{size:0} m, tint {(albedoT != null ? tintWidth + " m" : "off")}.");
     }
 
-    private static Texture2D MakeMask(Color32[] px, int res, string label) {
-        var t = new Texture2D(res, res, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, name = label };
+    // Foam on the sea side of the line, thickest at the line, painted into the game's own foam like Water Foam's
+    private void BuildFoam() {
+        if (foamWidth <= 0f) return;
+        List<Vector3> line = LinePoints();
+        if (line.Count < 2) return;
+        GameObject template = GameObject.Find(PuzzleWaterFoam.TemplatePath);
+        if (template == null) { Plugin.log.LogWarning($"[PuzzleWaterWaves] '{name}': the game's foam object ({PuzzleWaterFoam.TemplatePath}) was not found."); return; }
+        float x0 = float.MaxValue, x1 = float.MinValue, z0 = float.MaxValue, z1 = float.MinValue;
+        foreach (Vector3 p in line) { x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); z0 = Mathf.Min(z0, p.z); z1 = Mathf.Max(z1, p.z); }
+        float size = Mathf.Max(x1 - x0, z1 - z0) + (foamWidth + 1f) * 2f;
+        float left = (x0 + x1 - size) * 0.5f, bottom = (z0 + z1 - size) * 0.5f;
+        int res = Mathf.Clamp((int)(size / 0.15f), 64, 1024);
+        float cell = size / res;
+
+        // Each pixel's distance to the line, below 0 on the land side. Only the pixels near each stretch are looked at
+        var near = new float[res * res];
+        for (int i = 0; i < near.Length; i++) near[i] = float.MaxValue;
+        for (int k = 0; k < line.Count - 1; k++) {
+            Vector3 a = line[k], b = line[k + 1];
+            float dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz;
+            if (l2 < 1e-6f) continue;
+            int i0 = Math.Max(0, (int)((Math.Min(a.x, b.x) - foamWidth - left) / cell)), i1 = Math.Min(res - 1, (int)((Math.Max(a.x, b.x) + foamWidth - left) / cell));
+            int j0 = Math.Max(0, (int)((Math.Min(a.z, b.z) - foamWidth - bottom) / cell)), j1 = Math.Min(res - 1, (int)((Math.Max(a.z, b.z) + foamWidth - bottom) / cell));
+            for (int j = j0; j <= j1; j++)
+                for (int i = i0; i <= i1; i++) {
+                    float wx = left + (i + 0.5f) * cell, wz = bottom + (j + 0.5f) * cell;
+                    float t = Math.Max(0f, Math.Min(1f, ((wx - a.x) * dx + (wz - a.z) * dz) / l2));
+                    float px = a.x + dx * t - wx, pz = a.z + dz * t - wz, d = (float)Math.Sqrt(px * px + pz * pz);
+                    if (d < Math.Abs(near[j * res + i])) near[j * res + i] = (wx - a.x) * dz - (wz - a.z) * dx > 0f ? d : -d;
+                }
+        }
+
+        Vector3 first = Flat(line[0]), last = Flat(line[line.Count - 1]);
+        bool closed = (last - first).magnitude < 2f;        // all the way round an island: no ends to fade
+        var pixels = new Color32[res * res];
+        for (int j = 0; j < res; j++)
+            for (int i = 0; i < res; i++) {
+                float d = near[j * res + i];
+                if (d < -1f || d >= foamWidth) continue;
+                float wx = left + (i + 0.5f) * cell, wz = bottom + (j + 0.5f) * cell;
+                float noise = Mathf.PerlinNoise(wx * 0.45f + 500f, wz * 0.45f + 500f) * 0.4f + Mathf.PerlinNoise(wx * 1.7f + 900f, wz * 1.7f + 900f) * 0.35f + Mathf.PerlinNoise(wx * 4f + 700f, wz * 4f + 700f) * 0.25f;
+                float amount = Mathf.Clamp01(noise * 2.6f - 0.6f) * (d < 0f ? 1f + d : 1f - d / foamWidth);
+                if (!closed) {
+                    var p = new Vector3(wx, 0f, wz);
+                    amount *= Mathf.Clamp01(Mathf.Min((p - first).magnitude, (p - last).magnitude) / 5f);
+                }
+                byte v = (byte)(255f * amount);
+                pixels[j * res + i] = new Color32(v, v, v, v);
+            }
+        foamTexture = MakeMask(pixels, res, "ShoreFoam", true);
+        foam = PuzzleWaterFoam.PlaceFoam(template, "ShoreFoam (" + name + ")", foamTexture, new Vector3(left + size * 0.5f, 0f, bottom + size * 0.5f), size);
+        foamData = PuzzleWaterFoam.DataOf(foam);
+        Plugin.log.LogInfo($"[PuzzleWaterWaves] '{name}': foam {foamWidth} m wide, {res}x{res}{(closed ? ", closed" : "")}.");
+    }
+
+    private static Texture2D MakeMask(Color32[] px, int res, string label, bool linear = false) {
+        var t = new Texture2D(res, res, TextureFormat.RGBA32, false, linear) { wrapMode = TextureWrapMode.Clamp, name = label };
         t.SetPixels32(px);
         t.Apply(false, false);
         return t;
@@ -226,6 +288,8 @@ public class PuzzleWaterWaves : MonoBehaviour {
         try {
             if (copy != null) UnityEngine.Object.Destroy(copy);
             if (holder != null) UnityEngine.Object.Destroy(holder);
+            if (foam != null) UnityEngine.Object.Destroy(foam);
+            if (foamTexture != null) UnityEngine.Object.Destroy(foamTexture);
             if (tintQuad != null) UnityEngine.Object.Destroy(tintQuad);
             if (tintMaterial != null) UnityEngine.Object.Destroy(tintMaterial);
             if (tintTexture != null) UnityEngine.Object.Destroy(tintTexture);

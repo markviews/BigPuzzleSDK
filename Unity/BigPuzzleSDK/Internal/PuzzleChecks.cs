@@ -1601,6 +1601,8 @@ internal class PuzzlePresenceSensorEditor : PuzzleComponentEditor {
 [CustomEditor(typeof(PuzzleTerrainHole))] internal class PuzzleTerrainHoleEditor : PuzzleComponentEditor { }
 [CustomEditor(typeof(PuzzleWaterWaves))] internal class PuzzleWaterWavesEditor : PuzzleComponentEditor { }
 // Width is only for a river, so it is hidden while the type is Pond
+[CustomEditor(typeof(PuzzleWaterFoam))] internal class PuzzleWaterFoamEditor : PuzzleComponentEditor { }
+
 [CustomEditor(typeof(PuzzleWaterPatch))] internal class PuzzleWaterPatchEditor : PuzzleComponentEditor {
     public override void OnInspectorGUI() {
         PuzzleChecks.DrawInfo((Component)target);

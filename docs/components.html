@@ -1364,7 +1364,7 @@
 </tr>
 </tbody>
 </table></div><a class="permalink" href="#terrain-patch">Link to this</a></div></details><details class="card" id="water-waves"><summary><span class="badge">WW</span><span class="ttl">Water Waves</span><span class="sum">Makes the game&#x27;s own rolling, breaking ocean waves along a coast you build, for example the edge of terrain you added to the sea.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleWaterWaves</code></p>
-<p>Makes the game's own rolling, breaking ocean waves along a coast you build, for example the edge of terrain you added to the sea. Put it on an empty object and add one child object per point of the shore line, in order from one end to the other (the Waves prefab starts with three; add or move them as you like). The waves run along the line through the points, with the game's own look. They are on the right-hand side of the line, going from the first point to the last and looking from above, so order the points with the land on your left (or tick Reverse). In the Scene view orange arrows on each stretch of the line point the way the waves go, away from land, and a light blue line shows where they end (Wave Distance from the points). The sea is at height 0 so the points' height doesn't matter. In the editor the line is drawn as a blue gizmo. Every player makes the waves on their own PC, and they are removed when the puzzle unloads.</p>
+<p>Makes waves along a coast you build. Put it on an empty object and add one child object per point of the shore line.</p>
 <h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
 <thead>
@@ -1378,7 +1378,7 @@
 <tr>
 <td>Wave Distance</td>
 <td>float</td>
-<td>How far out from the shore line the waves reach, in metres, on the side the arrows point to. 70 is like the game's own shore. 0 makes no waves at all and leaves only the push (see Building a boat).</td>
+<td>How far out from the shore line the waves reach, in metres, on the side the arrows point to. 70 is like the game's own shore. 0 makes no waves at all and leaves only the push.</td>
 </tr>
 <tr>
 <td>Reverse</td>
@@ -1388,37 +1388,38 @@
 <tr>
 <td>Wave Strength</td>
 <td>float</td>
-<td>How big the waves are, from 0 to 1. 1 is the game's full strength, which can fold over itself on small islands. The default 0.5 looks good on most.</td>
+<td>How big the waves are, from 0 to 1.</td>
 </tr>
 <tr>
 <td>Tint Width</td>
 <td>float</td>
-<td>How far out from the line the water is tinted like shallow water, in metres, on the side the waves are on. 0 turns the tint off.</td>
+<td>How far out from the line the water is tinted like shallow water.</td>
 </tr>
 <tr>
 <td>Tint Color</td>
 <td>Color</td>
 <td>The shallow-water colour. Its alpha is how strong it is.</td>
 </tr>
+<tr>
+<td>Foam Width</td>
+<td>float</td>
+<td>How far out from the line there is foam on the water.</td>
+</tr>
 
 <tr>
 <td>Push Distance</td>
 <td>float</td>
-<td>Within this many metres of the shore line (on either side) a swimmer can only move towards the nearest point of it, the way the game keeps swimmers near land, except in the free strip next to it (No Push Distance). Players aren't shoved: they just can't swim away from the line. 0 leaves the game's own rules alone.</td>
+<td>How far out from the shore line the push effect reaches.</td>
 </tr>
 <tr>
 <td>No Push Distance</td>
 <td>float</td>
-<td>Only used when Push Distance is above 0. How close to the shore line, in metres, swimmers move freely, even where the water is deep: they can float next to the shore or around a boat. Further out, up to Push Distance, they can only move towards the line. 0 limits them right up to the line. Set it equal to Push Distance for no limit at all.</td>
+<td>How close to the shore line, swimmers move freely.</td>
 </tr>
 </tbody>
 </table></div>
-<p><strong>Seeing the push in Unity:</strong> select an object with Water Waves on it (and Push Distance above 0) and the Scene view shows the area around it. Red is roughly where the game limits swimmers to one direction (the way the arrows point). Orange, with arrows, is where your component changes that direction. Where swimmers move freely it is left uncoloured. This is an approximation made from the reference map, not the game's own numbers. <em>Tools &gt; Big Puzzle SDK &gt; Show Vanilla Ocean Push</em> shows the game's push around the Scene view even with nothing selected. The ground is taken from the BigWalk reference map, so it is approximate: rocks, buildings and terrain you add aren't counted.</p><a class="permalink" href="#water-waves">Link to this</a></div></details><details class="card" id="water-patch"><summary><span class="badge">WP</span><span class="ttl">Water Patch</span><span class="sum">Water of the game&#x27;s ocean raised above sea level: a pond, a lake or a river.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleWaterPatch</code></p>
-<p>Water of the game's ocean raised above sea level: a pond, a lake or a river. It can be coloured (a river is often brown). The water looks like the game's water but has no current, and it does not stop players walking through it: build the bed with <a href="#terrain-patch">Terrain Patch</a>. Every player makes the water on their own PC, and it is removed when the puzzle unloads. Pick the shape with <strong>Water Type</strong>:</p>
-<ul>
-<li><strong>Pond</strong>: add three or more child objects and the water fills the shape they outline (move them where the edge should go). The water is flat at this object's height. With fewer than three child objects no water is drawn.</li>
-<li><strong>River</strong>: add child objects in order from the source to the mouth (the River prefab starts with three). They are the river's centre line and the water is Width wide. Each stretch is flat at the average height of its two points, so on a slope put the points close together and lower each one a little.</li>
-</ul>
+<a class="permalink" href="#water-waves">Link to this</a></div></details><details class="card" id="water-patch"><summary><span class="badge">WP</span><span class="ttl">Water Patch</span><span class="sum">Water of the game&#x27;s ocean raised above sea level: a pond, a lake or a river.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleWaterPatch</code></p>
+<p>Water of the game's ocean raised above sea level: a pond, a lake or a river.</p>
 <p>In the Scene view the water is drawn as blue boxes (river) or an outline (pond).</p>
 <h4 class="tbl-h">Inspector Settings</h4>
 <div class="table-wrap"><table>
@@ -1443,10 +1444,34 @@
 <tr>
 <td>Tint Water / Tint</td>
 <td>bool / Color</td>
-<td>Colour the water. The colour's alpha is how strongly it covers the sea's own colour. The colour fades out just past the water's edge.</td>
+<td>Colour the water. The colour's alpha is how strongly it covers the sea's own colour.</td>
 </tr>
 </tbody>
-</table></div><a class="permalink" href="#water-patch">Link to this</a></div></details></div></section><section class="cat" id="buttons-and-switches" data-cat="buttons-and-switches" style="--c:#e0792a"><header class="cat-head"><h2>Buttons and Switches</h2><span class="count"></span></header><div class="cards"><details class="card" id="hold-button"><summary><span class="badge">HB<img src="images/components/hold-button.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Hold Button</span><span class="sum">Hold to use</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleButton</code></p>
+</table></div><a class="permalink" href="#water-patch">Link to this</a></div></details><details class="card" id="water-foam"><summary><span class="badge">WF</span><span class="ttl">Water Foam</span><span class="sum">Foam round something that floats, like a boat, and a trail behind it when it moves.</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleWaterFoam</code></p>
+<p>Foam round something that floats, like a boat, and a trail behind it when it moves.</p>
+<p>Put it on the object, at the water's surface, with the blue arrow (+Z) towards the front.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Width</td>
+<td>How wide the object is at the water's surface.</td>
+</tr>
+<tr>
+<td>Length</td>
+<td>How long the object is at the water's surface.</td>
+</tr>
+<tr>
+<td>Trail Seconds</td>
+<td>How many seconds the trail stays on the water.</td>
+</tr>
+</tbody>
+</table></div><a class="permalink" href="#water-foam">Link to this</a></div></details></div></section><section class="cat" id="buttons-and-switches" data-cat="buttons-and-switches" style="--c:#e0792a"><header class="cat-head"><h2>Buttons and Switches</h2><span class="count"></span></header><div class="cards"><details class="card" id="hold-button"><summary><span class="badge">HB<img src="images/components/hold-button.png" alt="" loading="lazy" onerror="this.remove()"></span><span class="ttl">Hold Button</span><span class="sum">Hold to use</span><span class="chev"></span></summary><div class="card-body"><p><code>PuzzleButton</code></p>
 <figure class="shot" data-path="images/components/hold-button.png"><img src="images/components/hold-button.png" alt="Hold Button" loading="lazy" onerror="this.parentElement.classList.add('empty');this.remove()"><figcaption>Image goes here: <code>docs/images/components/hold-button.png</code></figcaption></figure>
 <p>Fires On Pressed when pushed in and On Released when let go.</p>
 <h4 class="tbl-h">Inspector Settings</h4>
