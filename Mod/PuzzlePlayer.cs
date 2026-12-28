@@ -496,7 +496,7 @@ internal static class PlayerCommands {
         try {
             string text = ReadText(reader);
             if (text == null) return;
-            if (text.StartsWith("sv|", StringComparison.Ordinal)) { SyncedStore.OnMessage(text); return; }
+            if (text.StartsWith("sv|", StringComparison.Ordinal) || text.StartsWith("ev|", StringComparison.Ordinal)) { SyncedStore.OnMessage(text); return; }
             if (text.StartsWith("ua|", StringComparison.Ordinal)) { ItemUseAnimation.OnMessage(text); return; }
             PlayerCharacter pc = PlayerRoster.LocalCharacter();
             if (pc == null) return;

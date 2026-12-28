@@ -1438,6 +1438,7 @@ namespace BigPuzzleSDK {
                     if (rank <= list.Count) ctx.playerIdentity = list[rank - 1].GetComponent<NetworkIdentity>();
                 }
                 st.DoPeck(ctx, false);
+                st.currentPeckContext = ctx;
             } catch (Exception ex) {
                 Plugin.log.LogWarning($"[Sync] could not catch up '{st.name}': {ex.GetType().Name}: {ex.Message.Split('\n')[0]}");
             }
